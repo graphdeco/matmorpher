@@ -38,6 +38,12 @@ Morpher::Morpher(const std::string path1, const std::string path2, const std::st
     roughnessMixer_.link();
     morphed_.roughness = roughnessFBO_->texture();
 
+    heightFBO_ = std::make_shared<FBO>(mat1.metallic->width(), mat1.metallic->height(), GL_RGBA8, GL_RGB, GL_FLOAT);
+    heightMixer_.addShader("../src/Shaders/morpher/displace.vert", GL_VERTEX_SHADER);
+    heightMixer_.addShader("../src/Shaders/morpher/morph_height.frag", GL_FRAGMENT_SHADER);
+    heightMixer_.link();
+    morphed_.height = heightFBO_->texture();
+
     plane_.setup();
 }
 
@@ -80,7 +86,6 @@ void Morpher::computeHeightFactors() {
 }
 
 const Material& Morpher::morphed(GLuint mixTexture) {
-    morphed_.height = mat1.height;
     morphed_.normal = mat1.normal;
 
     glBindTextureUnit(0, warpmap->id());
@@ -116,6 +121,13 @@ const Material& Morpher::morphed(GLuint mixTexture) {
     roughnessMixer_.use();
     plane_.draw();
     roughnessFBO_->unbind();
+
+    heightFBO_->bind();
+    glBindTextureUnit(2, mat1.height->id());
+    glBindTextureUnit(3, mat2.height->id());
+    heightMixer_.use();
+    plane_.draw();
+    heightFBO_->unbind();
 
     return morphed_;
 }

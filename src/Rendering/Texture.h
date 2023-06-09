@@ -39,31 +39,31 @@ public:
 class ColorMap : public Texture8 {
 public:
     ColorMap(const std::string path)
-    : Texture8(path, GL_RGBA8, GL_RGB, GL_UNSIGNED_BYTE) {}
+    : Texture8(path, GL_RGBA8, GL_RGB, GL_UNSIGNED_BYTE, true) {}
 };
 
 class HeightMap : public Texture16 {
 public:
     HeightMap(const std::string path)
-    : Texture16(path, GL_R16, GL_RED, GL_UNSIGNED_SHORT) {}
+    : Texture16(path, GL_R16, GL_RED, GL_UNSIGNED_SHORT, true) {}
 };
 
 class MetallicMap : public Texture8 {
 public:
     MetallicMap(const std::string path)
-    : Texture8(path, GL_R8, GL_RED, GL_UNSIGNED_BYTE) {}
+    : Texture8(path, GL_R8, GL_RED, GL_UNSIGNED_BYTE, true) {}
 };
 
 class NormalMap : public Texture8 {
 public:
     NormalMap(const std::string path)
-    : Texture8(path, GL_RGBA8, GL_RGB, GL_UNSIGNED_BYTE) {}
+    : Texture8(path, GL_RGBA8, GL_RGB, GL_UNSIGNED_BYTE, true) {}
 };
 
 class RoughnessMap : public Texture8 {
 public:
     RoughnessMap(const std::string path)
-    : Texture8(path, GL_R8, GL_RED, GL_UNSIGNED_BYTE) {}
+    : Texture8(path, GL_R8, GL_RED, GL_UNSIGNED_BYTE, true) {}
 };
 
 class WarpgridTexture : public Texture {
