@@ -23,13 +23,17 @@ private:
     SPtr<FBO> metallicFBO_;
     SPtr<FBO> roughnessFBO_;
     SPtr<FBO> heightFBO_;
+    SPtr<FBO> normalFBO_;
     Program gaussMixer_;
     Program colorRevert_;
     Program metallicMixer_;
     Program roughnessMixer_;
     Program heightMixer_;
+    Program normalMixer_;
 
     Plane plane_ = Plane(128);
+
+    float hf1_, hf2_;
 
 public:
     Material mat1;

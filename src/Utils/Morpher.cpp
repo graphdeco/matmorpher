@@ -20,29 +20,35 @@ Morpher::Morpher(const std::string path1, const std::string path2, const std::st
     gaussMixer_.link();
     morphed_.gcolor = gaussFBO_->texture();
 
-    colorFBO_ = std::make_shared<FBO>(mat1.color->width(), mat1.color->height(), GL_RGBA8, GL_RGB, GL_FLOAT);
+    colorFBO_ = std::make_shared<FBO>(mat1.color->width(), mat1.color->height(), GL_RGBA32F, GL_RGB, GL_FLOAT);
     colorRevert_.addShader("../src/Shaders/simple.vert", GL_VERTEX_SHADER);
     colorRevert_.addShader("../src/Shaders/morpher/gauss_to_color.frag", GL_FRAGMENT_SHADER);
     colorRevert_.link();
     morphed_.color = colorFBO_->texture();
 
-    metallicFBO_ = std::make_shared<FBO>(mat1.metallic->width(), mat1.metallic->height(), GL_RGBA8, GL_RGB, GL_FLOAT);
+    metallicFBO_ = std::make_shared<FBO>(mat1.metallic->width(), mat1.metallic->height(), GL_RGBA32F, GL_RGB, GL_FLOAT);
     metallicMixer_.addShader("../src/Shaders/morpher/displace.vert", GL_VERTEX_SHADER);
     metallicMixer_.addShader("../src/Shaders/morpher/morph_metallic.frag", GL_FRAGMENT_SHADER);
     metallicMixer_.link();
     morphed_.metallic = metallicFBO_->texture();
 
-    roughnessFBO_ = std::make_shared<FBO>(mat1.metallic->width(), mat1.metallic->height(), GL_RGBA8, GL_RGB, GL_FLOAT);
+    roughnessFBO_ = std::make_shared<FBO>(mat1.metallic->width(), mat1.metallic->height(), GL_RGBA32F, GL_RGB, GL_FLOAT);
     roughnessMixer_.addShader("../src/Shaders/morpher/displace.vert", GL_VERTEX_SHADER);
     roughnessMixer_.addShader("../src/Shaders/morpher/morph_roughness.frag", GL_FRAGMENT_SHADER);
     roughnessMixer_.link();
     morphed_.roughness = roughnessFBO_->texture();
 
-    heightFBO_ = std::make_shared<FBO>(mat1.metallic->width(), mat1.metallic->height(), GL_RGBA8, GL_RGB, GL_FLOAT);
+    heightFBO_ = std::make_shared<FBO>(mat1.metallic->width(), mat1.metallic->height(), GL_RGBA32F, GL_RGB, GL_FLOAT);
     heightMixer_.addShader("../src/Shaders/morpher/displace.vert", GL_VERTEX_SHADER);
     heightMixer_.addShader("../src/Shaders/morpher/morph_height.frag", GL_FRAGMENT_SHADER);
     heightMixer_.link();
     morphed_.height = heightFBO_->texture();
+
+    normalFBO_ = std::make_shared<FBO>(mat1.metallic->width(), mat1.metallic->height(), GL_RGBA8, GL_RGB, GL_FLOAT);
+    normalMixer_.addShader("../src/Shaders/morpher/displace.vert", GL_VERTEX_SHADER);
+    normalMixer_.addShader("../src/Shaders/morpher/morph_normal.frag", GL_FRAGMENT_SHADER);
+    normalMixer_.link();
+    morphed_.normal = normalFBO_->texture();
 
     plane_.setup();
 }
@@ -73,12 +79,12 @@ void Morpher::computeHeightFactors() {
     auto startTime = std::chrono::system_clock::now();
 
     std::cout << "Computing height factor for " << mat1.path << std::endl;
-    float hf1 = hf.run(mat1);
-    std::cout << "Height factor: " << hf1 << std::endl;
+    hf1_ = hf.run(mat1);
+    std::cout << "Height factor: " << hf1_ << std::endl;
 
     std::cout << "Computing height factor for " << mat2.path << std::endl;
-    float hf2 = hf.run(mat2);
-    std::cout << "Height factor: " << hf2 << std::endl;
+    hf2_ = hf.run(mat2);
+    std::cout << "Height factor: " << hf2_ << std::endl;
 
     auto endTime = std::chrono::system_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
@@ -86,7 +92,7 @@ void Morpher::computeHeightFactors() {
 }
 
 const Material& Morpher::morphed(GLuint mixTexture) {
-    morphed_.normal = mat1.normal;
+    // morphed_.normal = mat1.normal;
 
     glBindTextureUnit(0, warpmap->id());
     glBindTextureUnit(1, mixTexture);
@@ -129,6 +135,19 @@ const Material& Morpher::morphed(GLuint mixTexture) {
     plane_.draw();
     heightFBO_->unbind();
 
+    normalFBO_->bind();
+    glBindTextureUnit(2, mat1.height->id());
+    glBindTextureUnit(3, mat2.height->id());
+    glBindTextureUnit(4, mat1.normal->id());
+    glBindTextureUnit(5, mat2.normal->id());
+    glBindTextureUnit(6, heightFBO_->texture()->id());
+    normalMixer_.setFloat("hf_1", hf1_);
+    normalMixer_.setFloat("hf_2", hf2_);
+    normalMixer_.setFloat("textureSize", 4096.f);
+    normalMixer_.use();
+    plane_.draw();
+    normalFBO_->unbind();
+
     return morphed_;
 }
 
@@ -137,6 +156,8 @@ void Morpher::reloadShaders() {
     colorRevert_.reloadShaders();
     metallicMixer_.reloadShaders();
     roughnessMixer_.reloadShaders();
+    heightMixer_.reloadShaders();
+    normalMixer_.reloadShaders();
 }
 
 // Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)

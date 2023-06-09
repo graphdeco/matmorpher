@@ -86,7 +86,7 @@ void main()
 
     // Get the normal at the point
     vec3 n = texture(normalMap, texCoords).rgb;
-    n = vec3(0.,0.,1.);
+    // n = vec3(0.,0.,1.);
     n = n * 2. - 1.;
     n = normalize(TBN * n);
 
