@@ -1,0 +1,72 @@
+#pragma once
+
+#include <glad/glad.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/type_ptr.hpp>
+#include <string>
+#include <optional>
+
+class Texture {
+protected:
+    GLuint id_;
+    int width_, height_;
+public:
+    Texture();
+    Texture(int width, int height, GLenum internalformat);
+    Texture(int width, int height, GLenum internalformat, GLenum format, GLenum type, void* data);
+    virtual ~Texture();
+
+    GLuint id() const { return id_; }
+    int width() const { return width_; }
+    int height() const { return height_; }
+};
+
+class Texture8 : public Texture {
+protected:
+    int nrChannels_;
+public:
+    Texture8(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip=false);
+};
+
+class Texture16 : public Texture {
+protected:
+    int nrChannels_;
+public:
+    Texture16(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip=false);
+};
+
+
+class ColorMap : public Texture8 {
+public:
+    ColorMap(const std::string path)
+    : Texture8(path, GL_RGBA8, GL_RGB, GL_UNSIGNED_BYTE) {}
+};
+
+class HeightMap : public Texture16 {
+public:
+    HeightMap(const std::string path)
+    : Texture16(path, GL_R16, GL_RED, GL_UNSIGNED_SHORT) {}
+};
+
+class MetallicMap : public Texture8 {
+public:
+    MetallicMap(const std::string path)
+    : Texture8(path, GL_R8, GL_RED, GL_UNSIGNED_BYTE) {}
+};
+
+class NormalMap : public Texture8 {
+public:
+    NormalMap(const std::string path)
+    : Texture8(path, GL_RGBA8, GL_RGB, GL_UNSIGNED_BYTE) {}
+};
+
+class RoughnessMap : public Texture8 {
+public:
+    RoughnessMap(const std::string path)
+    : Texture8(path, GL_R8, GL_RED, GL_UNSIGNED_BYTE) {}
+};
+
+class WarpgridTexture : public Texture {
+public:
+    WarpgridTexture(const std::string path);
+};

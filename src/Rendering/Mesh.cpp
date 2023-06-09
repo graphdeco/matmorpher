@@ -1,0 +1,134 @@
+#include <glad/glad.h>
+
+#include <iostream>
+#include <glm/glm.hpp>
+#include <glm/gtc/type_ptr.hpp>
+#include "Mesh.h"
+
+// #define DEBUG
+
+Mesh::~Mesh() {
+    if(!loaded_) return;
+    glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);
+    glDeleteBuffers(1, &EBO);
+
+    #ifdef DEBUG
+    std::cout << "Deleted VAO " << VAO
+              << ", VBO " << VBO
+              << ", EBO " << EBO << std::endl;
+    #endif
+}
+
+void Mesh::setup() {
+    glCreateVertexArrays(1, &VAO);
+    glCreateBuffers(1, &VBO);
+    glCreateBuffers(1, &EBO);
+
+    #ifdef DEBUG
+    std::cout << "Created VAO " << VAO
+              << ", VBO " << VBO
+              << ", EBO " << EBO << std::endl;
+    #endif
+
+    glBindVertexArray(VAO);
+    
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, vertices_.size() * sizeof(Vertex),
+    &vertices_[0], GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices_.size() * sizeof(GLuint), 
+                &indices_[0], GL_STATIC_DRAW);
+
+    // vertex positions
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
+    // vertex texture coords
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, texCoords));
+    // vertex normals
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));
+    // vertex tangent
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, tangent));
+    // vertex bitangent
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, bitangent));
+
+    glBindVertexArray(0);
+
+    loaded_ = true;
+}
+
+void Mesh::draw() const {
+    if(!loaded_) {
+        std::cerr << "Mesh not loaded in GPU" << std::endl;
+        return;
+    }
+
+    glBindVertexArray(VAO);
+    glDrawElements(GL_TRIANGLES, indices_.size(), GL_UNSIGNED_INT, 0);
+    glBindVertexArray(0);
+}
+
+Triangle::Triangle() : Mesh() {
+    glm::vec3 T(1.f, 0.f, 0.f);
+    glm::vec3 B(0.f, 1.f, 0.f);
+    glm::vec3 N(0.f, 0.f, 1.f);
+    vertices_.push_back({
+        glm::vec3(-0.5f, -0.5f, 0.f),
+        glm::vec2(0.f, 0.f),
+        N, T, B});
+    vertices_.push_back({
+        glm::vec3(0.5f, -0.5f, 0.f),
+        glm::vec2(0.5f, 0.5f),
+        N, T, B});
+    vertices_.push_back({
+        glm::vec3(0.0f,  0.5f, 0.f),
+        glm::vec2(1.f, 0.f),
+        N, T, B});
+
+    indices_.push_back(0);
+    indices_.push_back(1);
+    indices_.push_back(2);
+}
+
+Plane::Plane(int subdivisions) : Mesh() {
+    const auto& vert = [&](float x, float y, float z) {
+        vertices_.push_back({
+            glm::vec3(x, y, z),
+            glm::vec2(x+1.f, y+1.f)/2.f,
+            glm::vec3(0.f, 0.f, 1.f),
+            glm::vec3(1.f, 0.f, 0.f),
+            glm::vec3(0.f, 1.f, 0.f)
+        });
+    };
+
+    const auto& tri = [&](int a, int b, int c) {
+        indices_.push_back(a);
+        indices_.push_back(b);
+        indices_.push_back(c);
+    };
+
+    float x = -1.f;
+    float y = -1.f;
+    float s = 2.f / static_cast<float>(subdivisions+1);
+    int n = subdivisions+2;
+    for(int i = 0; i < n; i++){
+        for(int j = 0; j < n; j++){
+            vert(x, y, 0.f);
+            x += s;
+        }
+        x = -1.f;
+        y += s;
+    }
+
+    for(int i = 0; i < n-1; i++){
+        for(int j = 0; j < n-1; j++){
+            tri(i*n+j, i*n+j+1, (i+1)*n+j);
+            tri(i*n+j+1, (i+1)*n+j+1, (i+1)*n+j);
+        }
+    }
+}

@@ -1,0 +1,10 @@
+bin/
+build/
+
+*.exe
+*.ilk
+*.pdb
+*.dll
+*.pdf
+
+.vscode
