@@ -63,12 +63,12 @@ std::pair<SPtr<Texture>, SPtr<Texture>> Gaussianizer::gaussianize(SPtr<Texture> 
 
     // init hist and image with zeros
     compute_.setInt("uStep", 0);
-    glDispatchCompute(image->width(), image->height(), 1);
+    glDispatchCompute(image->width()/32, image->height()/32, 1);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
     // compute histogram
     compute_.setInt("uStep", 1);
-    glDispatchCompute(image->width(), image->height(), 1);
+    glDispatchCompute(image->width()/32, image->height()/32, 1);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
 
@@ -122,7 +122,7 @@ std::pair<SPtr<Texture>, SPtr<Texture>> Gaussianizer::gaussianize(SPtr<Texture> 
 
     // gaussianize
     compute_.setInt("uStep", 2);
-    glDispatchCompute(image->width(), image->height(), 1);
+    glDispatchCompute(image->width()/32, image->height()/32, 1);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
     // Create the inverse CDF LUT texture
