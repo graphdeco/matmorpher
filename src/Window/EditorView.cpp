@@ -1,15 +1,13 @@
 #include "EditorView.h"
 #include <iostream>
 
-void EditorView::init() {
-    editor_ = std::make_shared<Program>();
-    editor_->addShader("../src/Shaders/material.vert", GL_VERTEX_SHADER);
-    editor_->addShader("../src/Shaders/material.frag", GL_FRAGMENT_SHADER);
-    editor_->link();
+EditorView::EditorView(Window* window, float x, float y, float w, float h, Morpher& morpher)
+: View(window, x, y, w, h), pencil_(1024, 1024), morpher_(morpher) {
+    editor_.addShader("../src/Shaders/material.vert", GL_VERTEX_SHADER);
+    editor_.addShader("../src/Shaders/material.frag", GL_FRAGMENT_SHADER);
+    editor_.link();
 
     plane_.setup();
-
-    pencil_ = std::make_shared<Pencil>(1024, 1024);
 }
 
 void EditorView::onMouseButton(int button, int action, int mods) {
@@ -24,12 +22,12 @@ void EditorView::onMousePosition(double xpos, double ypos) {
 }
 
 void EditorView::onScroll(double xoffset, double yoffset) {
-    pencil_->setRadius(pencil_->radius() + 0.01f*yoffset);
+    pencil_.setRadius(pencil_.radius() + 0.01f*yoffset);
 }
 
 void EditorView::draw() {
     glBindTextureUnit(0,  morpher_.displacement()->id());
-    glBindTextureUnit(1,  pencil_->texture()->id());
+    glBindTextureUnit(1,  pencil_.texture()->id());
 
     glBindTextureUnit(2,  morpher_.morphableMat1.gcolor->id());
     glBindTextureUnit(3,  morpher_.morphableMat1.invCDF->id());
@@ -53,16 +51,16 @@ void EditorView::draw() {
 
     View::draw();
 
-    editor_->use();
+    editor_.use();
     glBindTextureUnit(2, morpher_.warpmap->id());
     glBindTextureUnit(3, renderer.texture()->id());
-    editor_->setInt("showTexture", currentShown_);
-    editor_->setFloat("pencilRadius", pencil_->radius());
-    editor_->setVec2("mousePos", glm::vec2(mouseRelX_, mouseRelY_));
+    editor_.setInt("showTexture", currentShown_);
+    editor_.setFloat("pencilRadius", pencil_.radius());
+    editor_.setVec2("mousePos", glm::vec2(mouseRelX_, mouseRelY_));
     plane_.draw();
 
     if(mousePressed_) {
-        pencil_->update(mouseRelX_, mouseRelY_);
+        pencil_.update(mouseRelX_, mouseRelY_);
     }
 }
 
@@ -71,6 +69,6 @@ void EditorView::setTextureShown(int what) {
 }
 
 void EditorView::reloadShaders() {
-    editor_->reloadShaders();
-    pencil_->reloadShaders();
+    editor_.reloadShaders();
+    pencil_.reloadShaders();
 }

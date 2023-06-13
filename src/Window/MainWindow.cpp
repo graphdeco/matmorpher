@@ -19,11 +19,6 @@ MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
 
 void MainWindow::init() {
     WindowWithGUI::init();
-    
-    renderView_.init();
-    editorView_.init();
-
-    interpolation_ = 0;
 
     toggles_["wireframe"] = {'w', false, [&](bool toggled) {
         renderView_.showWireframe(toggled);
@@ -76,8 +71,8 @@ void MainWindow::onScroll(double xoffset, double yoffset) {
 }
 
 void MainWindow::draw() {
-    morpher_.update(editorView_.pencil()->texture());
-    renderView_.draw(editorView_.pencil()->texture());
+    morpher_.update(editorView_.pencil().texture());
+    renderView_.draw(editorView_.pencil().texture());
     editorView_.draw();
 }
 
@@ -94,7 +89,7 @@ void MainWindow::gui() {
     
     ImGui::Text("Interpolate:");
     if(ImGui::SliderFloat("Global", &interpolation_, 0.0f, 1.0f)) {
-        editorView_.pencil()->setGlobalValue(interpolation_);
+        editorView_.pencil().setGlobalValue(interpolation_);
     }
 
     ImGui::Text("Pencil:");
@@ -102,7 +97,7 @@ void MainWindow::gui() {
     static int pencilMat = 1;
     ImGui::RadioButton("Material 1", &pencilMat, 0); ImGui::SameLine();
     ImGui::RadioButton("Material 2", &pencilMat, 1);
-    editorView_.pencil()->setCurrentMaterial(pencilMat);
+    editorView_.pencil().setCurrentMaterial(pencilMat);
 
     ImGui::Text("Display texture:");
 

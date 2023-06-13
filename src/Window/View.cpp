@@ -7,10 +7,6 @@ View::View(Window* window, float x, float y, float w, float h)
 
 }
 
-void View::init() {
-    
-}
-
 void View::draw() {
     window_->setViewport(x_, y_, w_, h_);
 }

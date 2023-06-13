@@ -20,10 +20,8 @@ private:
     void onScroll(double xoffset, double yoffset) override;
 
 public:
-    RenderView(Window* window, float x, float y, float w, float h, Morpher& morpher)
-    : View(window, x, y, w, h), morpher_(morpher) {}
+    RenderView(Window* window, float x, float y, float w, float h, Morpher& morpher);
 
-    void init() override;
     void draw(SPtr<Texture> mixmap);
     void showWireframe(bool show);
 };

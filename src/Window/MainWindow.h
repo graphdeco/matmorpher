@@ -14,7 +14,7 @@
 class MainWindow : public WindowWithGUI {
 private:
     Morpher& morpher_;
-    float interpolation_;
+    float interpolation_ = 0;
     
     RenderView renderView_;
     EditorView editorView_;

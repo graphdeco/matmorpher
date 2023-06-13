@@ -1,8 +1,8 @@
 #include "RenderView.h"
 #include <iostream>
 
-void RenderView::init() {
-    camera_ = Camera(5.f, 0.01f, 0.005f, 0.25f);
+RenderView::RenderView(Window* window, float x, float y, float w, float h, Morpher& morpher)
+: View(window, x, y, w, h), camera_(5.f, 0.01f, 0.005f, 0.25f), morpher_(morpher) {
     mesh_.setup();
 }
 

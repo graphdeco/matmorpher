@@ -18,15 +18,12 @@ protected:
     virtual void onScroll(double xoffset, double yoffset) {}
 
 public:
-
-    View() = default;
     View(Window* window, float x, float y, float w, float h);
 
     void tryFocus(double xpos, double ypos);
     float aspect() const;
     bool isIn(double xpos, double ypos) const;
 
-    virtual void init();
     virtual void draw();
 
     void handleKey(unsigned int codepoint) {

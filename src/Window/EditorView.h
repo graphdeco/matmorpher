@@ -7,16 +7,12 @@
 
 class EditorView : public View {
 private:
-    template<typename T>
-    using SPtr = std::shared_ptr<T>;
-
-    SPtr<Program> editor_;
-
     Plane plane_ = Plane(128);
+    Program editor_;
 
     int currentShown_ = 0;
 
-    SPtr<Pencil> pencil_;
+    Pencil pencil_;
     float mouseRelX_, mouseRelY_;
     bool mousePressed_ = false;
 
@@ -28,12 +24,10 @@ protected:
     void onScroll(double xoffset, double yoffset) override;
 
 public:
-    EditorView(Window* window, float x, float y, float w, float h, Morpher& morpher)
-    : View(window, x, y, w, h), morpher_(morpher) {}
+    EditorView(Window* window, float x, float y, float w, float h, Morpher& morpher);
 
-    void init() override;
     void draw();
     void setTextureShown(int what);
     void reloadShaders();
-    SPtr<Pencil> pencil() const { return pencil_; }
+    Pencil& pencil() { return pencil_; }
 };
