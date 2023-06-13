@@ -13,7 +13,7 @@ static const GLsizei depth = 128;
 static const float height_factor_max_radius = 0.2f;
 
 HeightFactor::HeightFactor()
-: compute_("../src/Shaders/normal.comp") {
+: compute_("../src/Shaders/heightfactor.comp") {
 }
 
 void normalizeTable(
