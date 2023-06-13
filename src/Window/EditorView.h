@@ -5,7 +5,7 @@
 #include "Utils/Pencil.h"
 #include "Rendering/FBO.h"
 
-class MaterialView : public View {
+class EditorView : public View {
 private:
     template<typename T>
     using SPtr = std::shared_ptr<T>;
@@ -28,7 +28,7 @@ protected:
     void onScroll(double xoffset, double yoffset) override;
 
 public:
-    MaterialView(Window* window, float x, float y, float w, float h, Morpher& morpher)
+    EditorView(Window* window, float x, float y, float w, float h, Morpher& morpher)
     : View(window, x, y, w, h), morpher_(morpher) {}
 
     void init() override;

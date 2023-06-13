@@ -72,7 +72,7 @@ set(SRCS
 	Window/MainWindow.cpp
 	Window/View.cpp
 	Window/RenderView.cpp
-	Window/MaterialView.cpp
+	Window/EditorView.cpp
 
 	Utils/MathUtils.cpp
 	Utils/Color.cpp

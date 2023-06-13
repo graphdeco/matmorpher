@@ -11,8 +11,8 @@
 
 MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
 : WindowWithGUI(handle), morpher_(morpher),
-  renderView_(this, 0.f, 0.f, 0.5f, 1.f, morpher_),
-  matView_(this, 0.5f, 0.f, 0.5f, 1.f, morpher_)
+  renderView_(this, 0.f,  0.f, 0.5f, 1.f, morpher_),
+  editorView_(this, 0.5f, 0.f, 0.5f, 1.f, morpher_)
 {
 
 }
@@ -21,7 +21,7 @@ void MainWindow::init() {
     WindowWithGUI::init();
     
     renderView_.init();
-    matView_.init();
+    editorView_.init();
 
     interpolation_ = 0;
 
@@ -40,8 +40,8 @@ void MainWindow::onKey(unsigned int codepoint) {
     switch(codepoint){
     case 'r':
         std::cout << "Reloading shaders" << std::endl;
-        matView_.reloadShaders();
         morpher_.reloadShaders();
+        editorView_.reloadShaders();
         return;
     }
 
@@ -58,27 +58,27 @@ void MainWindow::onMouseButton(int button, int action, int mods) {
         return;
     
     renderView_.handleMouseButton(button, action, mods);
-    matView_.handleMouseButton(button, action, mods);
+    editorView_.handleMouseButton(button, action, mods);
 }
 
 void MainWindow::onMousePosition(double xpos, double ypos) {
     mouseX_ = xpos;
     mouseY_ = ypos;
     renderView_.tryFocus(mouseX_, mouseY_);
-    matView_.tryFocus(mouseX_, mouseY_);
+    editorView_.tryFocus(mouseX_, mouseY_);
     renderView_.handleMousePosition(mouseX_, mouseY_);
-    matView_.handleMousePosition(mouseX_, mouseY_);
+    editorView_.handleMousePosition(mouseX_, mouseY_);
 }
 
 void MainWindow::onScroll(double xoffset, double yoffset) {
     renderView_.handleScroll(xoffset, yoffset);
-    matView_.handleScroll(xoffset, yoffset);
+    editorView_.handleScroll(xoffset, yoffset);
 }
 
 void MainWindow::draw() {
-    morpher_.update(matView_.pencil()->texture());
-    renderView_.draw(matView_.pencil()->texture());
-    matView_.draw();
+    morpher_.update(editorView_.pencil()->texture());
+    renderView_.draw(editorView_.pencil()->texture());
+    editorView_.draw();
 }
 
 void MainWindow::gui() {
@@ -94,7 +94,7 @@ void MainWindow::gui() {
     
     ImGui::Text("Interpolate:");
     if(ImGui::SliderFloat("Global", &interpolation_, 0.0f, 1.0f)) {
-        matView_.pencil()->setGlobalValue(interpolation_);
+        editorView_.pencil()->setGlobalValue(interpolation_);
     }
 
     ImGui::Text("Pencil:");
@@ -102,7 +102,7 @@ void MainWindow::gui() {
     static int pencilMat = 1;
     ImGui::RadioButton("Material 1", &pencilMat, 0); ImGui::SameLine();
     ImGui::RadioButton("Material 2", &pencilMat, 1);
-    matView_.pencil()->setCurrentMaterial(pencilMat);
+    editorView_.pencil()->setCurrentMaterial(pencilMat);
 
     ImGui::Text("Display texture:");
 
@@ -115,7 +115,7 @@ void MainWindow::gui() {
     ImGui::RadioButton("roughness", &textureShown, 5);
     ImGui::RadioButton("warpmap", &textureShown, 6); ImGui::SameLine();
     ImGui::RadioButton("mask", &textureShown, 7);
-    matView_.setTextureShown(textureShown);
+    editorView_.setTextureShown(textureShown);
 
     /*ImVec2 size = ImGui::GetWindowSize();
     ImVec2 pos = ImGui::GetCursorPos();

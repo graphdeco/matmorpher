@@ -1,7 +1,7 @@
-#include "MaterialView.h"
+#include "EditorView.h"
 #include <iostream>
 
-void MaterialView::init() {
+void EditorView::init() {
     editor_ = std::make_shared<Program>();
     editor_->addShader("../src/Shaders/material.vert", GL_VERTEX_SHADER);
     editor_->addShader("../src/Shaders/material.frag", GL_FRAGMENT_SHADER);
@@ -12,22 +12,22 @@ void MaterialView::init() {
     pencil_ = std::make_shared<Pencil>(1024, 1024);
 }
 
-void MaterialView::onMouseButton(int button, int action, int mods) {
+void EditorView::onMouseButton(int button, int action, int mods) {
     mousePressed_ = button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS;
 }
 
-void MaterialView::onMousePosition(double xpos, double ypos) {
+void EditorView::onMousePosition(double xpos, double ypos) {
     float winW = static_cast<float>(window_->width());
     float winH = static_cast<float>(window_->height());
     mouseRelX_ = (xpos - x_*winW)/(w_*winW);
     mouseRelY_ = 1.f - (ypos - y_*winH)/(h_*winH);
 }
 
-void MaterialView::onScroll(double xoffset, double yoffset) {
+void EditorView::onScroll(double xoffset, double yoffset) {
     pencil_->setRadius(pencil_->radius() + 0.01f*yoffset);
 }
 
-void MaterialView::draw() {
+void EditorView::draw() {
     glBindTextureUnit(0,  morpher_.displacement()->id());
     glBindTextureUnit(1,  pencil_->texture()->id());
 
@@ -66,11 +66,11 @@ void MaterialView::draw() {
     }
 }
 
-void MaterialView::setTextureShown(int what) {
+void EditorView::setTextureShown(int what) {
     currentShown_ = what;
 }
 
-void MaterialView::reloadShaders() {
+void EditorView::reloadShaders() {
     editor_->reloadShaders();
     pencil_->reloadShaders();
 }

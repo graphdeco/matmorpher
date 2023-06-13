@@ -4,7 +4,7 @@
 #include "Rendering/Program.h"
 #include "Window/Window.h"
 #include "Window/RenderView.h"
-#include "Window/MaterialView.h"
+#include "Window/EditorView.h"
 #include "Rendering/Camera.h"
 #include "Utils/Morpher.h"
 #include <map>
@@ -17,7 +17,7 @@ private:
     float interpolation_;
     
     RenderView renderView_;
-    MaterialView matView_;
+    EditorView editorView_;
     double mouseX_, mouseY_;
 
     struct Toggle {
