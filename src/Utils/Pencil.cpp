@@ -32,16 +32,22 @@ void Pencil::draw() {
 void Pencil::update(float mouseX, float mouseY) {
     program_.setVec2("mousePos", glm::vec2(mouseX, mouseY));
     draw();
+    if(onUpdate.has_value())
+        onUpdate.value()();
 }
 
 void Pencil::reloadShaders() {
     program_.reloadShaders();
+    if(onUpdate.has_value())
+        onUpdate.value()();
 }
 
 void Pencil::setGlobalValue(float val) {
     program_.setFloat("globalVal", val);
     draw();
     program_.setFloat("globalVal", -1.f);
+    if(onUpdate.has_value())
+        onUpdate.value()();
 }
 
 void Pencil::setCurrentMaterial(int id) {

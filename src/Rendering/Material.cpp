@@ -2,7 +2,7 @@
 #include <iostream>
 
 Material::Material(const std::string path)
-: path(path) {
+: path_(path) {
     std::cout << "Loading material " << path << std::endl;
     color = std::make_shared<ColorMap>(path + "/color.png");
     height = std::make_shared<HeightMap>(path + "/height.png");

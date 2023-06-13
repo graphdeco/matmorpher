@@ -5,6 +5,8 @@
 #include "Rendering/Mesh.h"
 #include "Rendering/FBO.h"
 #include <memory>
+#include <optional>
+#include <functional>
 
 
 class Pencil {
@@ -25,6 +27,8 @@ private:
     void draw();
 
 public:
+    std::optional<std::function<void()>> onUpdate = std::nullopt;
+
     Pencil(int width, int height);
 
     void update(float mouseX, float mouseY);

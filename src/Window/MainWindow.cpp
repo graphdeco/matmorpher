@@ -13,8 +13,6 @@ void MainWindow::init() {
     WindowWithGUI::init();
     
     morpher_ = std::make_shared<Morpher>("fish4K", "lumber4K", "warp_fish4K_lumber4K.txt");
-    morpher_->gaussianize();
-    morpher_->computeHeightFactors();
 
     renderView_ = RenderView(this, 0.f, 0.f, 0.5f, 1.f);
     renderView_.init();
@@ -28,6 +26,8 @@ void MainWindow::init() {
         renderView_.showWireframe(toggled);
     }};
     toggles_["gui"] = {'g', true, std::nullopt};
+
+    glClearColor(0.55f, 0.62f, 0.72f, 1.);
 }
 
 void MainWindow::onKey(unsigned int codepoint) {
@@ -74,9 +74,9 @@ void MainWindow::onScroll(double xoffset, double yoffset) {
 }
 
 void MainWindow::draw() {
-    const Material& mat = morpher_->morphed(matView_.pencil()->texture()->id());
-    renderView_.draw(mat);
-    matView_.draw(mat, morpher_->warpmap);
+    morpher_->update(matView_.pencil()->texture());
+    renderView_.draw(morpher_, matView_.pencil()->texture());
+    matView_.draw(morpher_);
 }
 
 void MainWindow::gui() {

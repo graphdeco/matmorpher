@@ -3,24 +3,18 @@
 #include <memory>
 #include <string>
 #include "Texture.h"
-#include "Utils/Gaussianize.h"
 
 class Material {
 private:
-    template<typename T>
-    using SPtr = std::shared_ptr<T>;
+    const std::string path_;
 
 public:
-    const std::string path;
+    std::shared_ptr<Texture> color;
+    std::shared_ptr<Texture> height;
+    std::shared_ptr<Texture> metallic;
+    std::shared_ptr<Texture> normal;
+    std::shared_ptr<Texture> roughness;
 
-    SPtr<Texture> color;
-    SPtr<Texture> gcolor;
-    SPtr<Texture> height;
-    SPtr<Texture> metallic;
-    SPtr<Texture> normal;
-    SPtr<Texture> roughness;
-
-    Material() = default;
-    // Material(int width, int height);
     Material(const std::string path);
+    std::string path() const { return path_; }
 };

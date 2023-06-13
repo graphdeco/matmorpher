@@ -9,7 +9,7 @@ private:
     template<typename T>
     using SPtr = std::shared_ptr<T>;
 
-    Plane mesh_ = Plane(10);
+    Plane mesh_ = Plane(512);
 
     Camera camera_;
     bool mousePressed_ = false;
@@ -18,7 +18,6 @@ private:
 
     SPtr<Program> program_;
 
-    //void onKey(unsigned int codepoint) override;
     void onMouseButton(int button, int action, int mods) override;
     void onMousePosition(double xpos, double ypos) override;
     void onScroll(double xoffset, double yoffset) override;
@@ -29,7 +28,7 @@ public:
     : View(window, x, y, w, h) {}
 
     void init() override;
-    void draw(const Material& mat);
+    void draw(SPtr<Morpher> Morpher, SPtr<Texture> mixmap);
     void showWireframe(bool show);
     void reloadShaders();
 };

@@ -77,6 +77,8 @@ int main(int argc, char **argv)
 
     mainWindow.init();
 
+    glEnable(GL_DEPTH_TEST); 
+
     std::chrono::milliseconds frameDuration(8); // 125 fps
     while (!glfwWindowShouldClose(mainWindow.handle())) {
         glfwPollEvents();

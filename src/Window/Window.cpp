@@ -22,7 +22,7 @@ void Window::setViewport(float x, float y, float w, float h) {
 
 void Window::update(){
     frameCount_++;
-    glClear(GL_COLOR_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     draw();
 }
 
@@ -40,7 +40,7 @@ void WindowWithGUI::init() {
 
 void WindowWithGUI::update() {
     frameCount_++;
-    glClear(GL_COLOR_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     draw();
     gui();
 }

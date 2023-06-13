@@ -3,6 +3,7 @@
 #include "Rendering/Program.h"
 #include "Utils/Morpher.h"
 #include "Utils/Pencil.h"
+#include "Rendering/FBO.h"
 
 class MaterialView : public View {
 private:
@@ -19,6 +20,8 @@ private:
     float mouseRelX_, mouseRelY_;
     bool mousePressed_ = false;
 
+    SPtr<FBOProgram> renderer_;
+
 protected:
     void onMouseButton(int button, int action, int mods) override;
     void onMousePosition(double xpos, double ypos) override;
@@ -30,7 +33,7 @@ public:
     : View(window, x, y, w, h) {}
 
     void init() override;
-    void draw(const Material& mat, SPtr<Texture> warpmap);
+    void draw(SPtr<Morpher> morpher);
     void setTextureShown(int what);
     void reloadShaders();
     SPtr<Pencil> pencil() const { return pencil_; }
