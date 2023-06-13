@@ -71,6 +71,25 @@ void Morpher::reloadShaders() {
     renderer_.reloadShaders();
 }
 
+void Morpher::bindTextures(SPtr<Texture> mixmap) const {
+    glBindTextureUnit(0,  displacement()->id());
+    glBindTextureUnit(1,  mixmap->id());
+
+    glBindTextureUnit(2,  morphableMat1.gcolor->id());
+    glBindTextureUnit(3,  morphableMat1.invCDF->id());
+    glBindTextureUnit(4,  morphableMat1.metallic->id());
+    glBindTextureUnit(5,  morphableMat1.roughness->id());
+    glBindTextureUnit(6,  morphableMat1.height->id());
+    glBindTextureUnit(7,  morphableMat1.normal->id());
+
+    glBindTextureUnit(8,  morphableMat2.gcolor->id());
+    glBindTextureUnit(9,  morphableMat2.invCDF->id());
+    glBindTextureUnit(10, morphableMat2.metallic->id());
+    glBindTextureUnit(11, morphableMat2.roughness->id());
+    glBindTextureUnit(12, morphableMat2.height->id());
+    glBindTextureUnit(13, morphableMat2.normal->id());
+}
+
 // Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)
 // : colorCompute_("../src/Shaders/morph_color.comp"),
 //   mat1(path1), mat2(path2) {

@@ -40,7 +40,8 @@ public:
     Morpher() = default;
     Morpher(const std::string path1, const std::string path2, const std::string warppath);
     void update(SPtr<Texture> mixmap);
-    SPtr<Texture> displacement() { return displace_.texture(); }
+    void bindTextures(SPtr<Texture> mixmap) const;
+    SPtr<Texture> displacement() const { return displace_.texture(); }
     const FBOProgram& renderer() const { return renderer_; }
     void reloadShaders();
 };

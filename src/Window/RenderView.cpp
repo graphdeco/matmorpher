@@ -35,22 +35,7 @@ void RenderView::draw(SPtr<Texture> mixmap) {
     const Program& renderer = morpher_.renderer();
     renderer.use();
 
-    glBindTextureUnit(0,  morpher_.displacement()->id());
-    glBindTextureUnit(1,  mixmap->id());
-
-    glBindTextureUnit(2,  morpher_.morphableMat1.gcolor->id());
-    glBindTextureUnit(3,  morpher_.morphableMat1.invCDF->id());
-    glBindTextureUnit(4,  morpher_.morphableMat1.metallic->id());
-    glBindTextureUnit(5,  morpher_.morphableMat1.roughness->id());
-    glBindTextureUnit(6,  morpher_.morphableMat1.height->id());
-    glBindTextureUnit(7,  morpher_.morphableMat1.normal->id());
-
-    glBindTextureUnit(8,  morpher_.morphableMat2.gcolor->id());
-    glBindTextureUnit(9,  morpher_.morphableMat2.invCDF->id());
-    glBindTextureUnit(10, morpher_.morphableMat2.metallic->id());
-    glBindTextureUnit(11, morpher_.morphableMat2.roughness->id());
-    glBindTextureUnit(12, morpher_.morphableMat2.height->id());
-    glBindTextureUnit(13, morpher_.morphableMat2.normal->id());
+    morpher_.bindTextures(mixmap);
 
     glm::mat4 projection = glm::perspective(glm::pi<float>() * 0.25f, aspect(), 0.1f, 100.f);
     renderer.setMat4("projection", projection);

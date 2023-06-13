@@ -26,22 +26,7 @@ void EditorView::onScroll(double xoffset, double yoffset) {
 }
 
 void EditorView::draw() {
-    glBindTextureUnit(0,  morpher_.displacement()->id());
-    glBindTextureUnit(1,  pencil_.texture()->id());
-
-    glBindTextureUnit(2,  morpher_.morphableMat1.gcolor->id());
-    glBindTextureUnit(3,  morpher_.morphableMat1.invCDF->id());
-    glBindTextureUnit(4,  morpher_.morphableMat1.metallic->id());
-    glBindTextureUnit(5,  morpher_.morphableMat1.roughness->id());
-    glBindTextureUnit(6,  morpher_.morphableMat1.height->id());
-    glBindTextureUnit(7,  morpher_.morphableMat1.normal->id());
-
-    glBindTextureUnit(8,  morpher_.morphableMat2.gcolor->id());
-    glBindTextureUnit(9,  morpher_.morphableMat2.invCDF->id());
-    glBindTextureUnit(10, morpher_.morphableMat2.metallic->id());
-    glBindTextureUnit(11, morpher_.morphableMat2.roughness->id());
-    glBindTextureUnit(12, morpher_.morphableMat2.height->id());
-    glBindTextureUnit(13, morpher_.morphableMat2.normal->id());
+    morpher_.bindTextures(pencil_.texture());
 
     const FBOProgram& renderer = morpher_.renderer();
     renderer.setFloat("hf1", morpher_.morphableMat1.heightFactor);

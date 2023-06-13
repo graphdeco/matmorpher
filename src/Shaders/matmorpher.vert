@@ -35,6 +35,7 @@ void main()
 {
     texCoords = inTexCoords;
     if(showTexture >= 0){
+        worldPos = inPos;
         gl_Position = vec4(inPos, 1.);
         return;
     }
