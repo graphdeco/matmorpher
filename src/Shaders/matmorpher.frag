@@ -211,11 +211,6 @@ float D_GGX(float NdotH, float m) {
 
 
 void main() {
-    if(wireframe) {
-        fragColor = vec4(1., 1., 1., 1.);
-        return;
-    }
-
     vec4 UVs = texture(displacement, texCoords);
     vec2 UV1 = UVs.xy;
     vec2 UV2 = UVs.zw;
@@ -239,6 +234,11 @@ void main() {
             default: col = vec3(1.,0.,0.);
         }
         fragColor = vec4(col, 1.);
+        return;
+    }
+
+    if(wireframe) {
+        fragColor = vec4(1., 1., 1., 1.);
         return;
     }
 
