@@ -19,6 +19,8 @@ layout (binding = 11) uniform sampler2D roughness2;
 layout (binding = 12) uniform sampler2D height2;
 layout (binding = 13) uniform sampler2D normal2;
 
+layout (binding = 14) uniform sampler2D warpmap;
+
 in vec2 texCoords;
 in mat3 TBN;
 in vec3 worldPos;
@@ -218,6 +220,12 @@ void main() {
     vec2 UV1 = UVs.xy;
     vec2 UV2 = UVs.zw;
     float mixVal = texture(mixmap, UV1).r;
+
+    // vec2 f01 = texture(warpmap, texCoords).xy - texCoords;
+    // vec2 f10 = -f01;
+    // float mixVal = texture(mixmap, texCoords).r;
+    // vec2 UV1 = texCoords + mixVal*f10;
+    // vec2 UV2 = texCoords + (1.-mixVal)*f01;
 
     if(showTexture >= 0){
         vec3 col = vec3(0.);

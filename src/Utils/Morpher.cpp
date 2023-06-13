@@ -88,6 +88,8 @@ void Morpher::bindTextures(SPtr<Texture> mixmap) const {
     glBindTextureUnit(11, morphableMat2.roughness->id());
     glBindTextureUnit(12, morphableMat2.height->id());
     glBindTextureUnit(13, morphableMat2.normal->id());
+
+    glBindTextureUnit(14, warpmap->id());
 }
 
 // Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)
