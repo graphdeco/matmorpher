@@ -9,15 +9,18 @@
 #include <sstream>
 #include <optional>
 
+MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
+: WindowWithGUI(handle), morpher_(morpher),
+  renderView_(this, 0.f, 0.f, 0.5f, 1.f, morpher_),
+  matView_(this, 0.5f, 0.f, 0.5f, 1.f, morpher_)
+{
+
+}
+
 void MainWindow::init() {
     WindowWithGUI::init();
     
-    morpher_ = std::make_shared<Morpher>("fish4K", "lumber4K", "warp_fish4K_lumber4K.txt");
-
-    renderView_ = RenderView(this, 0.f, 0.f, 0.5f, 1.f);
     renderView_.init();
-
-    matView_ = MaterialView(this, 0.5f, 0.f, 0.5f, 1.f);
     matView_.init();
 
     interpolation_ = 0;
@@ -37,9 +40,8 @@ void MainWindow::onKey(unsigned int codepoint) {
     switch(codepoint){
     case 'r':
         std::cout << "Reloading shaders" << std::endl;
-        renderView_.reloadShaders();
         matView_.reloadShaders();
-        morpher_->reloadShaders();
+        morpher_.reloadShaders();
         return;
     }
 
@@ -74,9 +76,9 @@ void MainWindow::onScroll(double xoffset, double yoffset) {
 }
 
 void MainWindow::draw() {
-    morpher_->update(matView_.pencil()->texture());
-    renderView_.draw(morpher_, matView_.pencil()->texture());
-    matView_.draw(morpher_);
+    morpher_.update(matView_.pencil()->texture());
+    renderView_.draw(matView_.pencil()->texture());
+    matView_.draw();
 }
 
 void MainWindow::gui() {

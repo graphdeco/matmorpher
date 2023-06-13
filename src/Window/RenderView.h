@@ -6,9 +6,6 @@
 
 class RenderView : public View {
 private:
-    template<typename T>
-    using SPtr = std::shared_ptr<T>;
-
     Plane mesh_ = Plane(512);
 
     Camera camera_;
@@ -16,19 +13,17 @@ private:
 
     bool showWireframe_ = false;
 
-    SPtr<Program> program_;
+    Morpher& morpher_;
 
     void onMouseButton(int button, int action, int mods) override;
     void onMousePosition(double xpos, double ypos) override;
     void onScroll(double xoffset, double yoffset) override;
 
 public:
-    RenderView() = default;
-    RenderView(Window* window, float x, float y, float w, float h)
-    : View(window, x, y, w, h) {}
+    RenderView(Window* window, float x, float y, float w, float h, Morpher& morpher)
+    : View(window, x, y, w, h), morpher_(morpher) {}
 
     void init() override;
-    void draw(SPtr<Morpher> Morpher, SPtr<Texture> mixmap);
+    void draw(SPtr<Texture> mixmap);
     void showWireframe(bool show);
-    void reloadShaders();
 };

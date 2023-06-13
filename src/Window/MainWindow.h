@@ -13,10 +13,7 @@
 
 class MainWindow : public WindowWithGUI {
 private:
-    template<typename T>
-    using SPtr = std::shared_ptr<T>;
-
-    SPtr<Morpher> morpher_;
+    Morpher& morpher_;
     float interpolation_;
     
     RenderView renderView_;
@@ -45,7 +42,7 @@ protected:
     void draw() override;
 
 public:
-    MainWindow(GLFWwindow* handle) : WindowWithGUI(handle) {}
+    MainWindow(GLFWwindow* handle, Morpher& morpher);
 
     void onKey(unsigned int codepoint) override;
     void onMouseButton(int button, int action, int mods) override;

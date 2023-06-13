@@ -28,6 +28,7 @@ class Morpher {
 private:
     Plane plane128_ = Plane(128);
     FBOProgram displace_;
+    FBOProgram renderer_;
 
     Material mat1_, mat2_;
 
@@ -40,6 +41,7 @@ public:
     Morpher(const std::string path1, const std::string path2, const std::string warppath);
     void update(SPtr<Texture> mixmap);
     SPtr<Texture> displacement() { return displace_.texture(); }
+    const FBOProgram& renderer() const { return renderer_; }
     void reloadShaders();
 };
 

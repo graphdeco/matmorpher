@@ -44,13 +44,18 @@ MorphableMaterial::MorphableMaterial(Material& mat)
 
 Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)
 :   mat1_(path1), mat2_(path2), morphableMat1(mat1_), morphableMat2(mat2_),
-    displace_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT)
+    displace_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT),
+    renderer_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT)
  {
     warpmap = std::make_shared<WarpgridTexture>(warppath);
 
     displace_.addShader("../src/Shaders/displace.vert", GL_VERTEX_SHADER);
     displace_.addShader("../src/Shaders/displace.frag", GL_FRAGMENT_SHADER);
     displace_.link();
+
+    renderer_.addShader("../src/Shaders/matmorpher.vert", GL_VERTEX_SHADER);
+    renderer_.addShader("../src/Shaders/matmorpher.frag", GL_FRAGMENT_SHADER);
+    renderer_.link();
 
     plane128_.setup();
 }
@@ -63,6 +68,7 @@ void Morpher::update(SPtr<Texture> mixmap) {
 
 void Morpher::reloadShaders() {
     displace_.reloadShaders();
+    renderer_.reloadShaders();
 }
 
 // Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)

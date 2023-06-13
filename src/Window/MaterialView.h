@@ -10,7 +10,7 @@ private:
     template<typename T>
     using SPtr = std::shared_ptr<T>;
 
-    SPtr<Program> program_;
+    SPtr<Program> editor_;
 
     Plane plane_ = Plane(128);
 
@@ -20,7 +20,7 @@ private:
     float mouseRelX_, mouseRelY_;
     bool mousePressed_ = false;
 
-    SPtr<FBOProgram> renderer_;
+    Morpher& morpher_;
 
 protected:
     void onMouseButton(int button, int action, int mods) override;
@@ -28,12 +28,11 @@ protected:
     void onScroll(double xoffset, double yoffset) override;
 
 public:
-    MaterialView() = default;
-    MaterialView(Window* window, float x, float y, float w, float h)
-    : View(window, x, y, w, h) {}
+    MaterialView(Window* window, float x, float y, float w, float h, Morpher& morpher)
+    : View(window, x, y, w, h), morpher_(morpher) {}
 
     void init() override;
-    void draw(SPtr<Morpher> morpher);
+    void draw();
     void setTextureShown(int what);
     void reloadShaders();
     SPtr<Pencil> pencil() const { return pencil_; }

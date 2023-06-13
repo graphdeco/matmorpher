@@ -66,7 +66,8 @@ int main(int argc, char **argv)
         return -1;
     }
 
-    MainWindow mainWindow(handle);
+    Morpher morpher("fish4K", "lumber4K", "warp_fish4K_lumber4K.txt");
+    MainWindow mainWindow(handle, morpher);
 
     glfwSetWindowUserPointer(handle, &mainWindow);
     glfwSetFramebufferSizeCallback(handle, framebufferSizeCallback);
