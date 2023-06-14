@@ -43,6 +43,11 @@ static void scrollCallback(GLFWwindow* window, double xoffset, double yoffset) {
 
 int main(int argc, char **argv)
 {
+    if(argc-1 < 3) {
+        std::cerr << "Not enough arguments" << std::endl;
+        return -1;
+    }
+    
     if (!glfwInit()) {
         std::cerr << "Failed to initialize GLFW" << std::endl;
         return -1;
@@ -66,7 +71,7 @@ int main(int argc, char **argv)
         return -1;
     }
 
-    Morpher morpher("fish4K", "lumber4K", "warp_fish4K_lumber4K.txt");
+    Morpher morpher(argv[1], argv[2], argv[3]);
     MainWindow mainWindow(handle, morpher);
 
     glfwSetWindowUserPointer(handle, &mainWindow);
