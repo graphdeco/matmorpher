@@ -57,7 +57,7 @@ int main(int argc, char **argv)
     // Require at least OpenGL 4.5
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
-    GLFWwindow* handle = glfwCreateWindow(2*400, 400, "MatMorpher", NULL, NULL);
+    GLFWwindow* handle = glfwCreateWindow(2*600, 600, "MatMorpher", NULL, NULL);
     if (!handle) {
         std::cerr << "Failed to open the main window" << std::endl;
         glfwTerminate();
