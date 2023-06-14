@@ -40,6 +40,8 @@ public:
     virtual void onScroll(double xoffset, double yoffset) {}
 
     void setViewport(float x, float y, float w, float h);
+
+    void saveScreenshot(const std::string filename) const;
 };
 
 

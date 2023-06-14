@@ -8,6 +8,7 @@
 #include <iostream>
 #include <sstream>
 #include <optional>
+#include <filesystem>
 
 MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
 : WindowWithGUI(handle), morpher_(morpher),
@@ -28,7 +29,22 @@ void MainWindow::init() {
     glClearColor(0.55f, 0.62f, 0.72f, 1.);
 }
 
+static std::string getNextScreenshotFilename(){
+    static int nextIndex = 0;
+    const auto& getFilename = [&]() {
+        return "screenshot_" + std::to_string(nextIndex) + ".png";
+    };
+    std::string filename;
+    do {
+        filename = getFilename();
+        nextIndex++;
+    } while(std::filesystem::exists(filename));
+    return filename;
+}
+
 void MainWindow::onKey(unsigned int codepoint) {
+    static int nextScreenshot = 0;
+
     if(ImGui::GetIO().WantCaptureKeyboard)
         return;
     
@@ -37,6 +53,11 @@ void MainWindow::onKey(unsigned int codepoint) {
         std::cout << "Reloading shaders" << std::endl;
         morpher_.reloadShaders();
         editorView_.reloadShaders();
+        return;
+    case 's':
+        const std::string name = getNextScreenshotFilename();
+        saveScreenshot(name);
+        std::cout << "Saved screenshot in " << name << std::endl;
         return;
     }
 

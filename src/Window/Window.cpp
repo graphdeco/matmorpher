@@ -6,6 +6,10 @@
 #include "Window.h"
 #include <iostream>
 
+#define STBI_MSC_SECURE_CRT
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
+
 void Window::init() {
 }
 
@@ -24,6 +28,21 @@ void Window::update(){
     frameCount_++;
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     draw();
+}
+
+void Window::saveScreenshot(const std::string filename) const {
+    int width, height;
+    glfwGetFramebufferSize(handle_, &width, &height);
+    GLsizei nrChannels = 3;
+    GLsizei stride = nrChannels * width;
+    stride += (stride % 4) ? (4 - stride % 4) : 0;
+    GLsizei bufferSize = stride * height;
+    std::vector<char> buffer(bufferSize);
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    glReadBuffer(GL_FRONT);
+    glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, buffer.data());
+    stbi_flip_vertically_on_write(true);
+    stbi_write_png(filename.c_str(), width, height, nrChannels, buffer.data(), stride);
 }
 
 void WindowWithGUI::init() {
