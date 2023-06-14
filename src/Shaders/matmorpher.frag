@@ -37,6 +37,7 @@ uniform float hf1;
 uniform float hf2;
 
 uniform int showTexture;
+uniform int warpMethod;
 
 const int histogramSize = 4096;
 const float sigmaGauss = 1.0 / 6.0;
@@ -227,16 +228,21 @@ float D_GGX(float NdotH, float m) {
 
 
 void main() {
-    vec4 UVs = texture(displacement, texCoords);
-    vec2 UV1 = UVs.xy;
-    vec2 UV2 = UVs.zw;
-    float mixVal = texture(mixmap, UV1).r;
+    vec2 UV1, UV2;
+    float mixVal;
 
-    // vec2 f01 = texture(warpmap, texCoords).xy - texCoords;
-    // vec2 f10 = -f01;
-    // float mixVal = texture(mixmap, texCoords).r;
-    // vec2 UV1 = texCoords + mixVal*f10;
-    // vec2 UV2 = texCoords + (1.-mixVal)*f01;
+    if(warpMethod == 0) {
+        vec4 UVs = texture(displacement, texCoords);
+        UV1 = UVs.xy;
+        UV2 = UVs.zw;
+        mixVal = texture(mixmap, UV1).r;
+    } else {
+        vec2 f01 = texture(warpmap, texCoords).xy - texCoords;
+        vec2 f10 = -f01;
+        mixVal = texture(mixmap, texCoords).r;
+        UV1 = texCoords + mixVal*f10;
+        UV2 = texCoords + (1.-mixVal)*f01;
+    }
 
     if(showTexture >= 0){
         vec3 col = vec3(0.);
