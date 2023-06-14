@@ -3,28 +3,23 @@
 #include "Rendering/Program.h"
 #include "MathUtils.h"
 #include "ComputeShader.h"
+#include "NormalDetails.h"
 #include <numeric>
 #include <iostream>
 #include <chrono>
 #include <vector>
 
 
-static Gaussianizer& getGaussianizer() {
-    static Gaussianizer gaussianizer;
-    return gaussianizer;
-}
-
-static HeightFactor& getHeightFactor() {
-    static HeightFactor heightFactor;
-    return heightFactor;
-}
-
 MorphableMaterial::MorphableMaterial(Material& mat)
 : Material(mat) {
+    static Gaussianizer gaussianizer;
+    static HeightFactor heightFactorCompute;
+    static NormalDetails normalDetailsCompute;
+
     auto startTime = std::chrono::system_clock::now();
     std::cout << "Gaussianizing " << mat.path() << std::endl;
     
-    auto res = getGaussianizer().gaussianize(mat.color);
+    auto res = gaussianizer.gaussianize(mat.color);
     gcolor = res.first;
     invCDF = res.second;
     
@@ -32,14 +27,25 @@ MorphableMaterial::MorphableMaterial(Material& mat)
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
     std::cout << "Gaussianizing: " << duration << " ms" << std::endl;
 
+
     startTime = std::chrono::system_clock::now();
     std::cout << "Computing height factor for " << mat.path() << std::endl;
     
-    heightFactor = getHeightFactor().run(mat);
+    heightFactor = heightFactorCompute.run(mat);
 
     endTime = std::chrono::system_clock::now();
     duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
     std::cout << "Height factor: " << heightFactor << " (" << duration << " ms)" << std::endl;
+
+
+    startTime = std::chrono::system_clock::now();
+    std::cout << "Computing normal details for " << mat.path() << std::endl;
+    
+    detailNormal = normalDetailsCompute.run(mat.normal, mat.height, heightFactor);
+
+    endTime = std::chrono::system_clock::now();
+    duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
+    std::cout << "Normal details: " << duration << " ms" << std::endl;
 }
 
 Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)
@@ -81,15 +87,17 @@ void Morpher::bindTextures(SPtr<Texture> mixmap) const {
     glBindTextureUnit(5,  morphableMat1.roughness->id());
     glBindTextureUnit(6,  morphableMat1.height->id());
     glBindTextureUnit(7,  morphableMat1.normal->id());
+    glBindTextureUnit(8,  morphableMat1.detailNormal->id());
 
-    glBindTextureUnit(8,  morphableMat2.gcolor->id());
-    glBindTextureUnit(9,  morphableMat2.invCDF->id());
-    glBindTextureUnit(10, morphableMat2.metallic->id());
-    glBindTextureUnit(11, morphableMat2.roughness->id());
-    glBindTextureUnit(12, morphableMat2.height->id());
-    glBindTextureUnit(13, morphableMat2.normal->id());
+    glBindTextureUnit(9,  morphableMat2.gcolor->id());
+    glBindTextureUnit(10, morphableMat2.invCDF->id());
+    glBindTextureUnit(11, morphableMat2.metallic->id());
+    glBindTextureUnit(12, morphableMat2.roughness->id());
+    glBindTextureUnit(13, morphableMat2.height->id());
+    glBindTextureUnit(14, morphableMat2.normal->id());
+    glBindTextureUnit(15, morphableMat2.detailNormal->id());
 
-    glBindTextureUnit(14, warpmap->id());
+    glBindTextureUnit(16, warpmap->id());
 }
 
 // Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)

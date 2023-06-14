@@ -9,7 +9,7 @@ layout (location = 4) in vec3 inBitangent;
 layout (binding = 0)  uniform sampler2D displacement;
 layout (binding = 1)  uniform sampler2D mixmap;
 layout (binding = 6)  uniform sampler2D height1;
-layout (binding = 12) uniform sampler2D height2;
+layout (binding = 13) uniform sampler2D height2;
 
 out vec2 texCoords;
 out mat3 TBN;
@@ -28,17 +28,12 @@ float getHeight(vec2 UV1, vec2 UV2, float t){
     float h1 = texture(height1, UV1).r;
     float h2 = texture(height2, UV2).r;
     float h = mix(h1, h2, t);
-    return clamp(h, 0.04, 1.0);
+    return clamp(h, 0.0, 1.0);
 }
 
 void main()
 {
     texCoords = inTexCoords;
-    if(showTexture >= 0){
-        worldPos = inPos;
-        gl_Position = vec4(inPos, 1.);
-        return;
-    }
 
     mat3 modelVec = transpose(inverse(mat3(model)));
     vec3 T = normalize(modelVec * inTangent);
@@ -52,9 +47,14 @@ void main()
     float mixVal = texture(mixmap, UV1).r;
     float h = getHeight(UV1, UV2, mixVal);
     h *= mix(hf1, hf2, mixVal);
-    vec3 pos = inPos + inNormal * h;
+    vec3 pos = inPos + inNormal * h * 2.;
 
     worldPos = (model * vec4(pos, 1.)).xyz;
+
+    if(showTexture >= 0){
+        gl_Position = vec4(inPos, 1.);
+        return;
+    }
 
     gl_Position = projection * view * model * vec4(pos, 1.);
 }

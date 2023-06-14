@@ -81,6 +81,7 @@ set(SRCS
 	Utils/Pencil.cpp
 	Utils/ComputeShader.cpp
 	Utils/HeightFactor.cpp
+	Utils/NormalDetails.cpp
 )
 add_executable (MatMorpher "${SRCS}")
 

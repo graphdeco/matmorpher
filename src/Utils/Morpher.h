@@ -19,6 +19,7 @@ private:
 public:
     SPtr<Texture> gcolor;
     SPtr<Texture> invCDF;
+    SPtr<Texture> detailNormal;
     float heightFactor;
 
     MorphableMaterial(Material& mat);

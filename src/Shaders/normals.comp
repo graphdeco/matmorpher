@@ -1,0 +1,42 @@
+#version 450 core
+
+layout (local_size_x = 32, local_size_y = 32, local_size_z = 1) in;
+
+layout (binding = 0) uniform sampler2D height;
+layout (binding = 1) uniform sampler2D normal;
+layout (rgba32f, binding = 2) uniform writeonly image2D details;
+
+uniform float hf;
+uniform vec2 textureSize;
+
+float h(ivec2 p){
+    return texelFetch(height, p, 0).r * hf * 2.;
+}
+
+vec3 getGeometricNormal(ivec2 p){
+    ivec2 e = ivec2(1, 0);
+    vec3 n = vec3(
+        h(p + e.xy) - h(p - e.xy),
+        h(p + e.yx) - h(p - e.yx),
+        -1.);
+    n.xy /= 2./textureSize;
+    n = -normalize(n);
+    return n;
+}
+
+vec3 getNormalDetails(vec3 baseNormal, vec3 detailedNormal){
+    vec3 t = baseNormal + vec3(0, 0, 1);
+    vec3 u = detailedNormal * vec3(-1, -1, 1);
+    t.z *= -1.;
+    return normalize(t * dot(t, u) / (-t.z) - u);
+}
+
+void main() {
+    ivec2 texel = ivec3(gl_GlobalInvocationID).xy;
+    // vec2 uv = vec2(texel)/vec2(imageSize(details).xy);
+
+    vec3 baseNormal = getGeometricNormal(texel);
+    vec3 detailedNormal = texelFetch(normal, texel, 0).xyz*2.-1.;
+    vec3 normalDetails = getNormalDetails(baseNormal, detailedNormal);
+    imageStore(details, texel, vec4(normalDetails*0.5+0.5, 1.));
+}

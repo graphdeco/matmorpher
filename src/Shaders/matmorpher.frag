@@ -11,15 +11,17 @@ layout (binding = 4)  uniform sampler2D metallic1;
 layout (binding = 5)  uniform sampler2D roughness1;
 layout (binding = 6)  uniform sampler2D height1;
 layout (binding = 7)  uniform sampler2D normal1;
+layout (binding = 8)  uniform sampler2D normalDetails1;
 
-layout (binding = 8)  uniform sampler2D gcolor2;
-layout (binding = 9)  uniform sampler2D invCDF2;
-layout (binding = 10) uniform sampler2D metallic2;
-layout (binding = 11) uniform sampler2D roughness2;
-layout (binding = 12) uniform sampler2D height2;
-layout (binding = 13) uniform sampler2D normal2;
+layout (binding = 9)  uniform sampler2D gcolor2;
+layout (binding = 10)  uniform sampler2D invCDF2;
+layout (binding = 11) uniform sampler2D metallic2;
+layout (binding = 12) uniform sampler2D roughness2;
+layout (binding = 13) uniform sampler2D height2;
+layout (binding = 14) uniform sampler2D normal2;
+layout (binding = 15)  uniform sampler2D normalDetails2;
 
-layout (binding = 14) uniform sampler2D warpmap;
+layout (binding = 16) uniform sampler2D warpmap;
 
 in vec2 texCoords;
 in mat3 TBN;
@@ -157,9 +159,15 @@ float getHeight(vec2 UV1, vec2 UV2, float t){
     float h1 = texture(height1, UV1).r;
     float h2 = texture(height2, UV2).r;
     float h = mix(h1, h2, t);
-    return clamp(h, 0.04, 1.0);
+    return clamp(h, 0.0, 1.0);
 }
 
+
+vec3 addNormalDetails(vec3 baseNormal, vec3 normalDetails) {
+    vec3 t = baseNormal + vec3(0, 0, 1);
+    vec3 u = normalDetails * vec3(-1, -1, 1);
+    return normalize(t * dot(t, u) / t.z - u);
+}
     
 vec3 Slerp(vec3 start, vec3 end, float percent)  {
     float angle = acos(clamp(dot(start, end), -0.99999f, 0.99999f));
@@ -173,9 +181,17 @@ vec3 Slerp(vec3 start, vec3 end, float percent)  {
 
 vec3 getNormal(vec2 UV1, vec2 UV2, float t){
     // return normalize(cross(dFdx(worldPos), dFdy(worldPos)));
-    vec3 n1 = texture(normal1, UV1).xyz*2.-1.;
-    vec3 n2 = texture(normal2, UV2).xyz*2.-1.;
-    return Slerp(n1, n2, t);
+    // vec3 n1 = texture(normal1, UV1).xyz*2.-1.;
+    // vec3 n2 = texture(normal2, UV2).xyz*2.-1.;
+    // return Slerp(n1, n2, t);
+
+    vec3 base = normalize(cross(dFdx(worldPos), dFdy(worldPos)));
+    
+    vec3 details1 = texture(normalDetails1, UV1).xyz*2.-1.;
+    vec3 details2 = texture(normalDetails2, UV2).xyz*2.-1.;
+    vec3 details = Slerp(details1, details2, t);
+
+    return addNormalDetails(base, details);
 }
 
 vec3 F_Schlick(vec3 f0, float f90, float u) {
