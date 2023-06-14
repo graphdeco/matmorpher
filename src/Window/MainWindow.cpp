@@ -86,10 +86,12 @@ void MainWindow::gui() {
 
     // render your GUI
     ImGui::Begin("Morpher");
+
+    Pencil& pencil = editorView_.pencil();
     
     ImGui::Text("Interpolate:");
     if(ImGui::SliderFloat("Global", &interpolation_, 0.0f, 1.0f)) {
-        editorView_.pencil().setGlobalValue(interpolation_);
+        pencil.setGlobalValue(interpolation_);
     }
 
     ImGui::Text("Pencil:");
@@ -97,7 +99,13 @@ void MainWindow::gui() {
     static int pencilMat = 1;
     ImGui::RadioButton("Material 1", &pencilMat, 0); ImGui::SameLine();
     ImGui::RadioButton("Material 2", &pencilMat, 1);
-    editorView_.pencil().setCurrentMaterial(pencilMat);
+    pencil.setCurrentMaterial(pencilMat);
+
+    static float pencilIncrement = 0.1f;
+    if(ImGui::SliderFloat("Strength", &pencilIncrement,
+        pencil.minIncrement(), pencil.maxIncrement())) {
+        pencil.setIncrement(pencilIncrement);
+    }
 
     ImGui::Text("Display texture:");
 

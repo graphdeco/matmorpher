@@ -18,6 +18,8 @@ private:
     Plane plane_;
 
     float radius_ = 0.1f;
+    float increment_ = 0.1f;
+    int currMaterial_ = 0;
 
     void draw();
 
@@ -31,6 +33,14 @@ public:
     void reloadShaders();
     void setGlobalValue(float val);
     void setCurrentMaterial(int id);
+    int currentMaterial() const { return currMaterial_; }
     void setRadius(float r);
     float radius() const { return radius_; }
+    void setIncrement(float i);
+    float increment() const { return increment_; }
+
+    float minRadius() const { return 0.01f; }
+    float maxRadius() const { return 0.5f; }
+    float minIncrement() const { return 0.01f; }
+    float maxIncrement() const { return 0.2f; }
 };

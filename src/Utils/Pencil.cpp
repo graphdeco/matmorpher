@@ -8,8 +8,9 @@ Pencil::Pencil(int width, int height) {
     program_.addShader("../src/Shaders/pencil.frag", GL_FRAGMENT_SHADER);
     program_.onReload = [&](){
         program_.setFloat("globalVal", -1.f);
-        program_.setFloat("increment", 0.1);
+        setIncrement(increment_);
         setRadius(radius_);
+        setCurrentMaterial(currMaterial_);
     };
     program_.link();
 
@@ -51,14 +52,15 @@ void Pencil::setGlobalValue(float val) {
 }
 
 void Pencil::setCurrentMaterial(int id) {
-    if(id == 0) {
-        program_.setFloat("increment", -0.1f);
-    } else {
-        program_.setFloat("increment",  0.1f);
-    }
+    program_.setInt("material", id);
 }
 
 void Pencil::setRadius(float r) {
-    radius_ = clamp(r, 0.01f, 0.5f);
+    radius_ = clamp(r, minRadius(), maxRadius());
     program_.setFloat("radius", radius_);
+}
+
+void Pencil::setIncrement(float i){
+    increment_ = clamp(i, minIncrement(), maxIncrement());
+    program_.setFloat("increment", increment_);
 }
