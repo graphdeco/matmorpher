@@ -11,13 +11,8 @@
 
 class Pencil {
 private:
-    template<typename T>
-    using SPtr = std::shared_ptr<T>;
-    template<typename T>
-    using UPtr = std::shared_ptr<T>;
-
-    UPtr<FBO> frontBuffer_;
-    UPtr<FBO> backBuffer_;
+    std::unique_ptr<FBO> frontBuffer_;
+    std::unique_ptr<FBO> backBuffer_;
 
     Program program_;
     Plane plane_;
@@ -32,7 +27,7 @@ public:
     Pencil(int width, int height);
 
     void update(float mouseX, float mouseY);
-    SPtr<Texture> texture() const { return frontBuffer_->texture(); }
+    std::shared_ptr<Texture> texture() const { return frontBuffer_->texture(); }
     void reloadShaders();
     void setGlobalValue(float val);
     void setCurrentMaterial(int id);
