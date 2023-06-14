@@ -28,6 +28,7 @@ public:
 
     void draw();
     void setTextureShown(int what);
+    void showPencilRadius(bool show);
     void reloadShaders();
     Pencil& pencil() { return pencil_; }
 };

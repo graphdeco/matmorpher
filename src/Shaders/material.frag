@@ -6,6 +6,7 @@ layout (binding = 3) uniform sampler2D aTexture;
 uniform int showTexture;
 uniform float pencilRadius;
 uniform vec2 mousePos;
+uniform bool showPencilRadius;
 
 in vec2 texCoords;
 in vec2 warpOffset;
@@ -38,22 +39,19 @@ vec3 warpgrid(){
 void main()
 {   
     vec3 col = vec3(0.);
-    if(showTexture <= 5){
-        col = texture(aTexture, texCoords).rgb;
-    }
-    else if(showTexture == 6){
-        col = warpgrid();
-    }
-    else if(showTexture == 7) {
-        col = texture(mixmap, texCoords).rgb;
+    switch(showTexture) {
+    case 6: col = warpgrid(); break;
+    case 7: col = texture(mixmap, texCoords).rgb; break;
+    default: col = texture(aTexture, texCoords).rgb;
     }
 
-    // pencil radius
-    float r = pencilRadius;
-    float d = distance(mousePos, texCoords + warpOffset);
-    float w = 0.005;
-    float s = smoothstep(r-w,r,d)*smoothstep(r+w,r,d) * 0.75;
-    col = mix(col, vec3(1.,0.4,0.1), s);
+    if(showPencilRadius) {
+        float r = pencilRadius;
+        float d = distance(mousePos, texCoords + warpOffset);
+        float w = 0.005;
+        float s = smoothstep(r-w,r,d)*smoothstep(r+w,r,d) * 0.75;
+        col = mix(col, vec3(1.,0.4,0.1), s);
+    }
 
     fragColor = vec4(col, 1.);
 }

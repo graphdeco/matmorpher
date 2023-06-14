@@ -53,6 +53,10 @@ void EditorView::setTextureShown(int what) {
     currentShown_ = what;
 }
 
+void EditorView::showPencilRadius(bool show) {
+    editor_.setBool("showPencilRadius", show);
+}
+
 void EditorView::reloadShaders() {
     editor_.reloadShaders();
     pencil_.reloadShaders();
