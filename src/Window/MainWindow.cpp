@@ -119,17 +119,16 @@ void MainWindow::gui() {
 
     Pencil& pencil = editorView_.pencil();
     
-    ImGui::Text("Interpolation");
+    ImGui::Text("Interpolate:");
+    if(ImGui::SliderFloat("Global", &interpolation_, 0.0f, 1.0f)) {
+        pencil.setGlobalValue(interpolation_);
+    }
     
     ImGui::Text("Position fetch method:");
     static int warpMethod = 0;
     ImGui::RadioButton("Mesh warping", &warpMethod, 0); ImGui::SameLine();
     ImGui::RadioButton("Experimental", &warpMethod, 1);
     morpher_.renderer().setInt("warpMethod", warpMethod);
-
-    if(ImGui::SliderFloat("Global", &interpolation_, 0.0f, 1.0f)) {
-        pencil.setGlobalValue(interpolation_);
-    }
 
     ImGui::Text("Pencil:");
 
