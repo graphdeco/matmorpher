@@ -28,6 +28,8 @@ protected:
     std::vector<Vertex> vertices_;
     std::vector<GLuint> indices_;
 
+    virtual void drawElements() const;
+
 public:
     
     Mesh() = default;
@@ -52,4 +54,11 @@ public:
 class Plane : public Mesh {
 public:
     Plane(int subdivisions=0);
+};
+
+class PatchedPlane : public Mesh {
+protected:
+    void drawElements() const override;
+public:
+    PatchedPlane(int subdivisions=0);
 };

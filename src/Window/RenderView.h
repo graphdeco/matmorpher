@@ -6,7 +6,7 @@
 
 class RenderView : public View {
 private:
-    Plane mesh_ = Plane(1024);
+    PatchedPlane mesh_ = PatchedPlane(16);
 
     Camera camera_;
     bool mousePressed_ = false;

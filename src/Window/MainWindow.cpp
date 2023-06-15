@@ -28,6 +28,8 @@ void MainWindow::init() {
 
     editorView_.showPencilRadius(true);
 
+    morpher_.renderer().setInt("tessLevel", 16);
+
     glClearColor(0.55f, 0.62f, 0.72f, 1.);
 }
 
@@ -117,7 +119,7 @@ void MainWindow::gui() {
 
     Pencil& pencil = editorView_.pencil();
     
-    ImGui::Text("Interpolate:");
+    ImGui::Text("Interpolation");
     
     ImGui::Text("Position fetch method:");
     static int warpMethod = 0;
@@ -141,6 +143,11 @@ void MainWindow::gui() {
         pencil.minIncrement(), pencil.maxIncrement())) {
         pencil.setIncrement(pencilIncrement);
     }
+
+    ImGui::Text("Rendering:");
+    static int tessLevel = 16;
+    ImGui::SliderInt("Tesselation", &tessLevel, 2, 64);
+    morpher_.renderer().setInt("tessLevel", tessLevel);
 
     ImGui::Text("Display texture:");
 

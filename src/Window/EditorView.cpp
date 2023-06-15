@@ -8,6 +8,7 @@ EditorView::EditorView(Window* window, float x, float y, float w, float h, Morph
     editor_.link();
 
     plane_.setup();
+    patchedPlane_.setup();
 }
 
 void EditorView::onMouseButton(int button, int action, int mods) {
@@ -32,7 +33,7 @@ void EditorView::draw() {
     renderer.setFloat("hf1", morpher_.morphableMat1.heightFactor);
     renderer.setFloat("hf2", morpher_.morphableMat2.heightFactor);
     renderer.setInt("showTexture", currentShown_);
-    renderer.draw(plane_);
+    renderer.draw(patchedPlane_);
 
     View::draw();
 

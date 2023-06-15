@@ -7,7 +7,8 @@
 
 class EditorView : public View {
 private:
-    Plane plane_ = Plane(1024);
+    Plane plane_ = Plane(128);
+    PatchedPlane patchedPlane_ = PatchedPlane(16);
     Program editor_;
 
     int currentShown_ = 0;

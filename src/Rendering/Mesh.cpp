@@ -69,8 +69,12 @@ void Mesh::draw() const {
     }
 
     glBindVertexArray(VAO);
-    glDrawElements(GL_TRIANGLES, indices_.size(), GL_UNSIGNED_INT, 0);
+    drawElements();
     glBindVertexArray(0);
+}
+
+void Mesh::drawElements() const {
+    glDrawElements(GL_TRIANGLES, indices_.size(), GL_UNSIGNED_INT, 0);
 }
 
 Triangle::Triangle() : Mesh() {
@@ -131,4 +135,45 @@ Plane::Plane(int subdivisions) : Mesh() {
             tri(i*n+j+1, (i+1)*n+j+1, (i+1)*n+j);
         }
     }
+}
+
+PatchedPlane::PatchedPlane(int subdivisions) : Mesh() {
+    const auto& vert = [&](float x, float y, float z) {
+        vertices_.push_back({
+            glm::vec3(x, y, z),
+            glm::vec2(x+1.f, y+1.f)/2.f,
+            glm::vec3(0.f, 0.f, 1.f),
+            glm::vec3(1.f, 0.f, 0.f),
+            glm::vec3(0.f, 1.f, 0.f)
+        });
+    };
+
+    float x = -1.f;
+    float y = -1.f;
+    float s = 2.f / static_cast<float>(subdivisions+1);
+    int n = subdivisions+2;
+    for(int i = 0; i < n; i++){
+        for(int j = 0; j < n; j++){
+            vert(x, y, 0.f);
+            x += s;
+        }
+        x = -1.f;
+        y += s;
+    }
+
+    for(int i = 0; i < n-1; i++){
+        for(int j = 0; j < n-1; j++){
+            int index = j + i*n;
+
+            indices_.push_back(index);
+            indices_.push_back(index + 1);
+            indices_.push_back(index + n);
+            indices_.push_back(index + n + 1);
+        }
+    }
+}
+
+void PatchedPlane::drawElements() const {
+    glPatchParameteri(GL_PATCH_VERTICES, 4);
+    glDrawElements(GL_PATCHES, indices_.size(), GL_UNSIGNED_INT, 0);
 }

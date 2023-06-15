@@ -60,6 +60,8 @@ Morpher::Morpher(const std::string path1, const std::string path2, const std::st
     displace_.link();
 
     renderer_.addShader("../src/Shaders/matmorpher.vert", GL_VERTEX_SHADER);
+    renderer_.addShader("../src/Shaders/matmorpher.tesc", GL_TESS_CONTROL_SHADER);
+    renderer_.addShader("../src/Shaders/matmorpher.tese", GL_TESS_EVALUATION_SHADER);
     renderer_.addShader("../src/Shaders/matmorpher.frag", GL_FRAGMENT_SHADER);
     renderer_.link();
 
