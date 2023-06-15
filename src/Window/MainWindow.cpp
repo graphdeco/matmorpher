@@ -143,10 +143,14 @@ void MainWindow::gui() {
         pencil.setIncrement(pencilIncrement);
     }
 
+    ImGui::Spacing();
+
     ImGui::Text("Rendering:");
     static int tessLevel = 16;
     ImGui::SliderInt("Tesselation", &tessLevel, 2, 64);
     morpher_.renderer().setInt("tessLevel", tessLevel);
+
+    ImGui::Spacing();
 
     ImGui::Text("Display texture:");
 
