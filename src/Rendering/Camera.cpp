@@ -45,7 +45,7 @@ void Camera::update(float mouseX, float mouseY) {
     angleX_ += dy * sensitivity_;
 
     float hpi = glm::pi<float>() * 0.5f;
-    angleX_ = clamp(angleX_, -hpi, hpi);
+    angleX_ = clamp(angleX_, -hpi*0.9999f, hpi*0.9999f);
     
     prevMouseX_ = mouseX;
     prevMouseY_ = mouseY;

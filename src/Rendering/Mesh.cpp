@@ -4,6 +4,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "Mesh.h"
+#include "Utils/MathUtils.h"
 
 // #define DEBUG
 
@@ -180,6 +181,54 @@ PatchedPlane::PatchedPlane(int subdivisions) : PatchedMesh(4) {
             indices_.push_back(index + 1);
             indices_.push_back(index + n);
             indices_.push_back(index + n + 1);
+        }
+    }
+}
+
+
+PatchedSphere::PatchedSphere(int sectors, int stacks, float radius) : PatchedMesh(4) {
+    const float pi = glm::pi<float>();
+    
+    const auto& vert = [&](float theta, float phi) {
+        // y+ is up
+        float x = radius * std::sin(theta) * std::cos(phi);
+        float y = radius * std::cos(theta);
+        float z = radius * std::sin(theta) * std::sin(phi);
+
+        glm::vec3 P(x, y, z);
+        glm::vec3 N = P/radius;
+        glm::vec3 T = glm::mat3(glm::rotate(glm::mat4(1.f), theta, glm::vec3(0.f,1.f,0.f))) * glm::vec3(1.f,0.f,0.f);
+        glm::vec3 B = glm::cross(N, T);
+        
+        float u = 2.f*phi/(2.f*pi);
+        float v = 1.f - theta/pi;
+        glm::vec2 UV(u, v);
+
+        vertices_.push_back({P, UV, N, T, B});
+    };
+
+    for(int i = 0; i <= stacks; i++){
+        for(int j = 0; j <= sectors; j++){
+            float fi = static_cast<float>(i)/static_cast<float>(stacks);
+            float fj = static_cast<float>(j)/static_cast<float>(sectors);
+            float theta = pi*fi;
+            float phi = 2.f*pi*fj;
+            vert(theta, phi);
+        }
+    }
+
+    int n = sectors+1;
+    for(int i = 0; i < stacks; i++){
+        for(int j = 0; j < sectors; j++){
+            int k1 = j + i*n;
+            int k2 = (j+1) + i*n;
+            int k3 = j + (i+1)*n;
+            int k4 = (j+1) + (i+1)*n;
+
+            indices_.push_back(k1);
+            indices_.push_back(k2);
+            indices_.push_back(k3);
+            indices_.push_back(k4);
         }
     }
 }

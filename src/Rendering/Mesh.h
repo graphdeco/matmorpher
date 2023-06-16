@@ -68,3 +68,9 @@ class PatchedPlane : public PatchedMesh {
 public:
     PatchedPlane(int subdivisions=0);
 };
+
+
+class PatchedSphere : public PatchedMesh {
+public:
+    PatchedSphere(int sectors, int stacks, float radius);
+};

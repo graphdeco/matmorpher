@@ -294,7 +294,7 @@ void main() {
 
     // Get the normal at the point
     vec3 n = getNormal(UV1, UV2, mixVal);
-    n = normalize(TBN * n);
+    n = normalize(/* TBN * */ n);
 
     vec3 v = normalize(camPos - worldPos); // View vector from point to camera
     vec3 l = lightDir; // normalize(lightPos - worldPos); // Vector from surface point to light
