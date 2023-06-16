@@ -25,8 +25,10 @@ void MainWindow::init() {
         renderView_.showWireframe(toggled);
     }};
     toggles_["gui"] = {'g', true, std::nullopt};
-
-    editorView_.showPencilRadius(true);
+    toggles_["circle"] = {'c', true, [&](bool toggled){
+        editorView_.showPencilRadius(toggled);
+    }};
+    toggles_["circle"].callback();
 
     morpher_.renderer().setInt("tessLevel", 16);
 
@@ -52,12 +54,7 @@ void MainWindow::onKey(unsigned int codepoint) {
     if(ImGui::GetIO().WantCaptureKeyboard)
         return;
     
-    static bool pencilRadiusShown = true;
     switch(codepoint){
-    case 'c':
-        pencilRadiusShown = !pencilRadiusShown;
-        editorView_.showPencilRadius(pencilRadiusShown);
-        return;
     case 'r':
         std::cout << "Reloading shaders" << std::endl;
         morpher_.reloadShaders();

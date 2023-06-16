@@ -27,6 +27,10 @@ private:
 
         void toggle() {
             toggled = !toggled;
+            callback();
+        }
+
+        void callback(){
             if(onChange.has_value())
                 onChange.value()(toggled);
         }
