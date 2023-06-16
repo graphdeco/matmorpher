@@ -57,6 +57,7 @@ int main(int argc, char **argv)
     // Require at least OpenGL 4.5
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
+    glfwWindowHint(GLFW_SAMPLES, 16);
     GLFWwindow* handle = glfwCreateWindow(2*600, 600, "MatMorpher", NULL, NULL);
     if (!handle) {
         std::cerr << "Failed to open the main window" << std::endl;
@@ -83,7 +84,8 @@ int main(int argc, char **argv)
 
     mainWindow.init();
 
-    glEnable(GL_DEPTH_TEST); 
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_MULTISAMPLE);
 
     std::chrono::milliseconds frameDuration(8); // 125 fps
     while (!glfwWindowShouldClose(mainWindow.handle())) {
