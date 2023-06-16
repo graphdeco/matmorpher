@@ -48,16 +48,16 @@ MorphableMaterial::MorphableMaterial(Material& mat)
     std::cout << "Normal details: " << duration << " ms" << std::endl;
 }
 
-Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)
+Morpher::Morpher(const std::string path1, const std::string path2, const std::string warp12)
 :   mat1_(path1), mat2_(path2), morphableMat1(mat1_), morphableMat2(mat2_),
-    displace_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT),
+    inverse_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT),
     renderer_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT)
  {
-    warpmap = std::make_shared<WarpgridTexture>(warppath);
+    warpmap = std::make_shared<WarpgridTexture>(warp12);
 
-    displace_.addShader("../src/Shaders/displace.vert", GL_VERTEX_SHADER);
-    displace_.addShader("../src/Shaders/displace.frag", GL_FRAGMENT_SHADER);
-    displace_.link();
+    inverse_.addShader("../src/Shaders/inverse.vert", GL_VERTEX_SHADER);
+    inverse_.addShader("../src/Shaders/inverse.frag", GL_FRAGMENT_SHADER);
+    inverse_.link();
 
     renderer_.addShader("../src/Shaders/matmorpher.vert", GL_VERTEX_SHADER);
     renderer_.addShader("../src/Shaders/matmorpher.tesc", GL_TESS_CONTROL_SHADER);
@@ -70,17 +70,17 @@ Morpher::Morpher(const std::string path1, const std::string path2, const std::st
 
 void Morpher::update(SPtr<Texture> mixmap) {
     glBindTextureUnit(0, warpmap->id());
-    glBindTextureUnit(1, mixmap->id());
-    displace_.draw(plane128_);
+    glBindTextureUnit(1,  mixmap->id());
+    inverse_.draw(plane128_);
 }
 
 void Morpher::reloadShaders() {
-    displace_.reloadShaders();
+    inverse_.reloadShaders();
     renderer_.reloadShaders();
 }
 
 void Morpher::bindTextures(SPtr<Texture> mixmap) const {
-    glBindTextureUnit(0,  displacement()->id());
+    glBindTextureUnit(0,  inverse_.texture()->id());
     glBindTextureUnit(1,  mixmap->id());
 
     glBindTextureUnit(2,  morphableMat1.gcolor->id());
@@ -98,8 +98,6 @@ void Morpher::bindTextures(SPtr<Texture> mixmap) const {
     glBindTextureUnit(13, morphableMat2.height->id());
     glBindTextureUnit(14, morphableMat2.normal->id());
     glBindTextureUnit(15, morphableMat2.detailNormal->id());
-
-    glBindTextureUnit(16, warpmap->id());
 }
 
 // Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)

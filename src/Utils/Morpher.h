@@ -28,7 +28,7 @@ public:
 class Morpher {
 private:
     Plane plane128_ = Plane(128);
-    FBOProgram displace_;
+    FBOProgram inverse_;
     FBOProgram renderer_;
 
     Material mat1_, mat2_;
@@ -39,10 +39,10 @@ public:
     SPtr<WarpgridTexture> warpmap;
 
     Morpher() = default;
-    Morpher(const std::string path1, const std::string path2, const std::string warppath);
+    Morpher(const std::string path1, const std::string path2, const std::string warp12);
     void update(SPtr<Texture> mixmap);
     void bindTextures(SPtr<Texture> mixmap) const;
-    SPtr<Texture> displacement() const { return displace_.texture(); }
+    SPtr<Texture> inverses() const { return inverse_.texture(); }
     const FBOProgram& renderer() const { return renderer_; }
     void reloadShaders();
 };

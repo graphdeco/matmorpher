@@ -2,7 +2,7 @@
 
 #define M_PI 3.14159265
 
-layout (binding = 0)  uniform sampler2D displacement;
+layout (binding = 0)  uniform sampler2D warpInverses;
 layout (binding = 1)  uniform sampler2D mixmap;
 
 layout (binding = 2)  uniform sampler2D gcolor1;
@@ -20,8 +20,6 @@ layout (binding = 12) uniform sampler2D roughness2;
 layout (binding = 13) uniform sampler2D height2;
 layout (binding = 14) uniform sampler2D normal2;
 layout (binding = 15)  uniform sampler2D normalDetails2;
-
-layout (binding = 16) uniform sampler2D warpmap;
 
 in vec2 texCoords;
 in mat3 TBN;
@@ -232,16 +230,20 @@ void main() {
     float mixVal;
 
     if(warpMethod == 0) {
-        vec4 UVs = texture(displacement, texCoords);
+        vec4 UVs = texture(warpInverses, texCoords);
         UV1 = UVs.xy;
         UV2 = UVs.zw;
         mixVal = texture(mixmap, UV1).r;
     } else {
-        vec2 f01 = texture(warpmap, texCoords).xy - texCoords;
-        vec2 f10 = -f01;
-        mixVal = texture(mixmap, texCoords).r;
-        UV1 = texCoords + mixVal*f10;
-        UV2 = texCoords + (1.-mixVal)*f01;
+        // vec2 f01 = texture(warpmap01, texture(warpInverse, texCoords).xy).xy - texCoords;
+        // vec2 f10 = texture(warpInverses, texCoords).xy - texCoords;
+        // mixVal = texture(mixmap, texCoords).r;
+        // UV1 = texCoords + f10;
+        // UV2 = texCoords + f01;
+
+        UV1 = texCoords;
+        UV2 = texCoords;
+        mixVal = texture(mixmap, UV1).r;
     }
 
     if(showTexture >= 0){

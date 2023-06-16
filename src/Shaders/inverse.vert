@@ -13,8 +13,8 @@ void main()
     UV1 = inTexCoords;
     UV2 = texture(warpmap, inTexCoords).xy;
 
-    float mixVal = texture(mixmap, inTexCoords).r;
     vec2 displacement = (UV2 - UV1) * 2.;
+    float mixVal = texture(mixmap, inTexCoords).r;
     vec2 warpedPos = inPos.xy + mixVal*displacement;
     gl_Position = vec4(warpedPos, 0.0, 1.0);
 }
