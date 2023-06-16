@@ -46,6 +46,14 @@ public:
     }
 };
 
+class PatchedMesh : public Mesh {
+protected:
+    int patchSize_;
+    void drawElements() const override;
+public:
+    PatchedMesh(int patchSize);
+};
+
 class Triangle : public Mesh {
 public:
     Triangle();
@@ -56,9 +64,7 @@ public:
     Plane(int subdivisions=0);
 };
 
-class PatchedPlane : public Mesh {
-protected:
-    void drawElements() const override;
+class PatchedPlane : public PatchedMesh {
 public:
     PatchedPlane(int subdivisions=0);
 };

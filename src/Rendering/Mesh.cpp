@@ -77,6 +77,17 @@ void Mesh::drawElements() const {
     glDrawElements(GL_TRIANGLES, indices_.size(), GL_UNSIGNED_INT, 0);
 }
 
+
+PatchedMesh::PatchedMesh(int patchSize) : Mesh(), patchSize_(patchSize) {
+
+}
+
+void PatchedMesh::drawElements() const {
+    glPatchParameteri(GL_PATCH_VERTICES, patchSize_);
+    glDrawElements(GL_PATCHES, indices_.size(), GL_UNSIGNED_INT, 0);
+}
+
+
 Triangle::Triangle() : Mesh() {
     glm::vec3 T(1.f, 0.f, 0.f);
     glm::vec3 B(0.f, 1.f, 0.f);
@@ -137,7 +148,7 @@ Plane::Plane(int subdivisions) : Mesh() {
     }
 }
 
-PatchedPlane::PatchedPlane(int subdivisions) : Mesh() {
+PatchedPlane::PatchedPlane(int subdivisions) : PatchedMesh(4) {
     const auto& vert = [&](float x, float y, float z) {
         vertices_.push_back({
             glm::vec3(x, y, z),
@@ -171,9 +182,4 @@ PatchedPlane::PatchedPlane(int subdivisions) : Mesh() {
             indices_.push_back(index + n + 1);
         }
     }
-}
-
-void PatchedPlane::drawElements() const {
-    glPatchParameteri(GL_PATCH_VERTICES, 4);
-    glDrawElements(GL_PATCHES, indices_.size(), GL_UNSIGNED_INT, 0);
 }
