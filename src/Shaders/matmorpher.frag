@@ -235,15 +235,12 @@ void main() {
         UV2 = UVs.zw;
         mixVal = texture(mixmap, UV1).r;
     } else {
-        // vec2 f01 = texture(warpmap01, texture(warpInverse, texCoords).xy).xy - texCoords;
-        // vec2 f10 = texture(warpInverses, texCoords).xy - texCoords;
-        // mixVal = texture(mixmap, texCoords).r;
-        // UV1 = texCoords + f10;
-        // UV2 = texCoords + f01;
-
-        UV1 = texCoords;
-        UV2 = texCoords;
-        mixVal = texture(mixmap, UV1).r;
+        mixVal = texture(mixmap, texCoords).r;
+        vec4 UVs = texture(warpInverses, texCoords);
+        vec2 f12 = UVs.xy - texCoords;
+        vec2 f21 = UVs.zw - texCoords;
+        UV1 = texCoords + f12;
+        UV2 = texCoords + f21;
     }
 
     if(showTexture >= 0){
