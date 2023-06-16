@@ -218,7 +218,7 @@ float V_SmithGGXCorrelated(float NdotL, float NdotV, float alphaG) {
 }
 
 float D_GGX(float NdotH, float m) {
-    // Divide by PI is apply later
+    // Divide by PI is applied later
     float m2 = m * m;
     float f = (NdotH * m2 - NdotH) * NdotH + 1;
     return m2 / (f * f);
