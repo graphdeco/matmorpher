@@ -16,7 +16,7 @@ void main()
 
     if(showTexture == 6){
         warpOffset = texture(warpmap, inTexCoords).xy - inTexCoords;
-        float mixVal = texture(mixmap, inTexCoords).r;
+        float mixVal = texture(mixmap, inTexCoords).y;
         warpOffset *= mixVal;
 
         vec3 warpedPos = inPos;

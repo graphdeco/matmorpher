@@ -5,6 +5,7 @@
 #include "imgui/imgui_impl_opengl3.h"
 #include "MainWindow.h"
 #include "Utils/HeightFactor.h"
+#include "Utils/MathUtils.h"
 #include <iostream>
 #include <sstream>
 #include <optional>
@@ -13,13 +14,21 @@
 MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
 : WindowWithGUI(handle), morpher_(morpher),
   renderView_(this, 0.f,  0.f, 0.5f, 1.f, morpher_),
-  editorView_(this, 0.5f, 0.f, 0.5f, 1.f, morpher_)
+  editorView_(this, 0.5f, 0.f, 0.5f, 1.f, morpher_),
+  interpValues_(2, 0.f)
 {
 
 }
 
 void MainWindow::init() {
     WindowWithGUI::init();
+
+    morpher_.renderer().setInt("tessLevel", 16);
+
+    glClearColor(0.55f, 0.62f, 0.72f, 1.);
+
+    interpValues_[0] = 1.f;
+    updateInterpolationValue(0);
 
     toggles_["wireframe"] = {'w', false, [&](bool toggled) {
         renderView_.showWireframe(toggled);
@@ -29,10 +38,6 @@ void MainWindow::init() {
         editorView_.showPencilRadius(toggled);
     }};
     toggles_["circle"].callback();
-
-    morpher_.renderer().setInt("tessLevel", 16);
-
-    glClearColor(0.55f, 0.62f, 0.72f, 1.);
 }
 
 static std::string getNextScreenshotFilename(){
@@ -103,6 +108,12 @@ void MainWindow::draw() {
     editorView_.draw();
 }
 
+void MainWindow::updateInterpolationValue(unsigned int i){
+    remapValues(interpValues_, i, 0.f, 1.f, 1.f, 1e-3f, 10);
+    Pencil& pencil = editorView_.pencil();
+    pencil.setGlobalValue(interpValues_[0], interpValues_[1]);
+}
+
 void MainWindow::gui() {
     if(!toggled("gui"))
         return;
@@ -116,23 +127,27 @@ void MainWindow::gui() {
 
     Pencil& pencil = editorView_.pencil();
     
-    ImGui::Text("Interpolate:");
-    if(ImGui::SliderFloat("Global", &interpolation_, 0.0f, 1.0f)) {
-        pencil.setGlobalValue(interpolation_);
+    ImGui::SeparatorText("Interpolate");
+    if(ImGui::SliderFloat("Mat 1", &interpValues_[0], 0.0f, 1.0f, "%.3f")) {
+        updateInterpolationValue(0);
+    }
+    if(ImGui::SliderFloat("Mat 2", &interpValues_[1], 0.0f, 1.0f, "%.3f")) {
+        updateInterpolationValue(1);
     }
     
     ImGui::Text("Position fetch method:");
     static int warpMethod = 0;
-    ImGui::RadioButton("Mesh warping", &warpMethod, 0); ImGui::SameLine();
-    ImGui::RadioButton("Experimental", &warpMethod, 1);
+    ImGui::RadioButton("Direct", &warpMethod, 0); ImGui::SameLine();
+    ImGui::RadioButton("Indirect", &warpMethod, 1);
     morpher_.renderer().setInt("warpMethod", warpMethod);
 
     ImGui::Text("Pencil:");
-
     static int pencilMat = 1;
     ImGui::RadioButton("Material 1", &pencilMat, 0); ImGui::SameLine();
     ImGui::RadioButton("Material 2", &pencilMat, 1);
     pencil.setCurrentMaterial(pencilMat);
+
+    ImGui::Spacing();
 
     static float pencilIncrement = 0.1f;
     if(ImGui::SliderFloat("Strength", &pencilIncrement,
@@ -142,25 +157,59 @@ void MainWindow::gui() {
 
     ImGui::Spacing();
 
-    ImGui::Text("Rendering:");
+    ImGui::SeparatorText("Rendering");
     static int tessLevel = 16;
     ImGui::SliderInt("Tesselation", &tessLevel, 2, 64);
     morpher_.renderer().setInt("tessLevel", tessLevel);
 
-    ImGui::Spacing();
-
     ImGui::Text("Display texture:");
 
     static int textureShown = 0;
-    ImGui::RadioButton("color", &textureShown, 0); ImGui::SameLine();
+
+    ImVec2 pos = ImGui::GetCursorPos();
+    float h = 25.f;
+    ImGui::RadioButton("color", &textureShown, 0);
+    ImGui::SetCursorPos(ImVec2(pos.x, pos.y+h));
     ImGui::RadioButton("gaussian", &textureShown, 1);
-    ImGui::RadioButton("height", &textureShown, 2); ImGui::SameLine();
+    ImGui::SetCursorPos(ImVec2(pos.x, pos.y+h*2.f));
+    ImGui::RadioButton("height", &textureShown, 2);
+    ImGui::SetCursorPos(ImVec2(pos.x, pos.y+h*3.f));
     ImGui::RadioButton("metallic", &textureShown, 3);
-    ImGui::RadioButton("normal", &textureShown, 4); ImGui::SameLine();
+
+    ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y));
+    ImGui::RadioButton("normal", &textureShown, 4);
+    ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h));
     ImGui::RadioButton("roughness", &textureShown, 5);
-    ImGui::RadioButton("warpmap", &textureShown, 6); ImGui::SameLine();
+    ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h*2.f));
+    ImGui::RadioButton("warpmap", &textureShown, 6);
+    ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h*3.f));
     ImGui::RadioButton("mask", &textureShown, 7);
     editorView_.setTextureShown(textureShown);
+    
+
+    // ImGui::Text("Rendering:");
+    // ImGui::SameLine();
+    // ImGui::BeginGroup();
+    // static int tessLevel = 16;
+    // ImGui::SliderInt("Tesselation", &tessLevel, 2, 64);
+    // morpher_.renderer().setInt("tessLevel", tessLevel);
+
+    // ImGui::Spacing();
+
+    // ImGui::Text("Display texture:");
+
+    // static int textureShown = 0;
+    // ImGui::RadioButton("color", &textureShown, 0); ImGui::SameLine();
+    // ImGui::RadioButton("gaussian", &textureShown, 1);
+    // ImGui::RadioButton("height", &textureShown, 2); ImGui::SameLine();
+    // ImGui::RadioButton("metallic", &textureShown, 3);
+    // ImGui::RadioButton("normal", &textureShown, 4); ImGui::SameLine();
+    // ImGui::RadioButton("roughness", &textureShown, 5);
+    // ImGui::RadioButton("warpmap", &textureShown, 6); ImGui::SameLine();
+    // ImGui::RadioButton("mask", &textureShown, 7);
+    // editorView_.setTextureShown(textureShown);
+
+    // ImGui::EndGroup();
 
     /*ImVec2 size = ImGui::GetWindowSize();
     ImVec2 pos = ImGui::GetCursorPos();

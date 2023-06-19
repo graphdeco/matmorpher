@@ -94,7 +94,7 @@ void main(){
     vec4 UVs = texture(displacement, texCoords);
     vec2 UV1 = UVs.xy;
     vec2 UV2 = UVs.zw;
-    float mixVal = texture(mixmap, UV1).r;
+    float mixVal = texture(mixmap, UV1).y;
     float h = getHeight(UV1, UV2, mixVal);
     h *= mix(hf1, hf2, mixVal);
     position.xyz = position.xyz + normal * h * 2.;

@@ -7,7 +7,7 @@ Pencil::Pencil(int width, int height) {
     program_.addShader("../src/Shaders/simple.vert", GL_VERTEX_SHADER);
     program_.addShader("../src/Shaders/pencil.frag", GL_FRAGMENT_SHADER);
     program_.onReload = [&](){
-        program_.setFloat("globalVal", -1.f);
+        program_.setVec4("globalVal", glm::vec4(-1.f));
         setIncrement(increment_);
         setRadius(radius_);
         setCurrentMaterial(currMaterial_);
@@ -43,10 +43,10 @@ void Pencil::reloadShaders() {
         onUpdate.value()();
 }
 
-void Pencil::setGlobalValue(float val) {
-    program_.setFloat("globalVal", val);
+void Pencil::setGlobalValue(float v1, float v2, float v3, float v4){
+    program_.setVec4("globalVal", glm::vec4(v1,v2,v3,v4));
     draw();
-    program_.setFloat("globalVal", -1.f);
+    program_.setVec4("globalVal", glm::vec4(-1.f));
     if(onUpdate.has_value())
         onUpdate.value()();
 }

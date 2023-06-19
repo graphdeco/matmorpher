@@ -10,6 +10,7 @@
 #include <map>
 #include <optional>
 #include <functional>
+#include <vector>
 
 class MainWindow : public WindowWithGUI {
 private:
@@ -37,9 +38,13 @@ private:
     };
     std::map<std::string, Toggle> toggles_;
 
+    std::vector<float> interpValues_;
+
     bool toggled(const std::string& name){
         return toggles_[name].toggled;
     }
+
+    void updateInterpolationValue(unsigned int i);
 
 protected:
     void gui() override;

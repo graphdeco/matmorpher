@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <string>
 #include <math.h>
+#include <functional>
 
 template<typename T, typename U>
 T lerp(T a, T b, U f)
@@ -21,6 +22,48 @@ T clamp(T val, T min, T max)
 }
 
 int floorSqrt(int x);
+
+template<typename T>
+void remapValues(
+    std::vector<T>& values,
+    unsigned int index,
+    T minValue, T maxValue,
+    T targetSum,
+    T error, int maxIters)
+{
+    std::function<void(int)> remap;
+    remap = [&](int iter){
+        if(iter == 0) return;
+
+        T sum = values[0];
+        for(unsigned int i = 1; i < values.size(); i++){
+            sum += values[i];
+        }
+        if(std::abs(sum - targetSum) <= error) return;
+        
+        int count = 0;
+        for(unsigned int i = 0; i < values.size(); i++){
+            if(i == index) continue;
+            T v = values[i];
+            if((sum > targetSum && v > minValue) ||
+               (sum < targetSum && v < maxValue)){
+                count++;
+            }
+        }
+
+        T adjust = (targetSum - sum)/static_cast<T>(count);
+        for(unsigned int i = 0; i < values.size(); i++){
+            if(i == index) continue;
+            T newVal = values[i] + adjust;
+            values[i] = clamp(newVal, minValue, maxValue);
+        }
+
+        remap(iter-1);
+    };
+
+    remap(maxIters);
+}
+
 
 //
 // from Procedural Stochastic Textures by Tiling and Blending, Deliot et al., sample code

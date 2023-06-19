@@ -292,9 +292,9 @@ void main() {
         vec4 UVs = texture(warpInverses, texCoords);
         UV1 = UVs.xy;
         UV2 = UVs.zw;
-        mixVal = texture(mixmap, UV1).r;
+        mixVal = texture(mixmap, UV1).y;
     } else {
-        mixVal = texture(mixmap, texCoords).r;
+        mixVal = texture(mixmap, texCoords).y;
         vec4 UVs = texture(warpInverses, texCoords);
         vec2 f12 = UVs.xy - texCoords;
         vec2 f21 = UVs.zw - texCoords;
