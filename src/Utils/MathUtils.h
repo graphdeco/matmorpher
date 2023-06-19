@@ -10,14 +10,12 @@
 #include <functional>
 
 template<typename T, typename U>
-T lerp(T a, T b, U f)
-{
+T lerp(T a, T b, U f) {
     return a + f * (b - a);
 }
 
 template<typename T>
-T clamp(T val, T min, T max)
-{
+T clamp(T val, T min, T max) {
     return std::min(std::max(val, min), max);
 }
 
@@ -65,22 +63,13 @@ void remapValues(
 }
 
 
-//
 // from Procedural Stochastic Textures by Tiling and Blending, Deliot et al., sample code
-//
-
 float Erf(float x);
-
 float ErfInv(float x);
-
 float CDF(float x, float mu, float sigma);
-
 float invCDF(float U, float mu, float sigma);
-
 float CDFTruncated(float x, float mu, float sigma);
-
 float invCDFTruncated(float U, float mu, float sigma);
-
 float soft_clipping(float x, float W);
 
 //
