@@ -185,67 +185,6 @@ void MainWindow::gui() {
     ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h*3.f));
     ImGui::RadioButton("mask", &textureShown, 7);
     editorView_.setTextureShown(textureShown);
-    
-
-    // ImGui::Text("Rendering:");
-    // ImGui::SameLine();
-    // ImGui::BeginGroup();
-    // static int tessLevel = 16;
-    // ImGui::SliderInt("Tesselation", &tessLevel, 2, 64);
-    // morpher_.renderer().setInt("tessLevel", tessLevel);
-
-    // ImGui::Spacing();
-
-    // ImGui::Text("Display texture:");
-
-    // static int textureShown = 0;
-    // ImGui::RadioButton("color", &textureShown, 0); ImGui::SameLine();
-    // ImGui::RadioButton("gaussian", &textureShown, 1);
-    // ImGui::RadioButton("height", &textureShown, 2); ImGui::SameLine();
-    // ImGui::RadioButton("metallic", &textureShown, 3);
-    // ImGui::RadioButton("normal", &textureShown, 4); ImGui::SameLine();
-    // ImGui::RadioButton("roughness", &textureShown, 5);
-    // ImGui::RadioButton("warpmap", &textureShown, 6); ImGui::SameLine();
-    // ImGui::RadioButton("mask", &textureShown, 7);
-    // editorView_.setTextureShown(textureShown);
-
-    // ImGui::EndGroup();
-
-    /*ImVec2 size = ImGui::GetWindowSize();
-    ImVec2 pos = ImGui::GetCursorPos();
-    ImVec2 btnSize(size.x*0.5 - 8, 20);
-
-    if(ImGui::Button("color", btnSize)) {
-        matView_.setTextureShown(0);
-    }
-    ImGui::SetCursorPos(ImVec2(pos.x + btnSize.x + 4, pos.y));
-    if(ImGui::Button("gaussian", btnSize)) {
-        matView_.setTextureShown(1);
-    }
-    ImGui::SetCursorPos(ImVec2(pos.x, pos.y + btnSize.y + 4));
-    if(ImGui::Button("height", btnSize)) {
-        matView_.setTextureShown(2);
-    }
-    ImGui::SetCursorPos(ImVec2(pos.x + btnSize.x + 4, pos.y + btnSize.y + 4));
-    if(ImGui::Button("metallic", btnSize)) {
-        matView_.setTextureShown(3);
-    }
-    ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 2*(btnSize.y + 4)));
-    if(ImGui::Button("normal", btnSize)) {
-        matView_.setTextureShown(4);
-    }
-    ImGui::SetCursorPos(ImVec2(pos.x + btnSize.x + 4, pos.y + 2*(btnSize.y + 4)));
-    if(ImGui::Button("roughness", btnSize)) {
-        matView_.setTextureShown(5); 
-    }
-    ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 3*(btnSize.y + 4)));
-    if(ImGui::Button("warpmap", btnSize)) {
-        matView_.setTextureShown(6);
-    }
-    ImGui::SetCursorPos(ImVec2(pos.x + btnSize.x + 4, pos.y + 3*(btnSize.y + 4)));
-    if(ImGui::Button("mask", btnSize)) {
-        matView_.setTextureShown(7);
-    }*/
 
     ImGui::End();
 
