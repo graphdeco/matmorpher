@@ -2,24 +2,38 @@
 
 #define M_PI 3.14159265
 
-layout (binding = 0)  uniform sampler2D warpInverses;
-layout (binding = 1)  uniform sampler2D mixmap;
+layout (binding = 0)  uniform sampler2D mixmap;
+// layout (binding = 1)  uniform sampler2D inverse_w2_12;
+// layout (binding = 2)  uniform sampler2D inverse_w3_13;
+// layout (binding = 3)  uniform sampler2D inverse_w1_21;
+// layout (binding = 4)  uniform sampler2D inverse_w3_23;
+// layout (binding = 5)  uniform sampler2D inverse_w1_31;
+// layout (binding = 6)  uniform sampler2D inverse_w2_32;
+layout (binding = 1)  uniform sampler2D inverses[6];
 
-layout (binding = 2)  uniform sampler2D gcolor1;
-layout (binding = 3)  uniform sampler2D invCDF1;
-layout (binding = 4)  uniform sampler2D metallic1;
-layout (binding = 5)  uniform sampler2D roughness1;
-layout (binding = 6)  uniform sampler2D height1;
-layout (binding = 7)  uniform sampler2D normal1;
-layout (binding = 8)  uniform sampler2D normalDetails1;
+layout (binding = 7)  uniform sampler2D gcolor1;
+layout (binding = 8)  uniform sampler2D invCDF1;
+layout (binding = 9)  uniform sampler2D metallic1;
+layout (binding = 10) uniform sampler2D roughness1;
+layout (binding = 11) uniform sampler2D height1;
+layout (binding = 12) uniform sampler2D normal1;
+layout (binding = 13) uniform sampler2D normalDetails1;
 
-layout (binding = 9)  uniform sampler2D gcolor2;
-layout (binding = 10)  uniform sampler2D invCDF2;
-layout (binding = 11) uniform sampler2D metallic2;
-layout (binding = 12) uniform sampler2D roughness2;
-layout (binding = 13) uniform sampler2D height2;
-layout (binding = 14) uniform sampler2D normal2;
-layout (binding = 15)  uniform sampler2D normalDetails2;
+layout (binding = 14) uniform sampler2D gcolor2;
+layout (binding = 15) uniform sampler2D invCDF2;
+layout (binding = 16) uniform sampler2D metallic2;
+layout (binding = 17) uniform sampler2D roughness2;
+layout (binding = 18) uniform sampler2D height2;
+layout (binding = 19) uniform sampler2D normal2;
+layout (binding = 20) uniform sampler2D normalDetails2;
+
+layout (binding = 21) uniform sampler2D gcolor3;
+layout (binding = 22) uniform sampler2D invCDF3;
+layout (binding = 23) uniform sampler2D metallic3;
+layout (binding = 24) uniform sampler2D roughness3;
+layout (binding = 25) uniform sampler2D height3;
+layout (binding = 26) uniform sampler2D normal3;
+layout (binding = 27) uniform sampler2D normalDetails3;
 
 in vec2 texCoords;
 in mat3 TBN;
@@ -40,6 +54,9 @@ uniform int warpMethod;
 const int histogramSize = 4096;
 const float sigmaGauss = 1.0 / 6.0;
 float invTexSize = 1.0 / textureSize;
+
+vec2 UV1, UV2, UV3;
+float t1, t2, t3;
 
 
 float sqr(float x) {
@@ -158,6 +175,14 @@ float getHeight(vec2 UV1, vec2 UV2, float t){
     float h1 = texture(height1, UV1).r;
     float h2 = texture(height2, UV2).r;
     float h = mix(h1, h2, t);
+    return clamp(h, 0.0, 1.0);
+}
+
+float getHeight(){
+    float h1 = texture(height1, UV1).r;
+    float h2 = texture(height2, UV2).r;
+    float h3 = texture(height3, UV3).r;
+    float h = t1*h1 + t2*h2 + t3*h3;
     return clamp(h, 0.0, 1.0);
 }
 
@@ -285,21 +310,33 @@ vec3 toneMapHejlRichard(vec3 color)
 
 
 void main() {
-    vec2 UV1, UV2;
+    // vec2 UV1, UV2;
     float mixVal;
 
+
     if(warpMethod == 0) {
-        vec4 UVs = texture(warpInverses, texCoords);
-        UV1 = UVs.xy;
-        UV2 = UVs.zw;
+        UV1 = texture(inverses[0], texCoords).xy;
+        UV2 = texture(inverses[2], texCoords).xy;
         mixVal = texture(mixmap, UV1).y;
     } else {
-        mixVal = texture(mixmap, texCoords).y;
-        vec4 UVs = texture(warpInverses, texCoords);
-        vec2 f12 = UVs.xy - texCoords;
-        vec2 f21 = UVs.zw - texCoords;
-        UV1 = texCoords + f12;
-        UV2 = texCoords + f21;
+        vec4 mixVal4 = texture(mixmap, texCoords);
+        t1 = mixVal4.x;
+        t2 = mixVal4.y;
+        t3 = mixVal4.z;
+
+        vec2 w2f12 = texture(inverses[0], texCoords).xy - texCoords;
+        vec2 w3f13 = texture(inverses[1], texCoords).xy - texCoords;
+        vec2 w1f21 = texture(inverses[2], texCoords).xy - texCoords;
+        vec2 w3f23 = texture(inverses[3], texCoords).xy - texCoords;
+        vec2 w1f31 = texture(inverses[4], texCoords).xy - texCoords;
+        vec2 w2f32 = texture(inverses[5], texCoords).xy - texCoords;
+
+        UV1 = texCoords + w2f12 + w3f13;
+        UV2 = texCoords + w1f21 + w3f23;
+        UV3 = texCoords + w1f31 + w2f32;
+
+        fragColor = vec4(getHeight().xxx, 1.);
+        return;
     }
 
     if(showTexture >= 0){

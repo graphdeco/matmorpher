@@ -43,7 +43,7 @@ static void scrollCallback(GLFWwindow* window, double xoffset, double yoffset) {
 
 int main(int argc, char **argv)
 {
-    if(argc-1 < 3) {
+    if(argc-1 < 6) {
         std::cerr << "Not enough arguments" << std::endl;
         return -1;
     }
@@ -72,7 +72,7 @@ int main(int argc, char **argv)
         return -1;
     }
 
-    Morpher morpher(argv[1], argv[2], argv[3]);
+    Morpher morpher(argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
     MainWindow mainWindow(handle, morpher);
 
     glfwSetWindowUserPointer(handle, &mainWindow);

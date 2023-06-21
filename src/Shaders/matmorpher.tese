@@ -2,10 +2,17 @@
 
 layout (quads, equal_spacing , ccw) in;
 
-layout (binding = 0)  uniform sampler2D displacement;
-layout (binding = 1)  uniform sampler2D mixmap;
-layout (binding = 6)  uniform sampler2D height1;
-layout (binding = 13) uniform sampler2D height2;
+layout (binding = 0)  uniform sampler2D mixmap;
+layout (binding = 1)  uniform sampler2D inverse_w2_12;
+layout (binding = 2)  uniform sampler2D inverse_w3_13;
+layout (binding = 3)  uniform sampler2D inverse_w1_21;
+layout (binding = 4)  uniform sampler2D inverse_w3_23;
+layout (binding = 5)  uniform sampler2D inverse_w1_31;
+layout (binding = 6)  uniform sampler2D inverse_w2_32;
+
+layout (binding = 11) uniform sampler2D height1;
+layout (binding = 18) uniform sampler2D height2;
+layout (binding = 25) uniform sampler2D height3;
 
 in vec2 patchTexCoords[];
 in vec3 patchNormal[];
@@ -91,7 +98,7 @@ void main(){
     vec3 N = normalize(modelVec * normal);
     TBN = mat3(T, B, N);
 
-    vec4 UVs = texture(displacement, texCoords);
+    vec4 UVs = texture(inverse_w2_12, texCoords);
     vec2 UV1 = UVs.xy;
     vec2 UV2 = UVs.zw;
     float mixVal = texture(mixmap, UV1).y;

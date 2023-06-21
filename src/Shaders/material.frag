@@ -1,7 +1,7 @@
 #version 450 core
 
-layout (binding = 1) uniform sampler2D mixmap;
-layout (binding = 3) uniform sampler2D aTexture;
+layout (binding = 0) uniform sampler2D mixmap;
+layout (binding = 2) uniform sampler2D aTexture;
 
 uniform int showTexture;
 uniform float pencilRadius;

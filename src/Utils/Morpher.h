@@ -27,22 +27,40 @@ public:
 
 class Morpher {
 private:
+    Material mat1_, mat2_, mat3_;
+
     Plane plane128_ = Plane(128);
-    FBOProgram inverse_;
+    FBO inverse_w2_12_;
+    FBO inverse_w3_13_;
+    FBO inverse_w1_21_;
+    FBO inverse_w3_23_;
+    FBO inverse_w1_31_;
+    FBO inverse_w2_32_;
+    Program inverse_;
+
     FBOProgram renderer_;
 
-    Material mat1_, mat2_;
+    void updateInverse(const FBO& inv, SPtr<WarpgridTexture> warpmap, int channel, bool reverse);
 
 public:
     MorphableMaterial morphableMat1;
     MorphableMaterial morphableMat2;
-    SPtr<WarpgridTexture> warpmap;
+    MorphableMaterial morphableMat3;
+    SPtr<WarpgridTexture> warpmap12;
+    SPtr<WarpgridTexture> warpmap13;
+    SPtr<WarpgridTexture> warpmap23;
 
     Morpher() = default;
-    Morpher(const std::string path1, const std::string path2, const std::string warp12);
+    Morpher(
+        const std::string path1,
+        const std::string path2,
+        const std::string path3,
+        const std::string warp12,
+        const std::string warp13,
+        const std::string warp23);
     void update(SPtr<Texture> mixmap);
     void bindTextures(SPtr<Texture> mixmap) const;
-    SPtr<Texture> inverses() const { return inverse_.texture(); }
+    // SPtr<Texture> inverses() const { return inverse_.texture(); }
     const FBOProgram& renderer() const { return renderer_; }
     void reloadShaders();
 };

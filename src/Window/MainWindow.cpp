@@ -15,7 +15,7 @@ MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
 : WindowWithGUI(handle), morpher_(morpher),
   renderView_(this, 0.f,  0.f, 0.5f, 1.f, morpher_),
   editorView_(this, 0.5f, 0.f, 0.5f, 1.f, morpher_),
-  interpValues_(2, 0.f)
+  interpValues_(3, 0.f)
 {
 
 }
@@ -111,7 +111,7 @@ void MainWindow::draw() {
 void MainWindow::updateInterpolationValue(unsigned int i){
     remapValues(interpValues_, i, 0.f, 1.f, 1.f, 1e-3f, 10);
     Pencil& pencil = editorView_.pencil();
-    pencil.setGlobalValue(interpValues_[0], interpValues_[1]);
+    pencil.setGlobalValue(interpValues_[0], interpValues_[1], interpValues_[2]);
 }
 
 void MainWindow::gui() {
@@ -133,6 +133,9 @@ void MainWindow::gui() {
     }
     if(ImGui::SliderFloat("Mat 2", &interpValues_[1], 0.0f, 1.0f, "%.3f")) {
         updateInterpolationValue(1);
+    }
+    if(ImGui::SliderFloat("Mat 3", &interpValues_[2], 0.0f, 1.0f, "%.3f")) {
+        updateInterpolationValue(2);
     }
     
     ImGui::Text("Position fetch method:");

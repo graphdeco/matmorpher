@@ -38,8 +38,9 @@ void EditorView::draw() {
     View::draw();
 
     editor_.use();
-    glBindTextureUnit(2, morpher_.warpmap->id());
-    glBindTextureUnit(3, renderer.texture()->id());
+    glBindTextureUnit(0, pencil_.texture()->id());
+    glBindTextureUnit(1, morpher_.warpmap12->id());
+    glBindTextureUnit(2, renderer.texture()->id());
     editor_.setInt("showTexture", currentShown_);
     editor_.setFloat("pencilRadius", pencil_.radius());
     editor_.setVec2("mousePos", glm::vec2(mouseRelX_, mouseRelY_));
