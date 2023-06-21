@@ -1,18 +1,27 @@
 #version 450 core
 
+#extension GL_ARB_enhanced_layouts : enable
+
+#define MAX_MATERIALS 3
+#define N_INVERSES (MAX_MATERIALS-1)*MAX_MATERIALS
+
+#define GCOLORS N_INVERSES+1
+#define INV_CDFS GCOLORS+MAX_MATERIALS
+#define METALLICS INV_CDFS+MAX_MATERIALS
+#define ROUGHNESSES METALLICS+MAX_MATERIALS
+#define HEIGHTS ROUGHNESSES+MAX_MATERIALS
+#define NORMAL_DETAILS HEIGHTS+MAX_MATERIALS
+
 layout (quads, equal_spacing , ccw) in;
 
-layout (binding = 0)  uniform sampler2D mixmap;
-layout (binding = 1)  uniform sampler2D inverse_w2_12;
-layout (binding = 2)  uniform sampler2D inverse_w3_13;
-layout (binding = 3)  uniform sampler2D inverse_w1_21;
-layout (binding = 4)  uniform sampler2D inverse_w3_23;
-layout (binding = 5)  uniform sampler2D inverse_w1_31;
-layout (binding = 6)  uniform sampler2D inverse_w2_32;
-
-layout (binding = 11) uniform sampler2D height1;
-layout (binding = 18) uniform sampler2D height2;
-layout (binding = 25) uniform sampler2D height3;
+layout (binding = 0)              uniform sampler2D mixmap;
+layout (binding = 1)              uniform sampler2D inverses[N_INVERSES];
+layout (binding = GCOLORS)        uniform sampler2D gcolors[MAX_MATERIALS];
+layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
+layout (binding = METALLICS)      uniform sampler2D metallics[MAX_MATERIALS];
+layout (binding = ROUGHNESSES)    uniform sampler2D roughnesses[MAX_MATERIALS];
+layout (binding = HEIGHTS)        uniform sampler2D heights[MAX_MATERIALS];
+layout (binding = NORMAL_DETAILS) uniform sampler2D normalDetails[MAX_MATERIALS];
 
 in vec2 patchTexCoords[];
 in vec3 patchNormal[];
@@ -27,15 +36,19 @@ uniform mat4 projection;
 uniform mat4 view;
 uniform mat4 model;
 
-uniform float hf1;
-uniform float hf2;
+uniform float hfs[MAX_MATERIALS];
 
 uniform int showTexture;
 
-float getHeight(vec2 UV1, vec2 UV2, float t){
-    float h1 = texture(height1, UV1).r;
-    float h2 = texture(height2, UV2).r;
-    float h = mix(h1, h2, t);
+uniform int numMaterials;
+vec2 UVs[MAX_MATERIALS];
+float weights[MAX_MATERIALS];
+
+float getHeight(){
+    float h = 0.;
+    for(int i = 0; i < numMaterials; ++i){
+        h += weights[i] * texture(heights[i], UVs[i]).x * hfs[i];
+    }
     return clamp(h, 0.0, 1.0);
 }
 
@@ -98,12 +111,23 @@ void main(){
     vec3 N = normalize(modelVec * normal);
     TBN = mat3(T, B, N);
 
-    vec4 UVs = texture(inverse_w2_12, texCoords);
-    vec2 UV1 = UVs.xy;
-    vec2 UV2 = UVs.zw;
-    float mixVal = texture(mixmap, UV1).y;
-    float h = getHeight(UV1, UV2, mixVal);
-    h *= mix(hf1, hf2, mixVal);
+
+    vec4 mixVal4 = texture(mixmap, texCoords);
+    weights[0] = mixVal4.x;
+    weights[1] = mixVal4.y;
+    weights[2] = mixVal4.z;
+
+    vec2 w2f12 = texture(inverses[0], texCoords).xy - texCoords;
+    vec2 w3f13 = texture(inverses[1], texCoords).xy - texCoords;
+    vec2 w1f21 = texture(inverses[2], texCoords).xy - texCoords;
+    vec2 w3f23 = texture(inverses[3], texCoords).xy - texCoords;
+    vec2 w1f31 = texture(inverses[4], texCoords).xy - texCoords;
+    vec2 w2f32 = texture(inverses[5], texCoords).xy - texCoords;
+    UVs[0] = texCoords + w2f12 + w3f13;
+    UVs[1] = texCoords + w1f21 + w3f23;
+    UVs[2] = texCoords + w1f31 + w2f32;
+
+    float h = getHeight();
     position.xyz = position.xyz + normal * h * 2.;
     position.w = 1.;
 

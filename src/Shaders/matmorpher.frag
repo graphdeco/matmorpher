@@ -1,39 +1,27 @@
 #version 450 core
 
+#extension GL_ARB_enhanced_layouts : enable
+
 #define M_PI 3.14159265
 
-layout (binding = 0)  uniform sampler2D mixmap;
-// layout (binding = 1)  uniform sampler2D inverse_w2_12;
-// layout (binding = 2)  uniform sampler2D inverse_w3_13;
-// layout (binding = 3)  uniform sampler2D inverse_w1_21;
-// layout (binding = 4)  uniform sampler2D inverse_w3_23;
-// layout (binding = 5)  uniform sampler2D inverse_w1_31;
-// layout (binding = 6)  uniform sampler2D inverse_w2_32;
-layout (binding = 1)  uniform sampler2D inverses[6];
+#define MAX_MATERIALS 3
+#define N_INVERSES (MAX_MATERIALS-1)*MAX_MATERIALS
 
-layout (binding = 7)  uniform sampler2D gcolor1;
-layout (binding = 8)  uniform sampler2D invCDF1;
-layout (binding = 9)  uniform sampler2D metallic1;
-layout (binding = 10) uniform sampler2D roughness1;
-layout (binding = 11) uniform sampler2D height1;
-layout (binding = 12) uniform sampler2D normal1;
-layout (binding = 13) uniform sampler2D normalDetails1;
+#define GCOLORS N_INVERSES+1
+#define INV_CDFS GCOLORS+MAX_MATERIALS
+#define METALLICS INV_CDFS+MAX_MATERIALS
+#define ROUGHNESSES METALLICS+MAX_MATERIALS
+#define HEIGHTS ROUGHNESSES+MAX_MATERIALS
+#define NORMAL_DETAILS HEIGHTS+MAX_MATERIALS
 
-layout (binding = 14) uniform sampler2D gcolor2;
-layout (binding = 15) uniform sampler2D invCDF2;
-layout (binding = 16) uniform sampler2D metallic2;
-layout (binding = 17) uniform sampler2D roughness2;
-layout (binding = 18) uniform sampler2D height2;
-layout (binding = 19) uniform sampler2D normal2;
-layout (binding = 20) uniform sampler2D normalDetails2;
-
-layout (binding = 21) uniform sampler2D gcolor3;
-layout (binding = 22) uniform sampler2D invCDF3;
-layout (binding = 23) uniform sampler2D metallic3;
-layout (binding = 24) uniform sampler2D roughness3;
-layout (binding = 25) uniform sampler2D height3;
-layout (binding = 26) uniform sampler2D normal3;
-layout (binding = 27) uniform sampler2D normalDetails3;
+layout (binding = 0)              uniform sampler2D mixmap;
+layout (binding = 1)              uniform sampler2D inverses[N_INVERSES];
+layout (binding = GCOLORS)        uniform sampler2D gcolors[MAX_MATERIALS];
+layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
+layout (binding = METALLICS)      uniform sampler2D metallics[MAX_MATERIALS];
+layout (binding = ROUGHNESSES)    uniform sampler2D roughnesses[MAX_MATERIALS];
+layout (binding = HEIGHTS)        uniform sampler2D heights[MAX_MATERIALS];
+layout (binding = NORMAL_DETAILS) uniform sampler2D normalDetails[MAX_MATERIALS];
 
 in vec2 texCoords;
 in mat3 TBN;
@@ -55,8 +43,17 @@ const int histogramSize = 4096;
 const float sigmaGauss = 1.0 / 6.0;
 float invTexSize = 1.0 / textureSize;
 
-vec2 UV1, UV2, UV3;
-float t1, t2, t3;
+uniform int numMaterials;
+vec2 UVs[MAX_MATERIALS];
+float weights[MAX_MATERIALS];
+
+vec4 combineLinear(sampler2D[MAX_MATERIALS] texs) {
+    vec4 res = vec4(0.);
+    for(int i = 0; i < numMaterials; ++i){
+        res += weights[i] * texture(texs[i], UVs[i]);
+    }
+    return res;
+}
 
 
 float sqr(float x) {
@@ -100,32 +97,34 @@ float WfromT(float t) {
     return sqrt(pow(1.0f - t, 2.0f) + pow(t, 2.0f));
 }
 
-float interpolationBurleyY(float gcol1, float gcol2, float t) {
-    float Gmix = mix(gcol1, gcol2, t);
-    float W = WfromT(t);
-    Gmix = softClipping(Gmix, W);
+float interpolationBurleyY() {
+    // TODO: add soft clipping
+    // float Gmix = mix(gcol1, gcol2, t);
+    // float W = WfromT(t);
+    // Gmix = softClipping(Gmix, W);
+    float Gmix = combineLinear(gcolors).x;
     return clamp(Gmix, 0.f, 1.f);
 }
 
-vec3 interpolationBurleyRGB(vec3 gcol1, vec3 gcol2, float t) {
-    vec3 Gmix = mix(gcol1, gcol2, t);
-    float W = WfromT(t);
-    Gmix = vec3(
-        softClipping(Gmix.x, W),
-        softClipping(Gmix.y, W),
-        softClipping(Gmix.z, W));
+vec3 interpolationBurleyRGB() {
+    // TODO: add soft clipping
+    vec3 Gmix = combineLinear(gcolors).xyz;
+    // vec3 Gmix = mix(gcol1, gcol2, t);
+    // float W = WfromT(t);
+    // Gmix = vec3(
+    //     softClipping(Gmix.x, W),
+    //     softClipping(Gmix.y, W),
+    //     softClipping(Gmix.z, W));
     return clamp(Gmix, 0.f, 1.f);
 }
 
-vec3 getGaussian(vec2 UV1, vec2 UV2, float t){
-    vec3 gcol1 = texture(gcolor1, UV1).rgb;
-    vec3 gcol2 = texture(gcolor2, UV2).rgb;
+vec3 getGaussian(){
     if (ycbcr) {
-        float y = interpolationBurleyY(gcol1.x, gcol2.x, t);
-        vec2 cbcr = mix(gcol1.yz, gcol2.yz, t);
+        float y = interpolationBurleyY();
+        vec2 cbcr = combineLinear(gcolors).yz;
         return vec3(y, cbcr);
     } else {
-        return interpolationBurleyRGB(gcol1, gcol2, t);
+        return interpolationBurleyRGB();
     }
 }
 
@@ -143,46 +142,42 @@ vec3 ycbcr2rgb(vec3 ycbcr) {
     );
 }
 
-vec3 getColor(vec2 UV1, vec2 UV2, float t){
-    vec3 gcol = getGaussian(UV1, UV2, t);
+vec3 getColor(){
+    vec3 gcol = getGaussian();
     if(ycbcr) {
-        float y = mix(fetchInvCDF(invCDF1, gcol.x, 0), fetchInvCDF(invCDF2, gcol.x, 0), t);
+        float y = 0.;
+        for(int i = 0; i < numMaterials; ++i){
+            y = weights[i] * fetchInvCDF(invCDFs[i], gcol.x, 0);
+        }
         return ycbcr2rgb(vec3(y, gcol.yz));
     } else {
-        vec3 col = vec3(
-            mix(fetchInvCDF(invCDF1, gcol.x, 0), fetchInvCDF(invCDF2, gcol.x, 0), t),
-            mix(fetchInvCDF(invCDF1, gcol.y, 1), fetchInvCDF(invCDF2, gcol.y, 1), t),
-            mix(fetchInvCDF(invCDF1, gcol.z, 2), fetchInvCDF(invCDF2, gcol.z, 2), t));
+        vec3 col = vec3(0.);
+        for(int i = 0; i < numMaterials; ++i){
+            float w = weights[i];
+            col.r += fetchInvCDF(invCDFs[i], gcol.r, 0) * w;
+            col.g += fetchInvCDF(invCDFs[i], gcol.g, 1) * w;
+            col.b += fetchInvCDF(invCDFs[i], gcol.b, 2) * w;
+        }
         return col;
     }
 }
 
-float getMetallic(vec2 UV1, vec2 UV2, float t){
-    float m1 = texture(metallic1, UV1).r;
-    float m2 = texture(metallic2, UV2).r;
-    float m = mix(m1, m2, t);
+float getMetallic(){
+    float m = combineLinear(metallics).x;
     return clamp(m, 0.0, 1.0);
 }
 
-float getRoughness(vec2 UV1, vec2 UV2, float t){
-    float r1 = texture(roughness1, UV1).r;
-    float r2 = texture(roughness2, UV2).r;
-    float r = mix(r1*r1, r2*r2, t);
-    return clamp(r, 0.04, 1.0);
-}
-
-float getHeight(vec2 UV1, vec2 UV2, float t){
-    float h1 = texture(height1, UV1).r;
-    float h2 = texture(height2, UV2).r;
-    float h = mix(h1, h2, t);
-    return clamp(h, 0.0, 1.0);
+float getRoughness(){
+    float res = 0.;
+    for(int i = 0; i < numMaterials; ++i){
+        float r = texture(roughnesses[i], UVs[i]).x;
+        res += weights[i] * r * r;
+    }
+    return clamp(res, 0.04, 1.0);
 }
 
 float getHeight(){
-    float h1 = texture(height1, UV1).r;
-    float h2 = texture(height2, UV2).r;
-    float h3 = texture(height3, UV3).r;
-    float h = t1*h1 + t2*h2 + t3*h3;
+    float h = combineLinear(heights).x;
     return clamp(h, 0.0, 1.0);
 }
 
@@ -203,17 +198,16 @@ vec3 Slerp(vec3 start, vec3 end, float percent)  {
     return normalize(res);
 }
 
-vec3 getNormal(vec2 UV1, vec2 UV2, float t){
-    // return normalize(cross(dFdx(worldPos), dFdy(worldPos)));
-    // vec3 n1 = texture(normal1, UV1).xyz*2.-1.;
-    // vec3 n2 = texture(normal2, UV2).xyz*2.-1.;
-    // return Slerp(n1, n2, t);
-
+vec3 getNormal(){
     vec3 base = normalize(cross(dFdx(worldPos), dFdy(worldPos)));
-    
-    vec3 details1 = texture(normalDetails1, UV1).xyz*2.-1.;
-    vec3 details2 = texture(normalDetails2, UV2).xyz*2.-1.;
-    vec3 details = Slerp(details1, details2, t);
+
+    // TODO : use spherical average
+    vec3 details = vec3(0.);
+    for(int i = 0; i < numMaterials; ++i){
+        vec3 n = texture(normalDetails[i], UVs[i]).xyz*2.-1.;
+        details += weights[i] * n;
+    }
+    details = normalize(details);
 
     return addNormalDetails(base, details);
 }
@@ -310,44 +304,30 @@ vec3 toneMapHejlRichard(vec3 color)
 
 
 void main() {
-    // vec2 UV1, UV2;
-    float mixVal;
+    vec4 mixVal4 = texture(mixmap, texCoords);
+    weights[0] = mixVal4.x;
+    weights[1] = mixVal4.y;
+    weights[2] = mixVal4.z;
 
-
-    if(warpMethod == 0) {
-        UV1 = texture(inverses[0], texCoords).xy;
-        UV2 = texture(inverses[2], texCoords).xy;
-        mixVal = texture(mixmap, UV1).y;
-    } else {
-        vec4 mixVal4 = texture(mixmap, texCoords);
-        t1 = mixVal4.x;
-        t2 = mixVal4.y;
-        t3 = mixVal4.z;
-
-        vec2 w2f12 = texture(inverses[0], texCoords).xy - texCoords;
-        vec2 w3f13 = texture(inverses[1], texCoords).xy - texCoords;
-        vec2 w1f21 = texture(inverses[2], texCoords).xy - texCoords;
-        vec2 w3f23 = texture(inverses[3], texCoords).xy - texCoords;
-        vec2 w1f31 = texture(inverses[4], texCoords).xy - texCoords;
-        vec2 w2f32 = texture(inverses[5], texCoords).xy - texCoords;
-
-        UV1 = texCoords + w2f12 + w3f13;
-        UV2 = texCoords + w1f21 + w3f23;
-        UV3 = texCoords + w1f31 + w2f32;
-
-        fragColor = vec4(getHeight().xxx, 1.);
-        return;
-    }
+    vec2 w2f12 = texture(inverses[0], texCoords).xy - texCoords;
+    vec2 w3f13 = texture(inverses[1], texCoords).xy - texCoords;
+    vec2 w1f21 = texture(inverses[2], texCoords).xy - texCoords;
+    vec2 w3f23 = texture(inverses[3], texCoords).xy - texCoords;
+    vec2 w1f31 = texture(inverses[4], texCoords).xy - texCoords;
+    vec2 w2f32 = texture(inverses[5], texCoords).xy - texCoords;
+    UVs[0] = texCoords + w2f12 + w3f13;
+    UVs[1] = texCoords + w1f21 + w3f23;
+    UVs[2] = texCoords + w1f31 + w2f32;
 
     if(showTexture >= 0){
         vec3 col = vec3(0.);
         switch(showTexture){
-            case 0: col = getColor(UV1, UV2, mixVal).rgb; break;
-            case 1: col = getGaussian(UV1, UV2, mixVal).rgb; break;
-            case 2: col = getHeight(UV1, UV2, mixVal).rrr; break;
-            case 3: col = getMetallic(UV1, UV2, mixVal).rrr; break;
-            case 4: col = getNormal(UV1, UV2, mixVal)*0.5+0.5; break;
-            case 5: col = getRoughness(UV1, UV2, mixVal).rrr; break;
+            case 0: col = getColor().rgb; break;
+            case 1: col = getGaussian().rgb; break;
+            case 2: col = getHeight().rrr; break;
+            case 3: col = getMetallic().rrr; break;
+            case 4: col = getNormal()*0.5+0.5; break;
+            case 5: col = getRoughness().rrr; break;
             default: col = vec3(1.,0.,0.);
         }
         fragColor = vec4(col, 1.);
@@ -366,9 +346,9 @@ void main() {
     vec3 lightCol = vec3(1.);
 
     // Get the properties of the material at the point
-    vec3 baseColor = getColor(UV1, UV2, mixVal);
-    float metallic = getMetallic(UV1, UV2, mixVal);
-    float alphaRoughness = getRoughness(UV1, UV2, mixVal);
+    vec3 baseColor = getColor();
+    float metallic = getMetallic();
+    float alphaRoughness = getRoughness();
 
     vec3 f0 = vec3(0.04);
     vec3 diffuseColor = baseColor.rgb * (vec3(1.0) - f0);
@@ -389,7 +369,7 @@ void main() {
     float specularEnvironmentR90 = reflectance90;
 
     // Get the normal at the point
-    vec3 n = getNormal(UV1, UV2, mixVal);
+    vec3 n = getNormal();
     n = normalize(/* TBN * */ n);
 
     vec3 v = normalize(camPos - worldPos); // View vector from point to camera
