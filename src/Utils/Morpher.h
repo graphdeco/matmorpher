@@ -10,9 +10,14 @@
 #include "ComputeShader.h"
 #include "HeightFactor.h"
 #include "Rendering/FBO.h"
+#include <vector>
+#include <string>
+#include <map>
 
 template<typename T>
 using SPtr = std::shared_ptr<T>;
+
+using Pair = std::pair<int, int>;
 
 class MorphableMaterial : public Material {
 private:
@@ -22,45 +27,28 @@ public:
     SPtr<Texture> detailNormal;
     float heightFactor;
 
-    MorphableMaterial(Material& mat);
+    MorphableMaterial(const std::string path);
 };
 
 class Morpher {
 private:
-    Material mat1_, mat2_, mat3_;
+    std::vector<MorphableMaterial> mats_;
 
     Plane plane128_ = Plane(128);
-    FBO inverse_w2_12_;
-    FBO inverse_w3_13_;
-    FBO inverse_w1_21_;
-    FBO inverse_w3_23_;
-    FBO inverse_w1_31_;
-    FBO inverse_w2_32_;
+    std::map<Pair, SPtr<FBO>> warpInverses_;
     Program inverse_;
 
     FBOProgram renderer_;
 
-    void updateInverse(const FBO& inv, SPtr<WarpgridTexture> warpmap, int channel, bool reverse);
+    void updateInverse(SPtr<FBO> inv, SPtr<WarpgridTexture> warpmap, int channel, bool reverse);
 
 public:
-    MorphableMaterial morphableMat1;
-    MorphableMaterial morphableMat2;
-    MorphableMaterial morphableMat3;
-    SPtr<WarpgridTexture> warpmap12;
-    SPtr<WarpgridTexture> warpmap13;
-    SPtr<WarpgridTexture> warpmap23;
+    std::map<Pair, SPtr<WarpgridTexture>> warpmaps;
 
-    Morpher() = default;
-    Morpher(
-        const std::string path1,
-        const std::string path2,
-        const std::string path3,
-        const std::string warp12,
-        const std::string warp13,
-        const std::string warp23);
+    Morpher(const std::vector<std::string>& paths);
     void update(SPtr<Texture> mixmap);
     void bindTextures(SPtr<Texture> mixmap) const;
-    // SPtr<Texture> inverses() const { return inverse_.texture(); }
+    int numMaterials() const { return mats_.size(); }
     const FBOProgram& renderer() const { return renderer_; }
     void reloadShaders();
 };

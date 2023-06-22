@@ -10,16 +10,16 @@
 #include <vector>
 
 
-MorphableMaterial::MorphableMaterial(Material& mat)
-: Material(mat) {
+MorphableMaterial::MorphableMaterial(const std::string path)
+: Material(path) {
     static Gaussianizer gaussianizer;
     static HeightFactor heightFactorCompute;
     static NormalDetails normalDetailsCompute;
 
     auto startTime = std::chrono::system_clock::now();
-    std::cout << "Gaussianizing " << mat.path() << std::endl;
+    std::cout << "Gaussianizing " << path << std::endl;
     
-    auto res = gaussianizer.gaussianize(mat.color);
+    auto res = gaussianizer.gaussianize(color);
     gcolor = res.first;
     invCDF = res.second;
     
@@ -29,9 +29,9 @@ MorphableMaterial::MorphableMaterial(Material& mat)
 
 
     startTime = std::chrono::system_clock::now();
-    std::cout << "Computing height factor for " << mat.path() << std::endl;
+    std::cout << "Computing height factor for " << path << std::endl;
     
-    heightFactor = heightFactorCompute.run(mat);
+    heightFactor = heightFactorCompute.run(*this);
 
     endTime = std::chrono::system_clock::now();
     duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
@@ -39,37 +39,48 @@ MorphableMaterial::MorphableMaterial(Material& mat)
 
 
     startTime = std::chrono::system_clock::now();
-    std::cout << "Computing normal details for " << mat.path() << std::endl;
+    std::cout << "Computing normal details for " <<path << std::endl;
     
-    detailNormal = normalDetailsCompute.run(mat.normal, mat.height, heightFactor);
+    detailNormal = normalDetailsCompute.run(normal, height, heightFactor);
 
     endTime = std::chrono::system_clock::now();
     duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
     std::cout << "Normal details: " << duration << " ms" << std::endl;
 }
 
-static const GLuint inverseSize = 256;
+static Pair P(int i, int j){
+    return std::make_pair(i, j);
+};
 
-Morpher::Morpher(
-        const std::string path1,
-        const std::string path2,
-        const std::string path3,
-        const std::string warp12,
-        const std::string warp13,
-        const std::string warp23)
-:   mat1_(path1), mat2_(path2), mat3_(path3),
-    inverse_w2_12_(inverseSize, inverseSize, GL_RGBA32F, GL_RGB, GL_FLOAT),
-    inverse_w3_13_(inverseSize, inverseSize, GL_RGBA32F, GL_RGB, GL_FLOAT),
-    inverse_w1_21_(inverseSize, inverseSize, GL_RGBA32F, GL_RGB, GL_FLOAT),
-    inverse_w3_23_(inverseSize, inverseSize, GL_RGBA32F, GL_RGB, GL_FLOAT),
-    inverse_w1_31_(inverseSize, inverseSize, GL_RGBA32F, GL_RGB, GL_FLOAT),
-    inverse_w2_32_(inverseSize, inverseSize, GL_RGBA32F, GL_RGB, GL_FLOAT),
-    renderer_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT),
-    morphableMat1(mat1_), morphableMat2(mat2_), morphableMat3(mat3_)
- {
-    warpmap12 = std::make_shared<WarpgridTexture>(warp12);
-    warpmap13 = std::make_shared<WarpgridTexture>(warp13);
-    warpmap23 = std::make_shared<WarpgridTexture>(warp23);
+static const GLuint inverseSize = 256;
+static const int maxNumOfMaterials = 3;
+
+Morpher::Morpher(const std::vector<std::string>& paths)
+: renderer_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT)
+{
+    if(paths.size() > maxNumOfMaterials) {
+        std::cerr << "Cannot handle more than 3 materials" << std::endl;
+        throw std::runtime_error("Too many materials");
+    }
+
+    for(const std::string& path : paths){
+        mats_.emplace_back(path);
+    }
+
+    for(int i = 0; i < paths.size()-1; i++){
+        for(int j = i+1; j < paths.size(); j++){
+            const std::string& pi = paths[i];
+            const std::string& pj = paths[j];
+            warpmaps.emplace(P(i, j), std::make_shared<WarpgridTexture>("warp_" + pi + "_" + pj + ".txt"));
+        }
+    }
+
+    for(int i = 0; i < paths.size(); i++){
+        for(int j = 0; j < paths.size(); j++){
+            if(i == j) continue;
+            warpInverses_.emplace(P(i, j), std::make_shared<FBO>(inverseSize, inverseSize, GL_RGBA32F, GL_RGB, GL_FLOAT));
+        }
+    }
 
     inverse_.addShader("../src/Shaders/inverse.vert", GL_VERTEX_SHADER);
     inverse_.addShader("../src/Shaders/inverse.frag", GL_FRAGMENT_SHADER);
@@ -80,37 +91,39 @@ Morpher::Morpher(
     renderer_.addShader("../src/Shaders/matmorpher.tese", GL_TESS_EVALUATION_SHADER);
     renderer_.addShader("../src/Shaders/matmorpher.frag", GL_FRAGMENT_SHADER);
     renderer_.onReload = [&](){
-        renderer_.setInt("numMaterials", 3);
-        const float hfs[3] = {
-            morphableMat1.heightFactor,
-            morphableMat2.heightFactor,
-            morphableMat3.heightFactor};
-        renderer_.setFloatArray("hfs", hfs, 3);
+        std::cout << mats_.size() << std::endl;
+        renderer_.setInt("numMaterials", mats_.size());
+        std::vector<float> hfs;
+        for(auto& mat : mats_) {
+            hfs.push_back(mat.heightFactor);
+        }
+        renderer_.setFloatArray("hfs", hfs.data(), hfs.size());
     };
     renderer_.link();
 
     plane128_.setup();
 }
 
-void Morpher::updateInverse(const FBO& inv, SPtr<WarpgridTexture> warpmap, int channel, bool reverse){
+void Morpher::updateInverse(SPtr<FBO> inv, SPtr<WarpgridTexture> warpmap, int channel, bool reverse){
     glBindTextureUnit(1, warpmap->id());
     inverse_.setInt("channel", channel);
     inverse_.setBool("reverse", reverse);
-    inv.bind();
+    inv->bind();
     plane128_.draw();
-    inv.unbind();
+    inv->unbind();
 }
 
 void Morpher::update(SPtr<Texture> mixmap) {
     glBindTextureUnit(0, mixmap->id());
     inverse_.use();
-
-    updateInverse(inverse_w2_12_, warpmap12, 1, false);
-    updateInverse(inverse_w3_13_, warpmap13, 2, false);
-    updateInverse(inverse_w1_21_, warpmap12, 0, true);
-    updateInverse(inverse_w3_23_, warpmap23, 2, false);
-    updateInverse(inverse_w1_31_, warpmap13, 0, true);
-    updateInverse(inverse_w2_32_, warpmap23, 1, true);
+    for(int i = 0; i < mats_.size(); i++){
+        for(int j = 0; j < mats_.size(); j++){
+            if(i == j) continue;
+            auto pInv = P(i, j);
+            auto pMap = i < j ? P(i, j) : P(j, i);
+            updateInverse(warpInverses_.at(pInv), warpmaps.at(pMap), j, i > j);
+        }
+    }
 }
 
 void Morpher::reloadShaders() {
@@ -120,36 +133,26 @@ void Morpher::reloadShaders() {
 
 void Morpher::bindTextures(SPtr<Texture> mixmap) const {
     glBindTextureUnit(0,  mixmap->id());
-    glBindTextureUnit(1,  inverse_w2_12_.texture()->id());
-    glBindTextureUnit(2,  inverse_w3_13_.texture()->id());
-    glBindTextureUnit(3,  inverse_w1_21_.texture()->id());
-    glBindTextureUnit(4,  inverse_w3_23_.texture()->id());
-    glBindTextureUnit(5,  inverse_w1_31_.texture()->id());
-    glBindTextureUnit(6,  inverse_w2_32_.texture()->id());
 
-    glBindTextureUnit(7,  morphableMat1.gcolor->id());
-    glBindTextureUnit(8,  morphableMat2.gcolor->id());
-    glBindTextureUnit(9,  morphableMat3.gcolor->id());
-
-    glBindTextureUnit(10, morphableMat1.invCDF->id());
-    glBindTextureUnit(11, morphableMat2.invCDF->id());
-    glBindTextureUnit(12, morphableMat3.invCDF->id());
-
-    glBindTextureUnit(13, morphableMat1.metallic->id());
-    glBindTextureUnit(14, morphableMat2.metallic->id());
-    glBindTextureUnit(15, morphableMat3.metallic->id());
-
-    glBindTextureUnit(16, morphableMat1.roughness->id());
-    glBindTextureUnit(17, morphableMat2.roughness->id());
-    glBindTextureUnit(18, morphableMat3.roughness->id());
-
-    glBindTextureUnit(19, morphableMat1.height->id());
-    glBindTextureUnit(20, morphableMat2.height->id());
-    glBindTextureUnit(21, morphableMat3.height->id());
-
-    glBindTextureUnit(22, morphableMat1.detailNormal->id());
-    glBindTextureUnit(23, morphableMat2.detailNormal->id());
-    glBindTextureUnit(24, morphableMat3.detailNormal->id());
+    GLuint unit = 1;
+    for(int i = 0; i < mats_.size(); i++){
+        for(int j = 0; j < mats_.size(); j++){
+            if(i == j) continue;
+            glBindTextureUnit(unit, warpInverses_.at(P(i, j))->texture()->id());
+            unit++;
+        }
+    }
+    
+    int n = maxNumOfMaterials;
+    GLuint start = n*(n-1)+1;
+    for(int i = 0; i < mats_.size(); i++){
+        glBindTextureUnit(start + n*0 + i, mats_[i].gcolor->id());
+        glBindTextureUnit(start + n*1 + i, mats_[i].invCDF->id());
+        glBindTextureUnit(start + n*2 + i, mats_[i].metallic->id());
+        glBindTextureUnit(start + n*3 + i, mats_[i].roughness->id());
+        glBindTextureUnit(start + n*4 + i, mats_[i].height->id());
+        glBindTextureUnit(start + n*5 + i, mats_[i].detailNormal->id());
+    }
 }
 
 // Morpher::Morpher(const std::string path1, const std::string path2, const std::string warppath)

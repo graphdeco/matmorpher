@@ -309,15 +309,25 @@ void main() {
     weights[1] = mixVal4.y;
     weights[2] = mixVal4.z;
 
-    vec2 w2f12 = texture(inverses[0], texCoords).xy - texCoords;
-    vec2 w3f13 = texture(inverses[1], texCoords).xy - texCoords;
-    vec2 w1f21 = texture(inverses[2], texCoords).xy - texCoords;
-    vec2 w3f23 = texture(inverses[3], texCoords).xy - texCoords;
-    vec2 w1f31 = texture(inverses[4], texCoords).xy - texCoords;
-    vec2 w2f32 = texture(inverses[5], texCoords).xy - texCoords;
-    UVs[0] = texCoords + w2f12 + w3f13;
-    UVs[1] = texCoords + w1f21 + w3f23;
-    UVs[2] = texCoords + w1f31 + w2f32;
+    for(int i = 0; i < numMaterials; i++){
+        UVs[i] = texCoords;
+    }
+    for(int i = 0; i < numMaterials; i++){
+        for(int j = 0; j < numMaterials-1; j++){
+            int k = i*(numMaterials-1) + j;
+            UVs[i] += texture(inverses[k], texCoords).xy - texCoords;
+        }
+    }
+
+    // vec2 w2f12 = texture(inverses[0], texCoords).xy - texCoords;
+    // vec2 w3f13 = texture(inverses[1], texCoords).xy - texCoords;
+    // vec2 w1f21 = texture(inverses[2], texCoords).xy - texCoords;
+    // vec2 w3f23 = texture(inverses[3], texCoords).xy - texCoords;
+    // vec2 w1f31 = texture(inverses[4], texCoords).xy - texCoords;
+    // vec2 w2f32 = texture(inverses[5], texCoords).xy - texCoords;
+    // UVs[0] = texCoords + w2f12 + w3f13;
+    // UVs[1] = texCoords + w1f21 + w3f23;
+    // UVs[2] = texCoords + w1f31 + w2f32;
 
     if(showTexture >= 0){
         vec3 col = vec3(0.);

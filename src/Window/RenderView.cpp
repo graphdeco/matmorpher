@@ -43,8 +43,6 @@ void RenderView::draw(SPtr<Texture> mixmap) {
     renderer.setMat4("model", mesh_.modelMatrix());
     renderer.setVec3("camPos", camera_.position());
     renderer.setFloat("textureSize", 4096.f);
-    renderer.setFloat("hf1", morpher_.morphableMat1.heightFactor);
-    renderer.setFloat("hf2", morpher_.morphableMat2.heightFactor);
     renderer.setInt("showTexture", -1);
 
     if(showWireframe_) {
