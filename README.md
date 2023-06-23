@@ -13,8 +13,8 @@ Install `vcpkg` for dependencies managment and install the following libraries:
 
 Make sure the required files are present in a `bin` folder at the root of the project:
 - `glfw3.dll`
-- folders `fish4K` and `lumber4K` of the materials
-- warpmap file `warp_fish4K_lumber4K.txt`
+- folders `fish4K`, `lumber4K` and `medieval4K` of the materials
+- warpmap files `warp_fish4K_lumber4K.txt`, `warp_fish4K_medieval4K.txt` and `warp_lumber4K_medieval4K.txt`
 
 Then run:
 
@@ -27,3 +27,15 @@ cd ..
 ```
 
 The `compile.bat` script builds the binaries and automatically runs `bin/MatMorpher.exe`
+
+## Run with custom materials
+
+In the `bin` directory run:
+```
+.\MatMorpher.exe materialFolderA materialFolderB ...
+```
+This will launch MatMorpher with the listed materials. This requires that `materialFolderA`,
+`materialFolderB`... are present in the `bin` directory as well as all pairs' warp map files
+in ascending order with the names: `warp_materialFolderA_materialFolderB.txt`, i.e. if materials
+`A`, `B` and `C` are passed to MatMorpher, it will look for the files: `warp_A_B.txt`, `warp_A_C.txt`
+and `warp_B_C.txt`.
