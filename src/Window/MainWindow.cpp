@@ -159,6 +159,10 @@ void MainWindow::gui() {
     ImGui::SliderInt("Tesselation", &tessLevel, 2, 64);
     morpher_.renderer().setInt("tessLevel", tessLevel);
 
+    static float heightFactorScale = 1.f;
+    ImGui::SliderFloat("Height scale", &heightFactorScale, 0.f, 2.f);
+    morpher_.renderer().setFloat("heightFactorScale", heightFactorScale);
+
     ImGui::Text("Display texture:");
 
     static int textureShown = 0;

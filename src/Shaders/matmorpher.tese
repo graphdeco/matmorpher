@@ -44,6 +44,8 @@ uniform int numMaterials;
 vec2 UVs[MAX_MATERIALS];
 float weights[MAX_MATERIALS];
 
+uniform float heightFactorScale;
+
 
 float getComponent(vec4 v, int i){
     switch(i){
@@ -138,7 +140,7 @@ void main(){
     }
 
     float h = getHeight();
-    position.xyz = position.xyz + normal * h * 2.;
+    position.xyz = position.xyz + normal * h * 2. * heightFactorScale;
     position.w = 1.;
 
     worldPos = (model * position).xyz;
