@@ -102,28 +102,31 @@ float CDFTruncated(float x, float mu, float sigma) {
     return U;
 }
 
-float WfromT(float t) {
-    return sqrt(pow(1.0f - t, 2.0f) + pow(t, 2.0f));
+float WfromT() {
+    // return sqrt(pow(1.0f - t, 2.0f) + pow(t, 2.0f));
+    float sqSum = 0.;
+    for(int i = 0; i < numMaterials; i++){
+        sqSum += pow(weights[i], 2.);
+    }
+    return sqrt(sqSum);
 }
 
 float interpolationBurleyY() {
     // TODO: add soft clipping
-    // float Gmix = mix(gcol1, gcol2, t);
-    // float W = WfromT(t);
-    // Gmix = softClipping(Gmix, W);
     float Gmix = combineLinear(gcolors).x;
+    float W = WfromT();
+    Gmix = softClipping(Gmix, W);
     return clamp(Gmix, 0.f, 1.f);
 }
 
 vec3 interpolationBurleyRGB() {
     // TODO: add soft clipping
     vec3 Gmix = combineLinear(gcolors).xyz;
-    // vec3 Gmix = mix(gcol1, gcol2, t);
-    // float W = WfromT(t);
-    // Gmix = vec3(
-    //     softClipping(Gmix.x, W),
-    //     softClipping(Gmix.y, W),
-    //     softClipping(Gmix.z, W));
+    float W = WfromT();
+    Gmix = vec3(
+        softClipping(Gmix.x, W),
+        softClipping(Gmix.y, W),
+        softClipping(Gmix.z, W));
     return clamp(Gmix, 0.f, 1.f);
 }
 
