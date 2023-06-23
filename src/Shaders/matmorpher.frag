@@ -112,7 +112,6 @@ float WfromT() {
 }
 
 float interpolationBurleyY() {
-    // TODO: add soft clipping
     float Gmix = combineLinear(gcolors).x;
     float W = WfromT();
     Gmix = softClipping(Gmix, W);
@@ -120,7 +119,6 @@ float interpolationBurleyY() {
 }
 
 vec3 interpolationBurleyRGB() {
-    // TODO: add soft clipping
     vec3 Gmix = combineLinear(gcolors).xyz;
     float W = WfromT();
     Gmix = vec3(
