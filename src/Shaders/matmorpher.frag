@@ -208,16 +208,181 @@ vec3 Slerp(vec3 start, vec3 end, float percent)  {
     return normalize(res);
 }
 
+
+// Returns a righthanded orthonormal basis to complement vector u
+void GetOrtho(vec3 u, inout vec3 v, inout vec3 w) {
+    if (u.x > 0.5 || u.x < -0.5 || u.y > 0.5 || u.y < -0.5) {
+        v = vec3(u.y, -u.x, 0.0);
+    }
+    else {
+        v = vec3(0.0, u.z, -u.y);
+    }
+    v = normalize(v);
+    w = u;
+    w *= v;
+    w = normalize(w); // This is unnecessary if u is a unit vector
+    return;
+}
+
+// Returns the projection of u onto the plane perpindicular to the unit vector v
+//    This one is more stable when u and v are nearly equal.
+vec3 ProjectPerpUnitDiff(vec3 u, vec3 v) {
+    vec3 ans = u;
+    ans -= v;
+    ans -= (dot(ans, v) * v);
+    return ans;				// ans = (u-v) - ((u-v)^v)*v
+}
+
+// Rotate unit vector x in the direction of "dir": length of dir is rotation angle.
+//		x must be a unit vector.  dir must be perpindicular to x.
+vec3 RotateUnitInDirection(inout vec3 inV, vec3 dir) {
+    float theta = dot(dir, dir);
+    if (theta == 0.0) {
+        return inV;
+    }
+    else {
+        theta = sqrt(theta);
+        float costheta = cos(theta);
+        float sintheta = sin(theta);
+        vec3 dirUnit = dir / theta;
+        inV = costheta * inV + sintheta * dirUnit;
+        return inV;
+    }
+}
+
+float MaxAbs(vec3 inV) {
+    float m = 0;
+    m = (inV.x > 0.0) ? inV.x : -inV.x;
+    if (inV.y > m) m = inV.y;
+    else if (-inV.y > m) m = -inV.y;
+    if (inV.z > m) m = inV.z;
+    else if (-inV.z > m) m = -inV.z;
+    return m;
+}
+
+vec3 fetchNormal(int matId){
+    return texture(normalDetails[matId], UVs[matId]).xyz*2.-1.;
+}
+
+vec3 ComputeMeanSphere(int Num,
+    vec3 InitialVec,
+    float tolerance, float bkuptolerance)
+{
+    // InitialVec is the initial estimate for the value of the weighted average.
+
+    // Loop, doing Newton-style iterations to improve the estimate.
+
+    vec3 xVec = vec3(InitialVec);
+    //const vec3* vvPtr = vv;
+    vec3 Clocalx, Clocaly;		// Local basis at xVec.
+    vec3 vPerp;
+    float costheta, sintheta, theta;
+    float sinthetaInv;
+    mat2 Hlocal;
+    mat2 Hessian;
+    vec2 gradient;
+    vec2 gradlocal;
+    float w;
+    vec3 vi;
+    float cosphi, sinphi;
+    float cosphiSq, sinphiSq;
+    float tt, offdiag;
+    vec2 xDisplocal;
+    vec3 xDisp;
+
+    int iter = 0;
+
+    vec3 weightedSum = vec3(0.);
+    for(int i = 0; i < Num; i++){
+        weightedSum += weights[i] * fetchNormal(i);
+    }
+
+    while (true) {
+
+        // Get local basis for estimate c = xVec.:
+        GetOrtho(xVec, Clocalx, Clocaly);
+
+        // For each vv vector, compute the tangent vector from xVec 
+        //		towards the vv vector -- its length is the spherical length 
+        //		from xVec to the vv vector.  
+        //	Then compute its contribution to the Hessian
+        int i;
+        gradient = vec2(0);
+        Hessian = mat2(0);
+        for ( i=0; i<Num; i++ ) {
+            vi = fetchNormal(i); //vv[i];
+            w = weights[i];
+            vPerp = ProjectPerpUnitDiff ( vi, xVec );
+            sintheta = length(vPerp);
+            if ( sintheta==0.0 ) {
+                Hessian += mat2( w, 0.0, 0.0, w );
+            }
+            else {
+                costheta = dot(vi, xVec);
+                theta = atan( sintheta, costheta ); // Angle from xVec to vi
+                sinthetaInv = 1.0/sintheta;
+                vPerp *= sinthetaInv; // Normalize
+                cosphi = dot(vPerp, Clocalx);
+                sinphi = dot(vPerp, Clocaly);
+                gradlocal = vec2(cosphi, sinphi);
+                gradient += (w*theta)*gradlocal; // Added on weighted discrepancy to gradient
+                //Hlocal.Set( cosphi, sinphi, -sinphi, cosphi);
+                //Hlocal *= LinearMapR2( w, 0.0, 0.0, w*(theta*sinthetaInv)*costheta );
+                //Hlocal *= LinearMapR2( cosphi, -sinphi, sinphi, cosphi);
+                sinphiSq = sinphi*sinphi;
+                cosphiSq = cosphi*cosphi;
+                tt = w*(theta*sinthetaInv)*costheta;
+                offdiag = cosphi*sinphi*(w-tt);
+                Hlocal = mat2(w*cosphiSq+tt*sinphiSq, 
+                            offdiag, offdiag,
+                            w*sinphiSq+tt*cosphiSq);
+                Hessian += Hlocal;
+            }
+        }
+
+        xDisplocal = inverse(Hessian) * gradient;
+        xDisp = xDisplocal.x*Clocalx + xDisplocal.y*Clocaly;
+
+        // Step 2c: rotate xVec in direction xDisp, for new estimate.
+
+        vec3 xVecOld = xVec;
+        xVec = RotateUnitInDirection(xVec, xDisp);
+
+        xVec = normalize(xVec);	// Avoid roundoff error problems
+
+        float errorAmt = MaxAbs(xVec-xVecOld);
+
+        if (iter > 10)
+        {
+            xVec = normalize(weightedSum); // Initial estimate for the mean.
+            break;
+        }
+            
+
+        if ( errorAmt <= tolerance ) {
+            break; // return xVec as answer
+        }
+        else {
+            if (errorAmt <= bkuptolerance) {
+                tolerance = bkuptolerance;
+            }
+        }
+
+        iter++;
+    }
+
+    return xVec;
+}
+
 vec3 getNormal(){
     vec3 base = normalize(cross(dFdx(worldPos), dFdy(worldPos)));
 
-    // TODO : use spherical average
-    vec3 details = vec3(0.);
+    vec3 init = vec3(0.);
     for(int i = 0; i < numMaterials; ++i){
-        vec3 n = texture(normalDetails[i], UVs[i]).xyz*2.-1.;
-        details += weights[i] * n;
+        init += fetchNormal(i) * weights[i];
     }
-    details = normalize(details);
+    init = normalize(init);
+    vec3 details = ComputeMeanSphere(numMaterials, init, 1., 1.);
 
     return addNormalDetails(base, details);
 }
@@ -268,19 +433,19 @@ vec3 sRGBtoLinear(vec3 color)
 
 vec3 simpleReinhardToneMapping(vec3 color)
 {
-	float exposure = 2.5;
+    float exposure = 2.5;
     float gamma = 1.0;
     
-	color *= exposure/(1. + color / exposure);
-	color = pow(color, vec3(1. / gamma));
-	return color;
+    color *= exposure/(1. + color / exposure);
+    color = pow(color, vec3(1. / gamma));
+    return color;
 }
 
 vec3 filmicToneMapping(vec3 color)
 {
-	color = max(vec3(0.), color - vec3(0.004));
-	color = (color * (6.2 * color + .5)) / (color * (6.2 * color + 1.7) + 0.06);
-	return color;
+    color = max(vec3(0.), color - vec3(0.004));
+    color = (color * (6.2 * color + .5)) / (color * (6.2 * color + 1.7) + 0.06);
+    return color;
 }
 
 // Uncharted 2 tone map
