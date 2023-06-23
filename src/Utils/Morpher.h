@@ -50,6 +50,7 @@ public:
     void bindTextures(SPtr<Texture> mixmap) const;
     int numMaterials() const { return mats_.size(); }
     const FBOProgram& renderer() const { return renderer_; }
+    const MorphableMaterial& material(int i) { return mats_[i]; }
     void reloadShaders();
 };
 

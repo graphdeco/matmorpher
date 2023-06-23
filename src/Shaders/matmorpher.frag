@@ -55,6 +55,15 @@ vec4 combineLinear(sampler2D[MAX_MATERIALS] texs) {
     return res;
 }
 
+float getComponent(vec4 v, int i){
+    switch(i){
+        case 0: return v.x;
+        case 1: return v.y;
+        case 2: return v.z;
+        case 3: return v.w;
+    }
+    return 0.;
+}
 
 float sqr(float x) {
     return x*x;
@@ -304,11 +313,10 @@ vec3 toneMapHejlRichard(vec3 color)
 
 
 void main() {
-    vec4 mixVal4 = texture(mixmap, texCoords);
-    weights[0] = mixVal4.x;
-    weights[1] = mixVal4.y;
-    weights[2] = mixVal4.z;
-
+    vec4 mixVals = texture(mixmap, texCoords);
+    for(int i = 0; i < numMaterials; i++){
+        weights[i] = getComponent(mixVals, i);
+    }
     for(int i = 0; i < numMaterials; i++){
         UVs[i] = texCoords;
     }

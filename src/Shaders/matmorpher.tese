@@ -44,6 +44,17 @@ uniform int numMaterials;
 vec2 UVs[MAX_MATERIALS];
 float weights[MAX_MATERIALS];
 
+
+float getComponent(vec4 v, int i){
+    switch(i){
+        case 0: return v.x;
+        case 1: return v.y;
+        case 2: return v.z;
+        case 3: return v.w;
+    }
+    return 0.;
+}
+
 float getHeight(){
     float h = 0.;
     for(int i = 0; i < numMaterials; ++i){
@@ -112,11 +123,10 @@ void main(){
     TBN = mat3(T, B, N);
 
 
-    vec4 mixVal4 = texture(mixmap, texCoords);
-    weights[0] = mixVal4.x;
-    weights[1] = mixVal4.y;
-    weights[2] = mixVal4.z;
-
+    vec4 mixVals = texture(mixmap, texCoords);
+    for(int i = 0; i < numMaterials; i++){
+        weights[i] = getComponent(mixVals, i);
+    }
     for(int i = 0; i < numMaterials; i++){
         UVs[i] = texCoords;
     }

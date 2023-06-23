@@ -15,7 +15,7 @@ MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
 : WindowWithGUI(handle), morpher_(morpher),
   renderView_(this, 0.f,  0.f, 0.5f, 1.f, morpher_),
   editorView_(this, 0.5f, 0.f, 0.5f, 1.f, morpher_),
-  interpValues_(3, 0.f)
+  interpValues_(morpher_.numMaterials(), 0.f)
 {
 
 }
@@ -128,26 +128,19 @@ void MainWindow::gui() {
     Pencil& pencil = editorView_.pencil();
     
     ImGui::SeparatorText("Interpolate");
-    if(ImGui::SliderFloat("Mat 1", &interpValues_[0], 0.0f, 1.0f, "%.3f")) {
-        updateInterpolationValue(0);
+    for(int i = 0; i < morpher_.numMaterials(); i++){
+        std::string id = morpher_.material(i).path();
+        if(ImGui::SliderFloat(id.c_str(), &interpValues_[i], 0.0f, 1.0f, "%.3f")) {
+            updateInterpolationValue(i);
+        }
     }
-    if(ImGui::SliderFloat("Mat 2", &interpValues_[1], 0.0f, 1.0f, "%.3f")) {
-        updateInterpolationValue(1);
-    }
-    if(ImGui::SliderFloat("Mat 3", &interpValues_[2], 0.0f, 1.0f, "%.3f")) {
-        updateInterpolationValue(2);
-    }
-    
-    ImGui::Text("Position fetch method:");
-    static int warpMethod = 0;
-    ImGui::RadioButton("Direct", &warpMethod, 0); ImGui::SameLine();
-    ImGui::RadioButton("Indirect", &warpMethod, 1);
-    morpher_.renderer().setInt("warpMethod", warpMethod);
 
     ImGui::Text("Pencil:");
     static int pencilMat = 1;
-    ImGui::RadioButton("Material 1", &pencilMat, 0); ImGui::SameLine();
-    ImGui::RadioButton("Material 2", &pencilMat, 1);
+    for(int i = 0; i < morpher_.numMaterials(); i++){
+        std::string id = "add " + morpher_.material(i).path();
+        ImGui::RadioButton(id.c_str(), &pencilMat, i);
+    }
     pencil.setCurrentMaterial(pencilMat);
 
     ImGui::Spacing();
