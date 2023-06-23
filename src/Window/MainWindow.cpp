@@ -64,6 +64,7 @@ void MainWindow::onKey(unsigned int codepoint) {
         std::cout << "Reloading shaders" << std::endl;
         morpher_.reloadShaders();
         editorView_.reloadShaders();
+        toggles_["circle"].callback();
         return;
     case 's':
         const std::string name = getNextScreenshotFilename();
