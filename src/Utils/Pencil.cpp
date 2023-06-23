@@ -14,8 +14,8 @@ Pencil::Pencil(int width, int height) {
     };
     program_.link();
 
-    frontBuffer_ = std::make_unique<FBO>(width, height, GL_RGB32F, GL_RGB, GL_FLOAT);
-    backBuffer_  = std::make_unique<FBO>(width, height, GL_RGB32F, GL_RGB, GL_FLOAT);
+    frontBuffer_ = std::make_unique<FBO>(width, height, GL_RGBA32F, GL_RGBA, GL_FLOAT);
+    backBuffer_  = std::make_unique<FBO>(width, height, GL_RGBA32F, GL_RGBA, GL_FLOAT);
 
     plane_.setup();
 }

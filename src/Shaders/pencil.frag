@@ -49,7 +49,7 @@ void main()
             count++;
     }
 
-    float sub = -add/(count-1.);
+    float sub = -add/count;
     vec4 diff = vec4(0.);
     switch(material){
         case 0: diff = vec4(add, sub, sub, sub); break;
