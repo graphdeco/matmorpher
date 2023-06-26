@@ -16,6 +16,11 @@ Texture::Texture() {
     #ifdef DEBUG
     std::cout << "Created texture " << id_ << std::endl;
     #endif
+
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTextureParameteri(id_, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 }
 
 Texture::~Texture() {
@@ -47,9 +52,11 @@ Texture::Texture(int width, int height, GLenum internalformat, GLenum format, GL
     std::cout << "Created texture " << id_ << " of size " << width_ << "x" << height_ << std::endl;
     #endif
     glBindTexture(GL_TEXTURE_2D, id_);
-    glTexImage2D(GL_TEXTURE_2D, 0, internalformat, width, height, 0, format, type, data);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, internalformat, width, height, 0, format, type, data);
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
