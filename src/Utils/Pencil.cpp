@@ -64,3 +64,7 @@ void Pencil::setIncrement(float i){
     increment_ = clamp(i, minIncrement(), maxIncrement());
     program_.setFloat("increment", increment_);
 }
+
+void Pencil::setWrap(bool wrap){
+    program_.setBool("wrap", wrap);
+}

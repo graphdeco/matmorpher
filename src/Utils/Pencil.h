@@ -38,6 +38,7 @@ public:
     float radius() const { return radius_; }
     void setIncrement(float i);
     float increment() const { return increment_; }
+    void setWrap(bool wrap);
 
     float minRadius() const { return 0.01f; }
     float maxRadius() const { return 0.5f; }

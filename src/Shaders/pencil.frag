@@ -11,6 +11,7 @@ uniform vec4 globalVal;
 uniform float increment;
 uniform float radius;
 uniform int material;
+uniform bool wrap;
 
 
 void main()
@@ -23,6 +24,12 @@ void main()
     vec4 prev = texture(previous, texCoords);
 
     float dst = length(texCoords - mousePos);
+    if(wrap){
+        dst = min(dst, length(texCoords - vec2(1.,0.) - mousePos));
+        dst = min(dst, length(texCoords + vec2(1.,0.) - mousePos));
+        dst = min(dst, length(texCoords - vec2(0.,1.) - mousePos));
+        dst = min(dst, length(texCoords + vec2(0.,1.) - mousePos));
+    }
     float add = increment * smoothstep(radius, 0., dst);
 
     vec4 m = vec4(0.);

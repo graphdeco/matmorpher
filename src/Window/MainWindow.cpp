@@ -152,6 +152,10 @@ void MainWindow::gui() {
         pencil.setIncrement(pencilIncrement);
     }
 
+    static bool wrapPencil = false;
+    ImGui::Checkbox("Wrap", &wrapPencil);
+    pencil.setWrap(wrapPencil);
+
     ImGui::Spacing();
 
     ImGui::SeparatorText("Rendering");
