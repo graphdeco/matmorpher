@@ -186,9 +186,7 @@ void MainWindow::gui() {
     ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h));
     ImGui::RadioButton("roughness", &textureShown, 5);
     ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h*2.f));
-    ImGui::RadioButton("warpmap", &textureShown, 6);
-    ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h*3.f));
-    ImGui::RadioButton("mask", &textureShown, 7);
+    ImGui::RadioButton("mask", &textureShown, 6);
     editorView_.setTextureShown(textureShown);
 
     ImGui::End();
