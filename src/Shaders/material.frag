@@ -50,7 +50,7 @@ void main()
         float d = distance(mousePos, texCoords + warpOffset);
         float w = 0.005;
         float s = smoothstep(r-w,r,d)*smoothstep(r+w,r,d) * 0.75;
-        col = mix(col, vec3(1.,0.4,0.1), s);
+        col = mix(col, vec3(1.,1.,0.2), s);
     }
 
     fragColor = vec4(col, 1.);
