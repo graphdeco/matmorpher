@@ -12,8 +12,9 @@
 #include "Camera.h"
 #include "Utils/MathUtils.h"
 
+
 Camera::Camera(float distance, float minDist, float sensitivity, float zoomSpeed) :
-angleX_(0.f), angleY_(0.f), distance_(distance), minDist_(minDist),
+center_(0.f), angleX_(0.f), angleY_(0.f), distance_(distance), minDist_(minDist),
 sensitivity_(sensitivity), zoomSpeed_(zoomSpeed), ignoreDelta_(true)
 {
     updatePosition();
@@ -26,9 +27,10 @@ void Camera::updatePosition() {
     position_.x = distance_ * std::sin(theta) * std::sin(phi);
     position_.y = distance_ * std::cos(theta);
     position_.z = distance_ * std::sin(theta) * std::cos(phi);
+    position_ += center_;
 }
 
-void Camera::update(float mouseX, float mouseY) {
+void Camera::update(float mouseX, float mouseY, MoveMode mode) {
     if(ignoreDelta_) {
         prevMouseX_ = mouseX;
         prevMouseY_ = mouseY;
@@ -38,11 +40,22 @@ void Camera::update(float mouseX, float mouseY) {
 
     float dx = mouseX - prevMouseX_;
     float dy = mouseY - prevMouseY_;
-    angleY_ -= dx * sensitivity_;
-    angleX_ += dy * sensitivity_;
 
-    float hpi = glm::pi<float>() * 0.5f;
-    angleX_ = clamp(angleX_, -hpi*0.9999f, hpi*0.9999f);
+    if(mode == RotateAround) {
+        angleY_ -= dx * sensitivity_;
+        angleX_ += dy * sensitivity_;
+
+        float hpi = glm::pi<float>() * 0.5f;
+        angleX_ = clamp(angleX_, -hpi*0.9999f, hpi*0.9999f);
+
+    } else {
+        // Retrieve local-to-world transformation
+        glm::mat3 orient = glm::mat3(glm::inverse(viewMatrix()));
+        glm::vec3 offset = orient * glm::vec3(-dx, 0.f, 0.f);
+        offset.y += dy;
+        offset *= sensitivity_;
+        center_ += offset;
+    }
     
     prevMouseX_ = mouseX;
     prevMouseY_ = mouseY;
@@ -59,5 +72,5 @@ void Camera::zoom(float scrollDelta) {
 }
 
 glm::mat4 Camera::viewMatrix() const {
-    return glm::lookAt(position_, glm::vec3(0.f), glm::vec3(0.f, 1.f, 0.f));
+    return glm::lookAt(position_, center_, glm::vec3(0.f, 1.f, 0.f));
 }

@@ -6,6 +6,8 @@ class Camera {
 private:
     glm::vec3 position_;
 
+    glm::vec3 center_;
+
     float angleX_;
     float angleY_;
     float distance_;
@@ -22,11 +24,13 @@ private:
     void updatePosition();
 
 public:
+    enum MoveMode { RotateAround, DragCenter };
+
     Camera() = default;
     Camera(float distance, float minDist, float sensitivity, float zoomSpeed);
 
     void newDrag() { ignoreDelta_ = true; }
-    void update(float mouseX, float mouseY);
+    void update(float mouseX, float mouseY, MoveMode mode);
     void zoom(float scrollDelta);
     glm::mat4 viewMatrix() const;
     glm::vec3 position() const { return position_; }

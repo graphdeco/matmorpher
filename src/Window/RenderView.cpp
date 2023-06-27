@@ -7,21 +7,25 @@ RenderView::RenderView(Window* window, float x, float y, float w, float h, Morph
 }
 
 void RenderView::onMouseButton(int button, int action, int mods) {
-    if(button == GLFW_MOUSE_BUTTON_LEFT) {
-        if(action == GLFW_PRESS) {
-            mousePressed_ = true;
-            camera_.newDrag();
-        } else if(action == GLFW_RELEASE) {
-            mousePressed_ = false;
-        }
+    if(action == GLFW_PRESS) {
+        mousePressed_ = true;
+        camera_.newDrag();
+    } else if(action == GLFW_RELEASE) {
+        mousePressed_ = false;
     }
+    mouseButton_ = button;
 }
 
 void RenderView::onMousePosition(double xpos, double ypos) {
-    if(mousePressed_) {
-        float x = static_cast<float>(xpos);
-        float y = static_cast<float>(ypos);
-        camera_.update(x, y);
+    if(!mousePressed_) return;
+
+    float x = static_cast<float>(xpos);
+    float y = static_cast<float>(ypos);
+
+    if(mouseButton_ == GLFW_MOUSE_BUTTON_LEFT) {
+        camera_.update(x, y, Camera::MoveMode::RotateAround);
+    } else if(mouseButton_ == GLFW_MOUSE_BUTTON_MIDDLE) {
+        camera_.update(x, y, Camera::MoveMode::DragCenter);
     }
 }
 

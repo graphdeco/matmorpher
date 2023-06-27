@@ -10,6 +10,7 @@ private:
 
     Camera camera_;
     bool mousePressed_ = false;
+    int mouseButton_ = -1;
 
     bool showWireframe_ = false;
 
