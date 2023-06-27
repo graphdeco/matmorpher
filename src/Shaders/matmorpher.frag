@@ -28,16 +28,12 @@ out vec4 fragColor;
 uniform bool ycbcr;
 uniform bool wireframe;
 uniform vec3 camPos;
-uniform float textureSize;
-uniform float hf1;
-uniform float hf2;
 
 uniform int showTexture;
 uniform int warpMethod;
 
 const int histogramSize = 4096;
 const float sigmaGauss = 1.0 / 6.0;
-float invTexSize = 1.0 / textureSize;
 
 uniform int numMaterials;
 vec2 UVs[MAX_MATERIALS];

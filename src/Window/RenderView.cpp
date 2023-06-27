@@ -46,7 +46,6 @@ void RenderView::draw(SPtr<Texture> mixmap) {
     renderer.setMat4("view", camera_.viewMatrix());
     renderer.setMat4("model", mesh_.modelMatrix());
     renderer.setVec3("camPos", camera_.position());
-    renderer.setFloat("textureSize", 4096.f);
     renderer.setInt("showTexture", -1);
 
     if(showWireframe_) {
