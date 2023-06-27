@@ -10,10 +10,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "Camera.h"
-
-static float clamp(float x, float min, float max){
-    return x < min ? min : x > max ? max : x;
-}
+#include "Utils/MathUtils.h"
 
 Camera::Camera(float distance, float minDist, float sensitivity, float zoomSpeed) :
 angleX_(0.f), angleY_(0.f), distance_(distance), minDist_(minDist),
