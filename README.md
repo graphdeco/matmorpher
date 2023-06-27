@@ -16,7 +16,15 @@ Make sure the required files are present in a `bin` folder at the root of the pr
 - folders `fish4K`, `lumber4K` and `medieval4K` of the materials
 - warpmap files `warp_fish4K_lumber4K.txt`, `warp_fish4K_medieval4K.txt` and `warp_lumber4K_medieval4K.txt`
 
-Then run:
+Make sure the material folders contain a `hmr.png` texture combining height, metallic and roughness values. You can generate it by running:
+
+```
+python combine_hmr.py materialFolder
+```
+
+(Requires Python with opencv-python)
+
+Then compile and run the project:
 
 ```
 mkdir build
