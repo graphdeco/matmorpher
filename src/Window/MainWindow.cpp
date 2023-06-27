@@ -60,6 +60,9 @@ void MainWindow::onKey(unsigned int codepoint) {
         return;
     
     switch(codepoint){
+    case 'q':
+        renderView_.camera().resetCenter();
+        return;
     case 'r':
         std::cout << "Reloading shaders" << std::endl;
         morpher_.reloadShaders();

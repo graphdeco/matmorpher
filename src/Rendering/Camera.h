@@ -32,6 +32,7 @@ public:
     void newDrag() { ignoreDelta_ = true; }
     void update(float mouseX, float mouseY, MoveMode mode);
     void zoom(float scrollDelta);
+    void resetCenter() { center_ = glm::vec3(0.f); }
     glm::mat4 viewMatrix() const;
     glm::vec3 position() const { return position_; }
 };

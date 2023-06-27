@@ -25,4 +25,5 @@ public:
 
     void draw(SPtr<Texture> mixmap);
     void showWireframe(bool show);
+    Camera& camera() { return camera_; }
 };
