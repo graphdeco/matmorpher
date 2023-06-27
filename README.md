@@ -19,7 +19,7 @@ Make sure the required files are present in a `bin` folder at the root of the pr
 Make sure the material folders contain a `hmr.png` texture combining height, metallic and roughness values. You can generate it by running:
 
 ```
-python combine_hmr.py materialFolder
+python merge_hmr.py materialFolder
 ```
 
 (Requires Python with opencv-python)
