@@ -31,7 +31,7 @@ public:
     void update(float mouseX, float mouseY);
     std::shared_ptr<Texture> texture() const { return frontBuffer_->texture(); }
     void reloadShaders();
-    void setGlobalValue(float v1 = 1.f, float v2 = 0.f, float v3 = 0.f, float v4 = 0.f);
+    void setGlobalValue(const std::vector<float>& vals);
     void setCurrentMaterial(int id);
     int currentMaterial() const { return currMaterial_; }
     void setRadius(float r);

@@ -43,7 +43,12 @@ void Pencil::reloadShaders() {
         onUpdate.value()();
 }
 
-void Pencil::setGlobalValue(float v1, float v2, float v3, float v4){
+void Pencil::setGlobalValue(const std::vector<float>& vals){
+    int n = vals.size();
+    float v1 = vals[0];
+    float v2 = vals[1];
+    float v3 = n > 2 ? vals[2] : 0.f;
+    float v4 = n > 3 ? vals[3] : 0.f;
     program_.setVec4("globalVal", glm::vec4(v1,v2,v3,v4));
     draw();
     program_.setVec4("globalVal", glm::vec4(-1.f));

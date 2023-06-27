@@ -112,7 +112,7 @@ void MainWindow::draw() {
 void MainWindow::updateInterpolationValue(unsigned int i){
     remapValues(interpValues_, i, 0.f, 1.f, 1.f, 1e-3f, 10);
     Pencil& pencil = editorView_.pencil();
-    pencil.setGlobalValue(interpValues_[0], interpValues_[1], interpValues_[2]);
+    pencil.setGlobalValue(interpValues_);
 }
 
 void MainWindow::gui() {
