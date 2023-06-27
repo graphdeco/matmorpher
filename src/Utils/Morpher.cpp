@@ -91,7 +91,6 @@ Morpher::Morpher(const std::vector<std::string>& paths)
     renderer_.addShader("../src/Shaders/matmorpher.tese", GL_TESS_EVALUATION_SHADER);
     renderer_.addShader("../src/Shaders/matmorpher.frag", GL_FRAGMENT_SHADER);
     renderer_.onReload = [&](){
-        std::cout << mats_.size() << std::endl;
         renderer_.setInt("numMaterials", mats_.size());
         std::vector<float> hfs;
         for(auto& mat : mats_) {
