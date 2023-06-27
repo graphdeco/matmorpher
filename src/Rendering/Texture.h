@@ -66,6 +66,12 @@ public:
     : Texture8(path, GL_R8, GL_RED, GL_UNSIGNED_BYTE, true) {}
 };
 
+class HeightMetallicRoughnessMaps : public Texture16 {
+public:
+    HeightMetallicRoughnessMaps(const std::string path)
+    : Texture16(path, GL_RGB16, GL_RGB, GL_UNSIGNED_SHORT, true) {}
+};
+
 class WarpgridTexture : public Texture {
 public:
     WarpgridTexture(const std::string path);

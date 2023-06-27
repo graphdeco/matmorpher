@@ -120,7 +120,7 @@ float HeightFactor::run(const Material& mat) {
     glBindImageTexture(0, gradTex, 0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
     glBindImageTexture(1, normalTex, 0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
     glBindImageTexture(2, diffTex, 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_R32F);
-    glBindTextureUnit( 3, mat.height->id());
+    glBindTextureUnit( 3, mat.hmr->id());
     glBindTextureUnit( 4, mat.normal->id());
 
     // Step 0 : compute gradients

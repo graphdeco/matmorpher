@@ -9,18 +9,14 @@
 
 #define GCOLORS N_INVERSES+1
 #define INV_CDFS GCOLORS+MAX_MATERIALS
-#define METALLICS INV_CDFS+MAX_MATERIALS
-#define ROUGHNESSES METALLICS+MAX_MATERIALS
-#define HEIGHTS ROUGHNESSES+MAX_MATERIALS
-#define NORMAL_DETAILS HEIGHTS+MAX_MATERIALS
+#define HMR_MAPS INV_CDFS+MAX_MATERIALS
+#define NORMAL_DETAILS HMR_MAPS+MAX_MATERIALS
 
 layout (binding = 0)              uniform sampler2D mixmap;
 layout (binding = 1)              uniform sampler2D inverses[N_INVERSES];
 layout (binding = GCOLORS)        uniform sampler2D gcolors[MAX_MATERIALS];
 layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
-layout (binding = METALLICS)      uniform sampler2D metallics[MAX_MATERIALS];
-layout (binding = ROUGHNESSES)    uniform sampler2D roughnesses[MAX_MATERIALS];
-layout (binding = HEIGHTS)        uniform sampler2D heights[MAX_MATERIALS];
+layout (binding = HMR_MAPS)       uniform sampler2D hmrs[MAX_MATERIALS];
 layout (binding = NORMAL_DETAILS) uniform sampler2D normalDetails[MAX_MATERIALS];
 
 in vec2 texCoords;
@@ -173,21 +169,21 @@ vec3 getColor(){
 }
 
 float getMetallic(){
-    float m = combineLinear(metallics).x;
+    float m = combineLinear(hmrs).y;
     return clamp(m, 0.0, 1.0);
 }
 
 float getRoughness(){
     float res = 0.;
     for(int i = 0; i < numMaterials; ++i){
-        float r = texture(roughnesses[i], UVs[i]).x;
+        float r = texture(hmrs[i], UVs[i]).z;
         res += weights[i] * r * r;
     }
     return clamp(res, 0.04, 1.0);
 }
 
 float getHeight(){
-    float h = combineLinear(heights).x;
+    float h = combineLinear(hmrs).x;
     return clamp(h, 0.0, 1.0);
 }
 

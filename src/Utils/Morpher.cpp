@@ -39,9 +39,9 @@ MorphableMaterial::MorphableMaterial(const std::string path)
 
 
     startTime = std::chrono::system_clock::now();
-    std::cout << "Computing normal details for " <<path << std::endl;
+    std::cout << "Computing normal details for " << path << std::endl;
     
-    detailNormal = normalDetailsCompute.run(normal, height, heightFactor);
+    detailNormal = normalDetailsCompute.run(normal, hmr, heightFactor);
 
     endTime = std::chrono::system_clock::now();
     duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
@@ -148,10 +148,8 @@ void Morpher::bindTextures(SPtr<Texture> mixmap) const {
     for(int i = 0; i < mats_.size(); i++){
         glBindTextureUnit(start + n*0 + i, mats_[i].gcolor->id());
         glBindTextureUnit(start + n*1 + i, mats_[i].invCDF->id());
-        glBindTextureUnit(start + n*2 + i, mats_[i].metallic->id());
-        glBindTextureUnit(start + n*3 + i, mats_[i].roughness->id());
-        glBindTextureUnit(start + n*4 + i, mats_[i].height->id());
-        glBindTextureUnit(start + n*5 + i, mats_[i].detailNormal->id());
+        glBindTextureUnit(start + n*2 + i, mats_[i].hmr->id());
+        glBindTextureUnit(start + n*3 + i, mats_[i].detailNormal->id());
     }
 }
 

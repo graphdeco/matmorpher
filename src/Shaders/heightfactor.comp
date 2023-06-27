@@ -5,7 +5,7 @@ layout (local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
 layout (rgba32f, binding = 0) uniform image2D gradient_map;
 layout (rgba32f, binding = 1) uniform image3D normal_map_table;
 layout (r32f,    binding = 2) uniform writeonly image3D normal_diff_table;
-layout (binding = 3) uniform sampler2D height_map;
+layout (binding = 3) uniform sampler2D HMR_map;
 layout (binding = 4) uniform sampler2D normal_map;
 
 uniform int step_;
@@ -32,7 +32,7 @@ vec2 get_gradient_sobel(vec2 tex_coord, ivec2 size)
     float h = 1.0f / float(size.y);
 
     float n[9];
-    get_values_from_height(n, height_map, tex_coord, w, h);
+    get_values_from_height(n, HMR_map, tex_coord, w, h);
 
     float sobel_x = n[2] + (2.0f * n[5]) + n[8] - (n[0] + (2.0f * n[3]) + n[6]);
     float sobel_y = n[0] + (2.0f * n[1]) + n[2] - (n[6] + (2.0f * n[7]) + n[8]);
@@ -45,7 +45,7 @@ void main() {
     ivec3 int_coords = ivec3(gl_GlobalInvocationID); // in [0, depth[
 
     ivec2 img_size = ivec2(0);
-    img_size = textureSize(height_map, 0).xy;
+    img_size = textureSize(HMR_map, 0).xy;
     
     // taking into account the half pixel offset when reading in sampler !!
     vec2 tex_coords = vec2((int_coords.x + 0.5f) / img_size.x, (int_coords.y + 0.5f) / img_size.y); 
