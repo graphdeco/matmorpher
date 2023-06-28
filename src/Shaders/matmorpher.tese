@@ -2,7 +2,7 @@
 
 #extension GL_ARB_enhanced_layouts : enable
 
-#define MAX_MATERIALS 3
+#define MAX_MATERIALS 4
 #define N_INVERSES (MAX_MATERIALS-1)*MAX_MATERIALS
 
 #define GCOLORS N_INVERSES+1

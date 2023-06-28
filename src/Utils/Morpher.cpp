@@ -53,13 +53,13 @@ static Pair P(int i, int j){
 };
 
 static const GLuint inverseSize = 256;
-static const int maxNumOfMaterials = 3;
+static const int maxNumOfMaterials = 4;
 
 Morpher::Morpher(const std::vector<std::string>& paths)
 : renderer_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT)
 {
     if(paths.size() > maxNumOfMaterials) {
-        std::cerr << "Cannot handle more than 3 materials" << std::endl;
+        std::cerr << "Cannot handle more than " << maxNumOfMaterials << " materials" << std::endl;
         throw std::runtime_error("Too many materials");
     }
 

@@ -7,6 +7,7 @@
 #include <exception>
 #include <fstream>
 #include <vector>
+#include <filesystem>
 #include "Utils/MathUtils.h"
 
 #define DEBUG
@@ -63,6 +64,10 @@ Texture::Texture(int width, int height, GLenum internalformat, GLenum format, GL
 
 Texture8::Texture8(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip)
 : Texture() {
+    if(!std::filesystem::exists(path)){
+        std::cerr << "Couldn't find texture " << path << std::endl;
+        throw std::runtime_error("Failed to load texture");
+    }
     std::cout << "Loading 8bit image " << path << std::endl;
     stbi_set_flip_vertically_on_load(flip);
     unsigned char* data = stbi_load(path.c_str(), &width_, &height_, &nrChannels_, 0);
@@ -79,6 +84,10 @@ Texture8::Texture8(const std::string path, GLenum internalformat, GLenum format,
 
 Texture16::Texture16(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip)
 : Texture() {
+    if(!std::filesystem::exists(path)){
+        std::cerr << "Couldn't find texture " << path << std::endl;
+        throw std::runtime_error("Failed to load texture");
+    }
     std::cout << "Loading 16bit image " << path << std::endl;
     stbi_set_flip_vertically_on_load(flip);
     unsigned short* data = stbi_load_16(path.c_str(), &width_, &height_, &nrChannels_, 0);
