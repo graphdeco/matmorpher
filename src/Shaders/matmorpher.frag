@@ -232,14 +232,14 @@ float getRoughness(){
     float res = 0.;
     for(int i = 0; i < numMaterials; ++i){
         float r = texture(hmrs[i], UVs[i]).z;
-        res += weights[i] * getLinearRoughness(r);
+        res += weights[i] * getLinearRoughness(r * r);
     }
     res = reparametrizeRoughness(res);
     // for(int i = 0; i < numMaterials; ++i){
     //     float r = texture(hmrs[i], UVs[i]).z;
     //     res += weights[i] * r * r;
     // }
-    return clamp(res * res, 0.04, 1.0);
+    return clamp(res, 0.04, 1.0);
 }
 
 float getHeight(){
