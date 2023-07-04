@@ -74,6 +74,8 @@ void main(){
     vec2 t0 = (t01 - t00) * u + t00;
     vec2 t1 = (t11 - t10) * u + t10;
     texCoords = (t1 - t0) * v + t0;
+    vec2 inverseSize = 1./vec2(textureSize(inverses[0], 0)); // fix (?) wrong texture borders
+    texCoords = texCoords*(1.-inverseSize) + 0.5*inverseSize;
 
     // compute interpolated vertex position
     vec4 p00 = gl_in[0].gl_Position;

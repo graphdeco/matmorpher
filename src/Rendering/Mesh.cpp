@@ -151,8 +151,8 @@ Plane::Plane(int subdivisions) : Mesh() {
 
 PatchedPlane::PatchedPlane(int subdivisions) : PatchedMesh(4) {
     const auto& vert = [&](float x, float y, float z) {
-        float u = clamp((x+1.f)/2.f, 0.005f, 0.995f);
-        float v = clamp((y+1.f)/2.f, 0.005f, 0.995f);
+        float u = clamp((x+1.f)/2.f, 0.f, 1.f);
+        float v = clamp((y+1.f)/2.f, 0.f, 1.f);
         vertices_.push_back({
             glm::vec3(x, y, z),
             glm::vec2(u, v),
