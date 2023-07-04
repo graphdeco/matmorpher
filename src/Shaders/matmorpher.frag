@@ -169,63 +169,38 @@ float getMetallic(){
     return clamp(m, 0.0, 1.0);
 }
 
+#define P0 0.062511315492697
+#define P1 0.039120758967145
+#define P2 0.880443180680444
+#define P3 1.118615811570759
+#define P4 -4.280213095575128
+#define Q0 4.894549426661904
+#define Q1 -6.875101250309577
+#define Q2 2.240268420585049
+#define P6 (Q0+Q1+Q2-P0-P1-P2-P3-P4)
+
 float getLinearRoughness(float roughness){
-    const float p0 = 0.062511315492697;
-    const float p1 = 0.039120758967145;
-    const float p2 = 0.880443180680444;
-    const float p3 = 1.118615811570759;
-    const float p4 = -4.280213095575128;
-    const float q0 = 4.894549426661904;
-    const float q1 = -6.875101250309577;
-    const float q2 = 2.240268420585049;
-
-    const float p6 = q0 + q1 + q2 - p0 - p1 - p2 - p3 - p4;
-
     float a = 0.;
     float b = 1.;
     float x;
     for(int i = 0; i < 10; i++){
         x = (a + b)*0.5;
-        float x2 = x*x;
-        float x3 = x2*x;
-        float x4 = x3*x;
-        float x5 = x4*x;
-        float x6 = x5*x;
-
-        float Px = p6*x6 + p4*x5 + p3*x4 + p2*x3 + p1*x2 + p0*x;
-        float Qx = q2*x2 + q1*x + q0;
-
+        float Px = (((((P6*x + P4)*x + P3)*x + P2)*x + P1)*x + P0)*x;
+        float Qx = (Q2*x + Q1)*x + Q0;
         if(Px/Qx > roughness){
             b = x;
         } else {
             a = x;
         }
     }
-
     return x;
 }
 
 float reparametrizeRoughness(float roughLinear){
     float x = roughLinear;
-
-    const float p0 = 0.062511315492697;
-    const float p1 = 0.039120758967145;
-    const float p2 = 0.880443180680444;
-    const float p3 = 1.118615811570759;
-    const float p4 = -4.280213095575128;
-    const float q0 = 4.894549426661904;
-    const float q1 = -6.875101250309577;
-    const float q2 = 2.240268420585049;
-
-    const float p6 = q0 + q1 + q2 - p0 - p1 - p2 - p3 - p4;
-
-    float x2 = x*x;
-    float x3 = x2*x;
-    float x4 = x3*x;
-    float x5 = x4*x;
-    float x6 = x5*x;
-
-    return (p6*x6 + p4*x5 + p3*x4 + p2*x3 + p1*x2 + p0*x)/(q2*x2 + q1*x + q0);
+    float Px = (((((P6*x + P4)*x + P3)*x + P2)*x + P1)*x + P0)*x;
+    float Qx = (Q2*x + Q1)*x + Q0;
+    return Px/Qx;
 }
 
 float getRoughness(){
