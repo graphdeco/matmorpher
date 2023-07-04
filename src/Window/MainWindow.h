@@ -39,6 +39,9 @@ private:
 
     std::vector<float> interpValues_;
 
+    enum ScreenshotMode { full = 0, render = 1, texture = 2 };
+    int screenshotMode_ = full;
+
     bool toggled(const std::string& name){
         return toggles_[name].toggled;
     }

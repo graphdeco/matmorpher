@@ -45,4 +45,9 @@ public:
         if(!focused_) return;
         onScroll(xoffset, yoffset);
     }
+
+    int x() const { return static_cast<int>(x_ * window_->width()); }
+    int y() const { return static_cast<int>(y_ * window_->height()); }
+    int width() const { return static_cast<int>(w_ * window_->width()); }
+    int height() const { return static_cast<int>(h_ * window_->height()); }
 };

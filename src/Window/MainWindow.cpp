@@ -71,7 +71,19 @@ void MainWindow::onKey(unsigned int codepoint) {
         return;
     case 's':
         const std::string name = getNextScreenshotFilename();
-        saveScreenshot(name);
+        switch(screenshotMode_){
+            case full:
+                saveScreenshot(name);
+                break;
+            case render:
+                saveScreenshot(name, 0, 0, renderView_.width(), renderView_.height());
+                break;
+            case texture:
+                int x = editorView_.x();
+                int y = editorView_.y();
+                saveScreenshot(name, x, y, editorView_.width(), editorView_.height());
+                break;
+        }
         std::cout << "Saved screenshot in " << name << std::endl;
         return;
     }
@@ -191,6 +203,13 @@ void MainWindow::gui() {
     ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h*2.f));
     ImGui::RadioButton("mask", &textureShown, 6);
     editorView_.setTextureShown(textureShown);
+
+    ImGui::SetCursorPos(ImVec2(pos.x, pos.y+h*4.f));
+
+    ImGui::SeparatorText("Screenshot options");
+    ImGui::RadioButton("Full window", &screenshotMode_, full);
+    ImGui::RadioButton("Render side", &screenshotMode_, render);
+    ImGui::RadioButton("Texture side", &screenshotMode_, texture);
 
     ImGui::End();
 
