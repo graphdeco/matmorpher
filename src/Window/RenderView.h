@@ -6,8 +6,11 @@
 
 class RenderView : public View {
 private:
-    PatchedPlane mesh_ = PatchedPlane(32);
-    // PatchedSphere mesh_ = PatchedSphere(64, 64, 1.f);
+    PatchedPlane planeMesh_ = PatchedPlane(32);
+    PatchedSphere sphereMesh_ = PatchedSphere(64, 64, 1.f);
+    
+    enum RenderMesh;
+    RenderMesh renderedMesh_;
 
     Camera camera_;
     bool mousePressed_ = false;
@@ -22,9 +25,12 @@ private:
     void onScroll(double xoffset, double yoffset) override;
 
 public:
+    enum RenderMesh { plane = 0, sphere = 1 };
+
     RenderView(Window* window, float x, float y, float w, float h, Morpher& morpher);
 
     void draw(SPtr<Texture> mixmap);
     void showWireframe(bool show);
     Camera& camera() { return camera_; }
+    void setRenderedMesh(RenderMesh mesh);
 };

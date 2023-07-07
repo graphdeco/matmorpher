@@ -174,6 +174,12 @@ void MainWindow::gui() {
     ImGui::Spacing();
 
     ImGui::SeparatorText("Rendering");
+
+    static int renderedMesh = 0;
+    ImGui::RadioButton("Plane", &renderedMesh, RenderView::RenderMesh::plane); ImGui::SameLine();
+    ImGui::RadioButton("Sphere", &renderedMesh, RenderView::RenderMesh::sphere);
+    renderView_.setRenderedMesh(static_cast<RenderView::RenderMesh>(renderedMesh));
+
     static int tessLevel = 16;
     ImGui::SliderInt("Tesselation", &tessLevel, 2, 64);
     morpher_.renderer().setInt("tessLevel", tessLevel);
