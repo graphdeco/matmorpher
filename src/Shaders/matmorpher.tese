@@ -133,7 +133,7 @@ void main(){
     for(int i = 0; i < numMaterials; i++){
         for(int j = 0; j < numMaterials-1; j++){
             int k = i*(numMaterials-1) + j;
-            UVs[i] += texture(inverses[k], texCoords).xy - texCoords;
+            UVs[i] += texture(inverses[k], texCoords).xy;
         }
     }
 

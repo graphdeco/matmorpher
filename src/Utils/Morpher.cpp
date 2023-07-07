@@ -107,6 +107,7 @@ void Morpher::updateInverse(SPtr<FBO> inv, SPtr<WarpgridTexture> warpmap, int ch
     glBindTextureUnit(1, warpmap->id());
     inverse_.setInt("channel", channel);
     inverse_.setBool("reverse", reverse);
+    inverse_.setVec2("resolution", glm::vec2(static_cast<float>(inverseSize)));
     inv->bind();
     plane128_.draw();
     inv->unbind();

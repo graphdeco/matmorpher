@@ -7,6 +7,7 @@
 class RenderView : public View {
 private:
     PatchedPlane mesh_ = PatchedPlane(32);
+    // PatchedSphere mesh_ = PatchedSphere(64, 64, 1.f);
 
     Camera camera_;
     bool mousePressed_ = false;
