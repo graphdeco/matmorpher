@@ -29,6 +29,7 @@ void main()
         dst = min(dst, length(texCoords + vec2(1.,0.) - mousePos));
         dst = min(dst, length(texCoords - vec2(0.,1.) - mousePos));
         dst = min(dst, length(texCoords + vec2(0.,1.) - mousePos));
+        dst = min(dst, length(texCoords + vec2(1.,1.) - mousePos));
     }
     float add = increment * smoothstep(radius, 0., dst);
 
