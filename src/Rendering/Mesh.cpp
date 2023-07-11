@@ -204,7 +204,7 @@ PatchedSphere::PatchedSphere(int sectors, int stacks, float radius) : PatchedMes
         
         float u = 2.f*phi/(2.f*pi);
         float v = 1.f - theta/pi;
-        glm::vec2 UV(u*2.f, 2.f*v);
+        glm::vec2 UV(2.f*u, 2.f*v + 0.5);
 
         vertices_.push_back({P, UV, N, T, B});
     };
