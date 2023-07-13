@@ -2,7 +2,7 @@
 
 layout (local_size_x = 32, local_size_y = 32, local_size_z = 1) in;
 
-layout (binding = 0) uniform sampler2D height;
+layout (binding = 0) uniform sampler2D HMR;
 layout (binding = 1) uniform sampler2D normal;
 layout (rgba32f, binding = 2) uniform writeonly image2D details;
 
@@ -10,7 +10,7 @@ uniform float hf;
 uniform vec2 textureSize;
 
 float h(ivec2 p){
-    return texelFetch(height, p, 0).r * hf * 2.;
+    return texelFetch(HMR, p, 0).r * hf * 2.;
 }
 
 vec3 getGeometricNormal(ivec2 p){

@@ -31,13 +31,14 @@ public:
     void update(float mouseX, float mouseY);
     std::shared_ptr<Texture> texture() const { return frontBuffer_->texture(); }
     void reloadShaders();
-    void setGlobalValue(float val);
+    void setGlobalValue(const std::vector<float>& vals);
     void setCurrentMaterial(int id);
     int currentMaterial() const { return currMaterial_; }
     void setRadius(float r);
     float radius() const { return radius_; }
     void setIncrement(float i);
     float increment() const { return increment_; }
+    void setWrap(bool wrap);
 
     float minRadius() const { return 0.01f; }
     float maxRadius() const { return 0.5f; }

@@ -10,11 +10,11 @@
 #include <map>
 #include <optional>
 #include <functional>
+#include <vector>
 
 class MainWindow : public WindowWithGUI {
 private:
     Morpher& morpher_;
-    float interpolation_ = 0;
     
     RenderView renderView_;
     EditorView editorView_;
@@ -37,9 +37,16 @@ private:
     };
     std::map<std::string, Toggle> toggles_;
 
+    std::vector<float> interpValues_;
+
+    enum ScreenshotMode { full = 0, render = 1, texture = 2 };
+    int screenshotMode_ = full;
+
     bool toggled(const std::string& name){
         return toggles_[name].toggled;
     }
+
+    void updateInterpolationValue(unsigned int i);
 
 protected:
     void gui() override;

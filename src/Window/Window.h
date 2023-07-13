@@ -41,6 +41,9 @@ public:
 
     void setViewport(float x, float y, float w, float h);
 
+    void saveScreenshot(const std::string filename,
+                        int bottomLeftX, int bottomLeftY,
+                        int width, int height) const;
     void saveScreenshot(const std::string filename) const;
 };
 

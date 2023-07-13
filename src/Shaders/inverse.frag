@@ -1,11 +1,13 @@
 #version 450 core
 
-in vec2 UV1;
-in vec2 UV2;
+in vec2 UV;
+
+uniform vec2 resolution;
 
 out vec4 fragColor;
 
 void main()
 {
-    fragColor = vec4(UV1, UV2);
+    vec2 fragCoord = gl_FragCoord.xy/resolution;
+    fragColor = vec4(UV - fragCoord, 0., 1.);
 }

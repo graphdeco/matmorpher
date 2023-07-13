@@ -86,4 +86,8 @@ public:
     void setVec4Array(const std::string& name, const glm::vec4* values, int n) const {
         glProgramUniform4fv(id_, location(name), n, glm::value_ptr(*values));
     }
+
+    void setFloatArray(const std::string& name, const float* values, int n) const {
+        glProgramUniform1fv(id_, location(name), n, values);
+    }
 };

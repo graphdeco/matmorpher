@@ -9,19 +9,19 @@ NormalDetails::NormalDetails()
 
 std::shared_ptr<Texture> NormalDetails::run(
     std::shared_ptr<Texture> normal,
-    std::shared_ptr<Texture> height,
+    std::shared_ptr<Texture> hmr,
     float hf) const {
 
-    if(height->width() != normal->width() || height->height() != normal->height()){
+    if(hmr->width() != normal->width() || hmr->height() != normal->height()){
         std::cerr << "Height map and normal map don't have the same dimensions" << std::endl;
         throw std::runtime_error("Texture dimension mismatch");
     }
 
-    const int w = height->width();
-    const int h = height->height();
+    const int w = hmr->width();
+    const int h = hmr->height();
     auto details = std::make_shared<Texture>(w, h, GL_RGBA32F);
 
-    glBindTextureUnit( 0, height->id());
+    glBindTextureUnit( 0, hmr->id());
     glBindTextureUnit( 1, normal->id());
     glBindImageTexture(2, details->id(), 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_RGBA32F);
     compute_.setFloat("hf", hf);

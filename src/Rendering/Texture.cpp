@@ -7,6 +7,7 @@
 #include <exception>
 #include <fstream>
 #include <vector>
+#include <filesystem>
 #include "Utils/MathUtils.h"
 
 #define DEBUG
@@ -16,6 +17,11 @@ Texture::Texture() {
     #ifdef DEBUG
     std::cout << "Created texture " << id_ << std::endl;
     #endif
+
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTextureParameteri(id_, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 }
 
 Texture::~Texture() {
@@ -47,15 +53,21 @@ Texture::Texture(int width, int height, GLenum internalformat, GLenum format, GL
     std::cout << "Created texture " << id_ << " of size " << width_ << "x" << height_ << std::endl;
     #endif
     glBindTexture(GL_TEXTURE_2D, id_);
-    glTexImage2D(GL_TEXTURE_2D, 0, internalformat, width, height, 0, format, type, data);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, internalformat, width, height, 0, format, type, data);
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 
 Texture8::Texture8(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip)
 : Texture() {
+    if(!std::filesystem::exists(path)){
+        std::cerr << "Couldn't find texture " << path << std::endl;
+        throw std::runtime_error("Failed to load texture");
+    }
     std::cout << "Loading 8bit image " << path << std::endl;
     stbi_set_flip_vertically_on_load(flip);
     unsigned char* data = stbi_load(path.c_str(), &width_, &height_, &nrChannels_, 0);
@@ -72,6 +84,10 @@ Texture8::Texture8(const std::string path, GLenum internalformat, GLenum format,
 
 Texture16::Texture16(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip)
 : Texture() {
+    if(!std::filesystem::exists(path)){
+        std::cerr << "Couldn't find texture " << path << std::endl;
+        throw std::runtime_error("Failed to load texture");
+    }
     std::cout << "Loading 16bit image " << path << std::endl;
     stbi_set_flip_vertically_on_load(flip);
     unsigned short* data = stbi_load_16(path.c_str(), &width_, &height_, &nrChannels_, 0);

@@ -10,8 +10,7 @@ int floorSqrt(int x) {
     return i - 1;
 }
 
-float Erf(float x)
-{
+float Erf(float x) {
     // Save the sign of x
     float sign = 1.f;
     if (x < 0)
@@ -26,8 +25,7 @@ float Erf(float x)
     return sign * y;
 }
 
-float ErfInv(float x)
-{
+float ErfInv(float x) {
     float w, p;
     w = -logf((1.0f - x) * (1.0f + x));
     if (w < 5.000000f)
@@ -59,32 +57,27 @@ float ErfInv(float x)
     return p * x;
 }
 
-float CDF(float x, float mu, float sigma)
-{
+float CDF(float x, float mu, float sigma) {
     float U = 0.5f * (1 + Erf((x-mu)/(sigma*sqrtf(2.0f))));
     return U;
 }
 
-float invCDF(float U, float mu, float sigma)
-{
+float invCDF(float U, float mu, float sigma) {
     float x = sigma*sqrtf(2.0f) * ErfInv(2.0f*U-1.0f) + mu;
     return x;
 }
 
-float CDFTruncated(float x, float mu, float sigma)
-{
+float CDFTruncated(float x, float mu, float sigma) {
     float U = 0.5f * (1 + Erf((x - mu) / (sigma * sqrtf(2.0f))) / Erf(1 / (2.0f * sigma * sqrtf(2.0f))));
     return U;
 }
 
-float invCDFTruncated(float U, float mu, float sigma)
-{
+float invCDFTruncated(float U, float mu, float sigma) {
     float x = sigma * sqrtf(2.0f) * ErfInv((2.0f * U - 1.0f) * Erf(1 / (2.0f * sigma * sqrtf(2.0f)))) + mu;
     return x;
 }
 
-float soft_clipping(float x, float W)
-{
+float soft_clipping(float x, float W) {
     if (x > 0.5f)
         return 1 - soft_clipping(1 - x, W);
     else

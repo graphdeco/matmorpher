@@ -1,11 +1,23 @@
 #version 450 core
 
+#extension GL_ARB_enhanced_layouts : enable
+
+#define MAX_MATERIALS 4
+#define N_INVERSES (MAX_MATERIALS-1)*MAX_MATERIALS
+
+#define GCOLORS N_INVERSES+1
+#define INV_CDFS GCOLORS+MAX_MATERIALS
+#define HMR_MAPS INV_CDFS+MAX_MATERIALS
+#define NORMAL_DETAILS HMR_MAPS+MAX_MATERIALS
+
 layout (quads, equal_spacing , ccw) in;
 
-layout (binding = 0)  uniform sampler2D displacement;
-layout (binding = 1)  uniform sampler2D mixmap;
-layout (binding = 6)  uniform sampler2D height1;
-layout (binding = 13) uniform sampler2D height2;
+layout (binding = 0)              uniform sampler2D mixmap;
+layout (binding = 1)              uniform sampler2D inverses[N_INVERSES];
+layout (binding = GCOLORS)        uniform sampler2D gcolors[MAX_MATERIALS];
+layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
+layout (binding = HMR_MAPS)       uniform sampler2D hmrs[MAX_MATERIALS];
+layout (binding = NORMAL_DETAILS) uniform sampler2D normalDetails[MAX_MATERIALS];
 
 in vec2 patchTexCoords[];
 in vec3 patchNormal[];
@@ -20,15 +32,34 @@ uniform mat4 projection;
 uniform mat4 view;
 uniform mat4 model;
 
-uniform float hf1;
-uniform float hf2;
+uniform float hfs[MAX_MATERIALS];
 
 uniform int showTexture;
 
-float getHeight(vec2 UV1, vec2 UV2, float t){
-    float h1 = texture(height1, UV1).r;
-    float h2 = texture(height2, UV2).r;
-    float h = mix(h1, h2, t);
+uniform bool useLinear;
+
+uniform int numMaterials;
+vec2 UVs[MAX_MATERIALS];
+float weights[MAX_MATERIALS];
+
+uniform float heightFactorScale;
+
+
+float getComponent(vec4 v, int i){
+    switch(i){
+        case 0: return v.x;
+        case 1: return v.y;
+        case 2: return v.z;
+        case 3: return v.w;
+    }
+    return 0.;
+}
+
+float getHeight(){
+    float h = 0.;
+    for(int i = 0; i < numMaterials; ++i){
+        h += weights[i] * texture(hmrs[i], UVs[i]).x * hfs[i];
+    }
     return clamp(h, 0.0, 1.0);
 }
 
@@ -45,6 +76,8 @@ void main(){
     vec2 t0 = (t01 - t00) * u + t00;
     vec2 t1 = (t11 - t10) * u + t10;
     texCoords = (t1 - t0) * v + t0;
+    vec2 inverseSize = 1./vec2(textureSize(inverses[0], 0)); // fix (?) wrong texture borders
+    texCoords = texCoords*(1.-inverseSize) + 0.5*inverseSize;
 
     // compute interpolated vertex position
     vec4 p00 = gl_in[0].gl_Position;
@@ -91,13 +124,25 @@ void main(){
     vec3 N = normalize(modelVec * normal);
     TBN = mat3(T, B, N);
 
-    vec4 UVs = texture(displacement, texCoords);
-    vec2 UV1 = UVs.xy;
-    vec2 UV2 = UVs.zw;
-    float mixVal = texture(mixmap, UV1).r;
-    float h = getHeight(UV1, UV2, mixVal);
-    h *= mix(hf1, hf2, mixVal);
-    position.xyz = position.xyz + normal * h * 2.;
+
+    vec4 mixVals = texture(mixmap, texCoords);
+    for(int i = 0; i < numMaterials; i++){
+        weights[i] = getComponent(mixVals, i);
+    }
+    for(int i = 0; i < numMaterials; i++){
+        UVs[i] = texCoords;
+    }
+    if(!useLinear){
+        for(int i = 0; i < numMaterials; i++){
+            for(int j = 0; j < numMaterials-1; j++){
+                int k = i*(numMaterials-1) + j;
+                UVs[i] += texture(inverses[k], texCoords).xy;
+            }
+        }
+    }
+
+    float h = getHeight();
+    position.xyz = position.xyz + normal * h * 2. * heightFactorScale;
     position.w = 1.;
 
     worldPos = (model * position).xyz;

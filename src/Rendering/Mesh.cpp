@@ -151,9 +151,11 @@ Plane::Plane(int subdivisions) : Mesh() {
 
 PatchedPlane::PatchedPlane(int subdivisions) : PatchedMesh(4) {
     const auto& vert = [&](float x, float y, float z) {
+        float u = clamp((x+1.f)/2.f, 0.f, 1.f);
+        float v = clamp((y+1.f)/2.f, 0.f, 1.f);
         vertices_.push_back({
             glm::vec3(x, y, z),
-            glm::vec2(x+1.f, y+1.f)/2.f,
+            glm::vec2(u, v),
             glm::vec3(0.f, 0.f, 1.f),
             glm::vec3(1.f, 0.f, 0.f),
             glm::vec3(0.f, 1.f, 0.f)
@@ -202,7 +204,7 @@ PatchedSphere::PatchedSphere(int sectors, int stacks, float radius) : PatchedMes
         
         float u = 2.f*phi/(2.f*pi);
         float v = 1.f - theta/pi;
-        glm::vec2 UV(u, v);
+        glm::vec2 UV(2.f*u, 2.f*v + 0.5);
 
         vertices_.push_back({P, UV, N, T, B});
     };

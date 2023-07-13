@@ -30,16 +30,14 @@ void EditorView::draw() {
     morpher_.bindTextures(pencil_.texture());
 
     const FBOProgram& renderer = morpher_.renderer();
-    renderer.setFloat("hf1", morpher_.morphableMat1.heightFactor);
-    renderer.setFloat("hf2", morpher_.morphableMat2.heightFactor);
     renderer.setInt("showTexture", currentShown_);
     renderer.draw(patchedPlane_);
 
     View::draw();
 
     editor_.use();
-    glBindTextureUnit(2, morpher_.warpmap->id());
-    glBindTextureUnit(3, renderer.texture()->id());
+    glBindTextureUnit(0, pencil_.texture()->id());
+    glBindTextureUnit(1, renderer.texture()->id());
     editor_.setInt("showTexture", currentShown_);
     editor_.setFloat("pencilRadius", pencil_.radius());
     editor_.setVec2("mousePos", glm::vec2(mouseRelX_, mouseRelY_));
