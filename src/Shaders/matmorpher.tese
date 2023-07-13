@@ -36,6 +36,8 @@ uniform float hfs[MAX_MATERIALS];
 
 uniform int showTexture;
 
+uniform bool useLinear;
+
 uniform int numMaterials;
 vec2 UVs[MAX_MATERIALS];
 float weights[MAX_MATERIALS];
@@ -130,10 +132,12 @@ void main(){
     for(int i = 0; i < numMaterials; i++){
         UVs[i] = texCoords;
     }
-    for(int i = 0; i < numMaterials; i++){
-        for(int j = 0; j < numMaterials-1; j++){
-            int k = i*(numMaterials-1) + j;
-            UVs[i] += texture(inverses[k], texCoords).xy;
+    if(!useLinear){
+        for(int i = 0; i < numMaterials; i++){
+            for(int j = 0; j < numMaterials-1; j++){
+                int k = i*(numMaterials-1) + j;
+                UVs[i] += texture(inverses[k], texCoords).xy;
+            }
         }
     }
 

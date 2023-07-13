@@ -19,6 +19,8 @@ for opt, val in optlist:
 
 def get_image(path):
     img = cv2.imread(path, cv2.IMREAD_ANYDEPTH)
+    if len(img.shape) >= 3 and img.shape[2] > 3:
+        img = img[:,:,:3]
     if img.dtype == np.uint8:
         img = img * (65535.0/255.0)
         img = img.astype(np.uint16)

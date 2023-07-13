@@ -144,6 +144,11 @@ void MainWindow::gui() {
     Pencil& pencil = editorView_.pencil();
     
     ImGui::SeparatorText("Interpolate");
+
+    static bool useLinear;
+    ImGui::Checkbox("Linear", &useLinear);
+    morpher_.renderer().setBool("useLinear", useLinear);
+
     for(int i = 0; i < morpher_.numMaterials(); i++){
         std::string id = morpher_.material(i).path();
         if(ImGui::SliderFloat(id.c_str(), &interpValues_[i], 0.0f, 1.0f, "%.3f")) {

@@ -32,6 +32,8 @@ uniform vec3 camPos;
 uniform int showTexture;
 uniform int warpMethod;
 
+uniform bool useLinear;
+
 const int histogramSize = 4096;
 const float sigmaGauss = 1.0 / 6.0;
 
@@ -121,6 +123,10 @@ vec3 interpolationBurleyRGB() {
 }
 
 vec3 getGaussian(){
+    if(useLinear){
+        return combineLinear(gcolors).xyz;
+    }
+
     if (ycbcr) {
         float y = interpolationBurleyY();
         vec2 cbcr = combineLinear(gcolors).yz;
@@ -145,6 +151,30 @@ vec3 ycbcr2rgb(vec3 ycbcr) {
 }
 
 vec3 getColor(){
+    if(useLinear) {
+        if(ycbcr) {
+            float y = 0.;
+            vec2 cbcr = vec2(0.);
+            for(int i = 0; i < numMaterials; ++i){
+                vec3 gcol = texture(gcolors[i], UVs[i]).rgb;
+                float w = weights[i];
+                y += w * fetchInvCDF(invCDFs[i], gcol.x, 0);
+                cbcr += w * gcol.yz;
+            }
+            return ycbcr2rgb(vec3(y, cbcr));
+        } else {
+            vec3 col = vec3(0.);
+            for(int i = 0; i < numMaterials; ++i){
+                vec3 gcol = texture(gcolors[i], UVs[i]).rgb;
+                float w = weights[i];
+                col.r += fetchInvCDF(invCDFs[i], gcol.r, 0) * w;
+                col.g += fetchInvCDF(invCDFs[i], gcol.g, 1) * w;
+                col.b += fetchInvCDF(invCDFs[i], gcol.b, 2) * w;
+            }
+            return col;
+        }
+    }
+
     vec3 gcol = getGaussian();
     if(ycbcr) {
         float y = 0.;
@@ -204,6 +234,15 @@ float reparametrizeRoughness(float roughLinear){
 }
 
 float getRoughness(){
+    if(useLinear) {
+        float res = 0.;
+        for(int i = 0; i < numMaterials; ++i){
+            float r = texture(hmrs[i], UVs[i]).z;
+            res += weights[i] * r * r;
+        }
+        return res;
+    }
+
     float res = 0.;
     for(int i = 0; i < numMaterials; ++i){
         float r = texture(hmrs[i], UVs[i]).z;
@@ -413,6 +452,11 @@ vec3 getNormal(){
         init += fetchNormal(i) * weights[i];
     }
     init = normalize(init);
+
+    if(useLinear){
+        return addNormalDetails(base, init);
+    }
+
     vec3 details = ComputeMeanSphere(numMaterials, init, 1., 1.);
 
     return addNormalDetails(base, details);
@@ -517,10 +561,12 @@ void main() {
     for(int i = 0; i < numMaterials; i++){
         UVs[i] = texCoords;
     }
-    for(int i = 0; i < numMaterials; i++){
-        for(int j = 0; j < numMaterials-1; j++){
-            int k = i*(numMaterials-1) + j;
-            UVs[i] += texture(inverses[k], texCoords).xy;
+    if(!useLinear){
+        for(int i = 0; i < numMaterials; i++){
+            for(int j = 0; j < numMaterials-1; j++){
+                int k = i*(numMaterials-1) + j;
+                UVs[i] += texture(inverses[k], texCoords).xy;
+            }
         }
     }
 
