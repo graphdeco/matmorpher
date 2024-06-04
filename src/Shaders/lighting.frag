@@ -14,6 +14,7 @@ layout (binding = 3) uniform sampler2D gColor;
 layout (binding = 4) uniform sampler2D gMetallic;
 layout (binding = 5) uniform sampler2D gRoughness;
 layout (binding = 6) uniform sampler2D gNormal;
+layout (binding = 7) uniform sampler2D ssaoTexture;
 
 in vec2 texCoords;
 
@@ -188,6 +189,7 @@ void main() {
     vec3 Fr = D * F * Vis / M_PI ;
 
     // Diffuse BRDF
+    diffuseColor *= texture(ssaoTexture, texCoords).r;
     vec3 Fd = diffuseColor * Fr_DisneyDiffuse ( NdotV , NdotL , LdotH , alphaRoughness ) / M_PI ;
 
     // Obtain final intensity as reflectance (BRDF) scaled by the energy of the light (cosine law)
