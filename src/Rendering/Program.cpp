@@ -190,8 +190,9 @@ Attribute::Attribute(Program& program, GLuint index)
     GLint max_length;
     glGetProgramiv(program_.id(), GL_ACTIVE_ATTRIBUTE_MAX_LENGTH, &max_length);
     std::vector<GLchar> name_buf(max_length);
-    glGetActiveAttrib(program_.id(), index, max_length, NULL, &size_, &type_, name_buf.data());
-    name_ = name_buf.data();
+    GLsizei name_length;
+    glGetActiveAttrib(program_.id(), index, max_length, &name_length, &size_, &type_, name_buf.data());
+    name_.assign(name_buf.begin(), name_buf.begin() + name_length);
     location_ = glGetAttribLocation(program_.id(), name_.c_str());
 
     std::cout << "Attribute #" << index << ": " << *this << std::endl;
@@ -202,8 +203,9 @@ Uniform::Uniform(Program& program, GLuint index)
     GLint max_length;
     glGetProgramiv(program_.id(), GL_ACTIVE_UNIFORM_MAX_LENGTH, &max_length);
     std::vector<GLchar> name_buf(max_length);
-    glGetActiveUniform(program_.id(), index, max_length, NULL, &size_, &type_, name_buf.data());
-    name_ = name_buf.data();
+    GLsizei name_length;
+    glGetActiveUniform(program_.id(), index, max_length, &name_length, &size_, &type_, name_buf.data());
+    name_.assign(name_buf.begin(), name_buf.begin() + name_length);
     name_ = name_.substr(0, name_.find('['));
     location_ = glGetUniformLocation(program_.id(), name_.c_str());
 
