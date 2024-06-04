@@ -57,7 +57,6 @@ set(SRCS
 	Window/RenderView.cpp
 	Window/EditorView.cpp
 
-	Utils/Color.cpp
 	Utils/Morpher.cpp
 	Utils/Gaussianize.cpp
 	Utils/Pencil.cpp
