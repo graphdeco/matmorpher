@@ -15,9 +15,8 @@ static const GLsizei depth = 128;
 static const float height_factor_max_radius = 0.2f;
 
 
-static void normalize_table(
+static float normalize_table(
     std::vector<float>& input, 
-    float& hf, 
     float depth,
     float max_radius,
     bool print_histo=false)
@@ -31,7 +30,7 @@ static void normalize_table(
     }
 
     int tab_min_index = std::distance(input.begin(), std::min_element(input.begin(), input.end()));
-    hf = max_radius * tab_min_index / depth;
+    float hf = max_radius * tab_min_index / depth;
     
     // optionnal: normalize and show input
     float min = input[tab_min_index];
@@ -55,6 +54,8 @@ static void normalize_table(
             std::cout << std::endl;
         }
     }
+
+    return hf;
 }
 
 void process_diff_table(
@@ -116,18 +117,17 @@ float compute_height_factor(const Material& mat) {
     glDispatchCompute(compute_table_width, compute_table_height, depth);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
+    glUseProgram(0);
+
     // Fetch diff table from GPU
     size_t diff_table_size = compute_table_width * compute_table_height * depth;
     std::vector<GLfloat> diff_table(diff_table_size);
     glBindTexture(GL_TEXTURE_3D, diff_tex.id());
     glGetTexImage(GL_TEXTURE_3D, 0, GL_RED, GL_FLOAT, diff_table.data());
     std::vector<float> vec_norms(depth, 0);
-    float computed_heightF = 0.f;
     process_diff_table(diff_table, vec_norms, compute_table_width,
                         compute_table_height, depth);
-    normalize_table(vec_norms, computed_heightF, depth, height_factor_max_radius);
+    float hf = normalize_table(vec_norms, depth, height_factor_max_radius);
 
-    glUseProgram(0);
-
-    return computed_heightF;
+    return hf;
 }
