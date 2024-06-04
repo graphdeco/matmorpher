@@ -15,8 +15,7 @@
 
 
 Window::Window(GLFWwindow* handle)
-: handle_(handle), frame_count_(0),
-    bg_r_(0.f), bg_g_(0.f), bg_b_(0.f), bg_a_(0.f)
+: handle_(handle), frame_count_(0)
 {
     glfwGetFramebufferSize(handle_, &width_, &height_);
 }
@@ -28,51 +27,62 @@ float Window::aspect() const {
 void Window::update(){
     gui();
     ImGui::Render();
+
     glViewport(0, 0, width_, height_);
-    glClearColor(bg_r_, bg_g_, bg_b_, bg_a_);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     draw();
-    for(const auto& view : views_)
+    for(auto& view : views_) {
         view->draw();
+    }
+
     frame_count_++;
 }
 
-void Window::set_background(
-    GLfloat r, GLfloat g, GLfloat b, GLfloat a
-) {
-    bg_r_ = r;
-    bg_g_ = g;
-    bg_b_ = b;
-    bg_a_ = a;
-}
-
-void Window::on_key(unsigned int codepoint) {
-    for(const auto& view: views_)
-        view->handle_key(codepoint);
-}
-
-void Window::on_mouse_button(int button, int action, int mods) {
-    for(const auto& view: views_)
-        view->handle_mouse_button(button, action, mods);
-}
-
-void Window::on_mouse_position(double xpos, double ypos) {
-    for(const auto& view: views_) {
-        view->try_focus(xpos, ypos);
-        view->handle_mouse_position(xpos, ypos);
+void Window::apply_on_focused_view(std::function<void(View&)> fun) {
+    for(auto& view: views_) {
+        if(view->focused_) {
+            fun(*view);
+            return;
+        }
     }
 }
 
+void Window::on_key(unsigned int codepoint) {
+    apply_on_focused_view([codepoint](View& v){
+        v.on_key(codepoint);
+    });
+}
+
+void Window::on_mouse_button(int button, int action, int mods) {
+    apply_on_focused_view([button, action, mods](View& v){
+        v.on_mouse_button(button, action, mods);
+    });
+}
+
+void Window::on_mouse_position(double xpos, double ypos) {
+    for(auto& view: views_) {
+        if(view->is_in(xpos, ypos)) {
+            view->focused_ = true;
+        } else {
+            view->focused_ = false;
+        }
+    }
+    apply_on_focused_view([xpos, ypos](View& v){
+        v.on_mouse_position(xpos, ypos);
+    });
+}
+
 void Window::on_scroll(double xoffset, double yoffset) {
-    for(const auto& view: views_)
-        view->handle_scroll(xoffset, yoffset);
+    apply_on_focused_view([xoffset, yoffset](View& v){
+        v.on_scroll(xoffset, yoffset);
+    });
 }
 
 void Window::on_window_resize(int width, int height) {
     width_ = width;
     height_ = height;
-    for(const auto& view: views_)
+    for(auto& view: views_) {
         view->on_parent_window_resize();
+    }
 }
 
 void Window::save_screenshot(

@@ -57,7 +57,7 @@ void RenderView::on_scroll(double xoffset, double yoffset) {
     camera_.zoom(static_cast<float>(yoffset));
 }
 
-void RenderView::draw_view() {
+void RenderView::draw_() {
     glm::mat4 projection = glm::perspective(glm::pi<float>() * 0.25f, aspect(), 0.1f, 100.f);
     morpher_["projection"] = projection;
     morpher_["view"] = camera_.view_matrix();

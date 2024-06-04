@@ -7,13 +7,25 @@ View::View(Window* window, float x, float y, float w, float h)
 
 }
 
-void View::draw() {
-    glViewport(x(), y(), width(), height());
-    draw_view();
+GLint View::x() const {
+    return static_cast<GLint>(x_ * window_->width());
 }
 
-void View::try_focus(double xpos, double ypos){
-    focused_ = is_in(xpos, ypos);
+GLint View::y() const {
+    return static_cast<GLint>(y_ * window_->height());
+}
+
+GLsizei View::width() const {
+    return static_cast<GLsizei>(w_ * window_->width());
+}
+
+GLsizei View::height() const {
+    return static_cast<GLsizei>(h_ * window_->height());
+}
+
+void View::draw() {
+    glViewport(x(), y(), width(), height());
+    draw_();
 }
 
 float View::aspect() const {

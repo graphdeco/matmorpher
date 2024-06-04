@@ -23,7 +23,7 @@ protected:
     void on_scroll(double xoffset, double yoffset) override;
     void on_parent_window_resize() override;
     
-    void draw_view() override;
+    void draw_() override;
 
 private:
     Program editor_;

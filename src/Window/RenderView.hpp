@@ -37,5 +37,5 @@ private:
     void on_scroll(double xoffset, double yoffset) override;
     void on_parent_window_resize() override;
 
-    virtual void draw_view() override;
+    virtual void draw_() override;
 };

@@ -89,6 +89,11 @@ MainWindow::MainWindow(
     editor->pencil().set_global_value(interp_values_);
 }
 
+void MainWindow::draw() {
+    glClearColor(sky_color.r, sky_color.g, sky_color.b, sky_color.a);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
 RenderView& MainWindow::render_view() const {
     return *dynamic_cast<RenderView*>(views_[1].get());
 }
@@ -166,16 +171,6 @@ void MainWindow::on_key(unsigned int codepoint) {
 
 void MainWindow::gui() {
     if(!toggled("gui")) return;
-
-    // static bool set_gui_once = true;
-    // if(set_gui_once){
-    //     float win_width = (float)width();
-    //     float gui_x = (1.f - gui_init_width) * win_width;
-    //     float gui_width = gui_init_width * win_width;
-    //     ImGui::SetNextWindowPos(ImVec2(gui_x, 0), ImGuiCond_Always);
-    //     ImGui::SetNextWindowSize(ImVec2(gui_width, height()), ImGuiCond_Always);
-    //     set_gui_once = false;
-    // }
 
     ImGui::Begin("Morpher");
     

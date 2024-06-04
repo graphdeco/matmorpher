@@ -4,13 +4,13 @@
 #include <GLFW/glfw3.h>
 #include <string>
 #include <vector>
-#include <memory>
+#include <functional>
 #include <filesystem>
 
-class View;
 
 template<typename T>
 using SPtr = std::shared_ptr<T>;
+
 
 class Window {
 public:
@@ -20,7 +20,6 @@ public:
     GLsizei width() const { return width_; }
     GLsizei height() const { return height_; }
     float aspect() const;
-    void set_background(GLfloat r, GLfloat g, GLfloat b, GLfloat a);
 
     virtual void update();
 
@@ -39,13 +38,16 @@ public:
     );
 
 protected:
+    friend class View;
+
     GLFWwindow* handle_;
     GLsizei width_, height_;
     unsigned long long frame_count_;
-    GLfloat bg_r_, bg_g_, bg_b_, bg_a_;
 
     std::vector<SPtr<View>> views_;
 
     virtual void draw() {}
     virtual void gui() {}
+
+    void apply_on_focused_view(std::function<void(View&)> fun);
 };

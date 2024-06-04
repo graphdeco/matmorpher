@@ -40,6 +40,7 @@ public:
 
 protected:
     void gui() override;
+    void draw() override;
 
 private:
     Morpher morpher_;
