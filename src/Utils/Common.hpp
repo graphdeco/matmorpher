@@ -1,11 +1,13 @@
 #pragma once
 
-#ifndef ERROR
-
+#include <memory>
 #include <iostream>
 
+#ifndef ERROR
 #define ERROR(msg) \
     std::cerr << msg << std::endl << std::flush; \
     throw std::runtime_error(msg);
-
 #endif
+
+template<typename T>
+using SPtr = std::shared_ptr<T>;

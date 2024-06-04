@@ -9,7 +9,7 @@
 #include <initializer_list>
 
 #include "Texture.hpp"
-#include "Utils/Error.hpp"
+#include "Utils/Common.hpp"
 
 
 Texture::Texture(GLenum target) : target_(target) {

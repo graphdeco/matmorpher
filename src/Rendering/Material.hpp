@@ -4,11 +4,9 @@
 #include <string>
 #include <filesystem>
 #include "Texture.hpp"
+#include "Utils/Common.hpp"
 
 namespace fs = std::filesystem;
-
-template<typename T>
-using SPtr = std::shared_ptr<T>;
 
 class ColorMap : public Texture8 {
 public:

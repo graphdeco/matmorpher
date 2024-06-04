@@ -7,9 +7,7 @@
 #include <functional>
 #include <filesystem>
 
-
-template<typename T>
-using SPtr = std::shared_ptr<T>;
+#include "Utils/Common.hpp"
 
 
 class Window {

@@ -14,7 +14,6 @@
 #include "Window/Window.hpp"
 #include "Window/MainWindow.hpp"
 #include "Rendering/Material.hpp"
-#include "Utils/Error.hpp"
 
 
 static void error_callback(int error, const char* description) {

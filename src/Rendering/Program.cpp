@@ -15,7 +15,7 @@
 #include "Mesh.hpp"
 #include "Texture.hpp"
 #include "FBO.hpp"
-#include "Utils/Error.hpp"
+#include "Utils/Common.hpp"
 
 
 static std::string shader_type_name(GLenum type);

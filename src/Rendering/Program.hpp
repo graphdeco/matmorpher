@@ -14,11 +14,7 @@
 
 #include "Texture.hpp"
 #include "FBO.hpp"
-#include "Utils/Error.hpp"
-
-
-template<typename T>
-using SPtr = std::shared_ptr<T>;
+#include "Utils/Common.hpp"
 
 namespace fs = std::filesystem;
 

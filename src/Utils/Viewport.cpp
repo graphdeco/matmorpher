@@ -1,7 +1,7 @@
 #include <glad/glad.h>
 #include <stack>
 
-#include "Error.hpp"
+#include "Utils/Common.hpp"
 
 struct Viewport {
     GLint x;

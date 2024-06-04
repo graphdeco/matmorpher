@@ -3,7 +3,7 @@
 #include <utility>
 
 #include "FBO.hpp"
-#include "Utils/Error.hpp"
+#include "Utils/Common.hpp"
 
 FBO::FBO(const std::string& name) : name_(name) {
     glCreateFramebuffers(1, &fbo_id_);

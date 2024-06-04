@@ -15,9 +15,7 @@
 #include "ComputeShader.hpp"
 #include "HeightFactor.hpp"
 #include "Rendering/FBO.hpp"
-
-template<typename T>
-using SPtr = std::shared_ptr<T>;
+#include "Utils/Common.hpp"
 
 using Pair = std::pair<int, int>;
 
