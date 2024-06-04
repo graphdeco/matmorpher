@@ -12,8 +12,8 @@
 #include "Utils/Error.hpp"
 
 
-Texture::Texture() {
-    glCreateTextures(GL_TEXTURE_2D, 1, &id_);
+Texture::Texture(GLenum target) : target_(target) {
+    glCreateTextures(target_, 1, &id_);
     std::cout << "Created texture " << id_ << std::endl;
 
     glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -27,8 +27,13 @@ Texture::~Texture() {
     std::cout << "Deleted texture " << id_ << std::endl;
 }
 
-Texture::Texture(GLsizei width, GLsizei height, GLenum internalformat)
-: width_(width), height_(height), internalformat_(internalformat) {
+
+Texture2D::Texture2D() : Texture(GL_TEXTURE_2D) {
+
+}
+
+Texture2D::Texture2D(GLsizei width, GLsizei height, GLenum internalformat)
+: Texture(GL_TEXTURE_2D), width_(width), height_(height), internalformat_(internalformat) {
     glCreateTextures(GL_TEXTURE_2D, 1, &id_);
     std::cout << "Created texture " << id_ << " of size " << width_ << "x" << height_ << std::endl;
 
@@ -40,8 +45,8 @@ Texture::Texture(GLsizei width, GLsizei height, GLenum internalformat)
     glTextureStorage2D(id_, 1, internalformat, width_, height_);
 }
 
-Texture::Texture(GLsizei width, GLsizei height, GLenum internalformat, void* data, GLenum format, GLenum type)
-: width_(width), height_(height), internalformat_(internalformat) {
+Texture2D::Texture2D(GLsizei width, GLsizei height, GLenum internalformat, void* data, GLenum format, GLenum type)
+: Texture(GL_TEXTURE_2D), width_(width), height_(height), internalformat_(internalformat) {
     glGenTextures(1, &id_);
     std::cout << "Created texture " << id_ << " of size " << width_ << "x" << height_ << std::endl;
     
@@ -84,7 +89,7 @@ static bool is_format_compatible(GLenum format_from, GLenum format_to) {
 }
 
 Texture8::Texture8(const fs::path path, GLenum format, bool flip)
-: Texture() {
+: Texture2D() {
     if(!std::filesystem::exists(path)){
         ERROR("Couldn't find texture " + path.string());
     }
@@ -123,7 +128,7 @@ Texture8::Texture8(const fs::path path, GLenum format, bool flip)
 }
 
 Texture16::Texture16(const fs::path path, GLenum format, bool flip)
-: Texture() {
+: Texture2D() {
     if(!std::filesystem::exists(path)){
         ERROR("Couldn't find texture " + path.string());
     }

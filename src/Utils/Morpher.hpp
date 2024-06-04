@@ -24,20 +24,20 @@ using Pair = std::pair<int, int>;
 class MorphableMaterial : public Material {
 public:
     MorphableMaterial(const std::string name);
-    Texture& gcolor() const { return *gcolor_; }
-    Texture& invCDF() const { return *invCDF_; }
-    Texture& detail_normal() const { return *detail_normal_; }
+    Texture2D& gcolor() const { return *gcolor_; }
+    Texture2D& invCDF() const { return *invCDF_; }
+    Texture2D& detail_normal() const { return *detail_normal_; }
     float height_factor() const { return height_factor_; }
 
 private:
-    SPtr<Texture> gcolor_;
-    SPtr<Texture> invCDF_;
-    SPtr<Texture> detail_normal_;
+    SPtr<Texture2D> gcolor_;
+    SPtr<Texture2D> invCDF_;
+    SPtr<Texture2D> detail_normal_;
     float height_factor_;
 };
 
 
-class WarpgridTexture : public Texture {
+class WarpgridTexture : public Texture2D {
 public:
     WarpgridTexture(const fs::path path);
 };
@@ -46,8 +46,8 @@ public:
 class Morpher {
 public:
     Morpher(const std::vector<std::string>& mat_names);
-    void update(const Texture& mixmap);
-    void draw(const PatchedMesh& mesh, const Texture& mixmap) const;
+    void update(const Texture2D& mixmap);
+    void draw(const PatchedMesh& mesh, const Texture2D& mixmap) const;
     size_t num_materials() const { return materials_.size(); }
     MorphableMaterial& material(int i) { return materials_[i]; }
 

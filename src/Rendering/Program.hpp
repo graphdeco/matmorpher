@@ -49,7 +49,7 @@ private:
 
 
 class Program;
-class Texture;
+class Texture2D;
 
 class Uniform
 {

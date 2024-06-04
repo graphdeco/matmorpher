@@ -12,15 +12,25 @@ namespace fs = std::filesystem;
 class Texture {
 protected:
     GLuint id_;
+    GLenum target_;
+
+    Texture(GLenum target);
+    virtual ~Texture();
+
+public:
+    GLenum target() const { return target_; }
+};
+
+class Texture2D : public Texture {
+protected:
     GLsizei width_, height_;
     GLenum internalformat_;
 
-    Texture();
+    Texture2D();
 
 public:
-    Texture(GLsizei width, GLsizei height, GLenum internalformat);
-    Texture(GLsizei width, GLsizei height, GLenum internalformat, void* data, GLenum format, GLenum type);
-    virtual ~Texture();
+    Texture2D(GLsizei width, GLsizei height, GLenum internalformat);
+    Texture2D(GLsizei width, GLsizei height, GLenum internalformat, void* data, GLenum format, GLenum type);
 
     GLuint id() const { return id_; }
     GLsizei width() const { return width_; }
@@ -28,14 +38,14 @@ public:
     GLenum internalformat() const { return internalformat_; }
 };
 
-class Texture8 : public Texture {
+class Texture8 : public Texture2D {
 protected:
     int nr_channels_;
 public:
     Texture8(const fs::path path, GLenum format, bool flip=false);
 };
 
-class Texture16 : public Texture {
+class Texture16 : public Texture2D {
 protected:
     int nr_channels_;
 public:

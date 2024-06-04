@@ -20,7 +20,7 @@ void FBO::check() const {
     }
 }
 
-void FBO::attach_color(GLuint index, const SPtr<Texture>& texture) {
+void FBO::attach_color(GLuint index, const SPtr<Texture2D>& texture) {
     assert_size_match(texture);
     
     if(index >= GL_MAX_COLOR_ATTACHMENTS) {
@@ -30,7 +30,7 @@ void FBO::attach_color(GLuint index, const SPtr<Texture>& texture) {
     color_textures_[index] = texture;
 }
 
-void FBO::attach_depth(const SPtr<Texture>& texture) {
+void FBO::attach_depth(const SPtr<Texture2D>& texture) {
     assert_size_match(texture);
 
     switch(texture->internalformat()) {
@@ -47,19 +47,19 @@ void FBO::attach_depth(const SPtr<Texture>& texture) {
     depth_texture_ = texture;
 }
 
-SPtr<Texture> FBO::add_color(GLuint index, GLenum internal_format) {
-    auto texture = std::make_shared<Texture>(width_, height_, internal_format);
+SPtr<Texture2D> FBO::add_color(GLuint index, GLenum internal_format) {
+    auto texture = std::make_shared<Texture2D>(width_, height_, internal_format);
     attach_color(index, texture);
     return texture;
 }
 
-SPtr<Texture> FBO::add_depth(GLenum internal_format) {
-    auto texture = std::make_shared<Texture>(width_, height_, internal_format);
+SPtr<Texture2D> FBO::add_depth(GLenum internal_format) {
+    auto texture = std::make_shared<Texture2D>(width_, height_, internal_format);
     attach_depth(texture);
     return texture;
 }
 
-void FBO::assert_size_match(const SPtr<Texture>& texture) const {
+void FBO::assert_size_match(const SPtr<Texture2D>& texture) const {
     if(texture->width() != width_ || texture->height() != height_) {
         std::cerr << "Texture size don't match in FBO " << fbo_id_
             << ": (" << texture->width() << ", " <<  texture->height() << "), "

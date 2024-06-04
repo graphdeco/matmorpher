@@ -14,7 +14,7 @@ public:
     Pencil(int width, int height);
 
     void update(float mouseX, float mouseY);
-    Texture& texture() const { return front_buffer_->color(0); }
+    Texture2D& texture() const { return front_buffer_->color(0); }
     void set_global_value(const std::vector<float>& vals);
     int selected_material() const { return material_index_; }
     void select_material(int index);

@@ -5,7 +5,7 @@
 #include "Error.hpp"
 
 
-TexPtr get_normal_details(const Texture& normal, const Texture& hmr, float height_factor) {
+TexPtr get_normal_details(const Texture2D& normal, const Texture2D& hmr, float height_factor) {
     static ComputeShader compute_shader("../src/Shaders/normals.comp");
 
     if(hmr.width() != normal.width() || hmr.height() != normal.height()){
@@ -14,7 +14,7 @@ TexPtr get_normal_details(const Texture& normal, const Texture& hmr, float heigh
 
     const GLsizei w = hmr.width();
     const GLsizei h = hmr.height();
-    auto details = std::make_shared<Texture>(w, h, GL_RGBA32F);
+    auto details = std::make_shared<Texture2D>(w, h, GL_RGBA32F);
 
     glBindTextureUnit(0, hmr.id());
     glBindTextureUnit(1, normal.id());

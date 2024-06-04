@@ -53,7 +53,7 @@ MorphableMaterial::MorphableMaterial(const std::string name)
 
 
 WarpgridTexture::WarpgridTexture(const fs::path path)
-: Texture() {
+: Texture2D() {
     std::ifstream file(path);
     if(!file.is_open()) {
         std::cerr << "Couldn't open file " << path << std::endl;
@@ -142,7 +142,7 @@ Morpher::Morpher(const std::vector<std::string>& mat_names)
     init_shaders();
 }
 
-void Morpher::update(const Texture& mixmap) {
+void Morpher::update(const Texture2D& mixmap) {
     set_viewport(0, 0, inverse_map_size, inverse_map_size);
 
     glUseProgram(warp_inverter_.id());
@@ -173,7 +173,7 @@ void Morpher::update(const Texture& mixmap) {
     restore_viewport();
 }
 
-void Morpher::draw(const PatchedMesh& mesh, const Texture& mixmap) const {
+void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
     glBindTextureUnit(0,  mixmap.id());
 
     GLuint unit = 1;
