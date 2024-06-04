@@ -46,7 +46,8 @@ static const GLint default_tess_level = 16;
 MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
 : Window(handle),
     morpher_(morpher),
-    interp_values_(morpher.num_materials(), 0.f)
+    interp_values_(morpher.num_materials(), 0.f),
+    screenshot_mode_(full)
 {
     auto editor = std::make_shared<EditorView>(this, 0.5f, 0.f, 0.5f, 1.f, morpher_);
     auto render = std::make_shared<RenderView>(this, 0.f, 0.f, 0.5f, 1.f, morpher_, editor->pencil());
