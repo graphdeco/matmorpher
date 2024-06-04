@@ -15,11 +15,10 @@ static const GLsizei depth = 128;
 static const float height_factor_max_radius = 0.2f;
 
 
-static float normalize_table(
+static float hf_from_table(
     std::vector<float>& input, 
     float depth,
-    float max_radius,
-    bool print_histo=false)
+    float max_radius)
 {
     // take care of NaNs
     int tab_max_index = std::distance(input.begin(), std::max_element(input.begin(), input.end()));
@@ -31,30 +30,6 @@ static float normalize_table(
 
     int tab_min_index = std::distance(input.begin(), std::min_element(input.begin(), input.end()));
     float hf = max_radius * tab_min_index / depth;
-    
-    // optionnal: normalize and show input
-    float min = input[tab_min_index];
-    
-    for (int i = 0; i < input.size(); i++) {
-        input[i] -= min;
-        input[i] /= max;
-    }
-
-    if (print_histo) {
-        int histo_height = 20;
-        for (int k = histo_height; k > 0; k--) {
-            for (int i = 0; i < input.size(); i++) {
-                float hist_val = input[i];
-                float bin_val = float(k) / histo_height;
-                if (hist_val > bin_val)
-                    std::cout << "|";
-                else
-                    std::cout << " ";
-            }
-            std::cout << std::endl;
-        }
-    }
-
     return hf;
 }
 
@@ -127,7 +102,7 @@ float compute_height_factor(const Material& mat) {
     std::vector<float> vec_norms(depth, 0);
     process_diff_table(diff_table, vec_norms, compute_table_width,
                         compute_table_height, depth);
-    float hf = normalize_table(vec_norms, depth, height_factor_max_radius);
+    float hf = hf_from_table(vec_norms, depth, height_factor_max_radius);
 
     return hf;
 }
