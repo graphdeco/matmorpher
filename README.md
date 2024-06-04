@@ -24,7 +24,8 @@ python prepare.py materialFolder1 materialFolder2...
 
 (Requires Python with opencv-python)
 
-Then compile and run the project:
+Then compile and run the project, replacing the path with your path the the `vcpkg`
+installation directory:
 
 ```
 mkdir build
@@ -43,7 +44,7 @@ In the `bin` directory run:
 .\MatMorpher.exe materialFolderA materialFolderB ...
 ```
 This will launch MatMorpher with the listed materials. This requires that `materialFolderA`,
-`materialFolderB`... are present in the `bin` directory as well as all pairs' warp map files
+`materialFolderB`... are present in the `bin/materials` directory as well as all pairs' warp map files
 in ascending order with the names: `warp_materialFolderA_materialFolderB.txt`, i.e. if materials
 `A`, `B` and `C` are passed to MatMorpher, it will look for the files: `warp_A_B.txt`, `warp_A_C.txt`
 and `warp_B_C.txt`.
