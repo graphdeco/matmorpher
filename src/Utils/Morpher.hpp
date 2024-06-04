@@ -55,6 +55,8 @@ public:
 
     void reload_shaders();
 
+    static const size_t max_num_materials;
+
 private:
     std::vector<MorphableMaterial> materials_;
     Program renderer_;

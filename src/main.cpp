@@ -6,11 +6,16 @@
 #include "imgui/imgui_impl_opengl3.h"
 #include <chrono>
 #include <thread>
+#include "CLI11.hpp"
+#include <vector>
+#include <filesystem>
 
 #include "Rendering/Debug.hpp"
 #include "Window/Window.hpp"
 #include "Window/MainWindow.hpp"
 #include "Utils/Morpher.hpp"
+#include "Rendering/Material.hpp"
+#include "Utils/Error.hpp"
 
 
 static void error_callback(int error, const char* description) {
@@ -53,8 +58,45 @@ static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) 
     window_ptr(window)->on_scroll(xoffset, yoffset);
 }
 
+
+struct MaterialExistsValidator : public CLI::Validator {
+    MaterialExistsValidator() {
+        name_ = "MATERIAL_EXISTS";
+        func_ = [](const std::string &name) {
+            const auto path = Material::materials_base_path / name;
+            if(!std::filesystem::exists(path)) {
+                return "Folder " + path.string() + " not found";
+            }
+            return std::string();
+        };
+    }
+};
+const static MaterialExistsValidator MaterialExists;
+
+
 int main(int argc, char **argv)
 {
+    CLI::App app{"MatMorpher 2"};
+
+    std::vector<std::string> materials;
+    app.add_option("materials", materials, "List of materials")
+        ->required()
+        ->check(MaterialExists);
+
+    CLI11_PARSE(app, argc, argv);
+
+    if(materials.size() > Morpher::max_num_materials) {
+        std::cerr << "Morpher doesn't support more than "
+            << Morpher::max_num_materials
+            << " materials" << std::endl;
+        return -1;
+    }
+    if(materials.size() < 2) {
+        std::cerr << "Morpher requires at least 2 materials"
+            << std::endl;
+        return -1;
+    }
+
     if (!glfwInit()) {
         std::cerr << "Failed to initialize GLFW" << std::endl;
         return -1;
@@ -89,7 +131,7 @@ int main(int argc, char **argv)
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
 
-    Morpher morpher({"fish4K", "lumber4K", "medieval4K"});
+    Morpher morpher(materials);
     MainWindow main_window(handle, morpher);
     main_window.set_background(0.55f, 0.62f, 0.72f, 1.f);
 

@@ -90,7 +90,8 @@ WarpgridTexture::WarpgridTexture(const fs::path path)
 
 
 static const GLsizei inverse_map_size = 256;
-static const size_t max_num_materials = 4;
+
+const size_t Morpher::max_num_materials = 4;
 
 
 static Pair P(int i, int j) { return std::make_pair(i, j); };

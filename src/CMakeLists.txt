@@ -93,6 +93,7 @@ group_source_by_folder(${SRCS})
 
 # Add include directories to a target in IDE
 target_include_directories(MatMorpher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(MatMorpher PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../libs/CLI11")
 
 # Specify libraries to use when linking a given target and/or its dependents
 target_link_libraries(MatMorpher LINK_PRIVATE "${LIBS}" "${CMAKE_DL_LIBS}" glfw)
