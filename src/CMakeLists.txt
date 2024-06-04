@@ -23,20 +23,14 @@ function(group_source_by_folder)
 endfunction()
 
 
-find_package(Eigen3 CONFIG REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 
 set(LIBS
 	
-	ann
 	glad
 	glm
 	stb_image
-	smooth_contours
-	mikktspace
 	imgui
-	
-	Eigen3::Eigen
 )
 
 set(SRCS
