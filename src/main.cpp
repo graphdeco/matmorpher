@@ -19,41 +19,40 @@ static void error_callback(int error, const char* description) {
     std::cerr << description << std::endl;
 }
 
+static Window* window_ptr(GLFWwindow* window) {
+    return static_cast<Window*>(glfwGetWindowUserPointer(window));
+}
+
 static void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
-    Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->on_window_resize(width, height);
+    window_ptr(window)->on_window_resize(width, height);
 }
 
 static void key_callback(GLFWwindow* window, unsigned int codepoint) {
     ImGui_ImplGlfw_CharCallback(window, codepoint);
     if(ImGui::GetIO().WantCaptureKeyboard)
         return;
-    Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->on_key(codepoint);
+    window_ptr(window)->on_key(codepoint);
 }
 
 static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
     ImGui_ImplGlfw_MouseButtonCallback(window, button, action, mods);
     if(ImGui::GetIO().WantCaptureMouse)
         return;
-    Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->on_mouse_button(button, action, mods);
+    window_ptr(window)->on_mouse_button(button, action, mods);
 }
 
 static void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
     ImGui_ImplGlfw_CursorPosCallback(window, xpos, ypos);
     if(ImGui::GetIO().WantCaptureMouse)
         return;
-    Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->on_mouse_position(xpos, ypos);
+    window_ptr(window)->on_mouse_position(xpos, ypos);
 }
 
 static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
     ImGui_ImplGlfw_ScrollCallback(window, xoffset, yoffset);
     if(ImGui::GetIO().WantCaptureMouse)
         return;
-    Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->on_scroll(xoffset, yoffset);
+    window_ptr(window)->on_scroll(xoffset, yoffset);
 }
 
 int main(int argc, char **argv)
