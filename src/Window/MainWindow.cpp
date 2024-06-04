@@ -41,6 +41,8 @@ void Toggle::callback() {
 
 static const GLint default_tess_level = 16;
 
+static const glm::vec4 sky_color(0.55f, 0.62f, 0.72f, 1.f);
+
 MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
 : Window(handle),
     morpher_(morpher),
@@ -50,6 +52,8 @@ MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_MULTISAMPLE);
     glEnable(GL_CULL_FACE);
+
+    set_background(sky_color.r, sky_color.g, sky_color.b, sky_color.a);
     
     auto editor = std::make_shared<EditorView>(this, 0.5f, 0.f, 0.5f, 1.f, morpher_);
     auto render = std::make_shared<RenderView>(this, 0.f, 0.f, 0.5f, 1.f, morpher_, editor->pencil());
@@ -203,6 +207,16 @@ void MainWindow::gui() {
     ImGui::SliderFloat("Height scale", &hf_scale, 0.f, 2.f);
     morpher_["heightFactorScale"] = hf_scale;
 
+    ImGui::Text("Background:");
+    static int bg_color = 0;
+    if(ImGui::RadioButton("Sky", &bg_color, 0)) {
+        set_background(sky_color.r, sky_color.g, sky_color.b, sky_color.a);
+    }
+    ImGui::SameLine();
+    if(ImGui::RadioButton("Transparent", &bg_color, 1)) {
+        set_background(0.f, 0.f, 0.f, 0.f);
+    }
+
     ImGui::Text("Display texture:");
 
     static int texture_shown = 0;
@@ -231,6 +245,7 @@ void MainWindow::gui() {
     ImGui::RadioButton("Full window", (int*)&screenshot_mode_, full);
     ImGui::RadioButton("Render side", (int*)&screenshot_mode_, render);
     ImGui::RadioButton("Texture side", (int*)&screenshot_mode_, texture);
+
 
     ImGui::End();
 }

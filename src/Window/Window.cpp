@@ -80,14 +80,14 @@ void Window::save_screenshot(
     GLsizei width,
     GLsizei height
 ) {
-    GLsizei nr_channels = 3;
+    GLsizei nr_channels = 4;
     GLsizei stride = nr_channels * width;
     stride += (stride % 4) ? (4 - stride % 4) : 0;
     GLsizei buffer_size = stride * height;
     std::vector<char> buffer(buffer_size);
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     glReadBuffer(GL_FRONT);
-    glReadPixels(x, y, width, height, GL_RGB, GL_UNSIGNED_BYTE, buffer.data());
+    glReadPixels(x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, buffer.data());
     stbi_flip_vertically_on_write(true);
     stbi_write_png(path.string().c_str(), width, height, nr_channels, buffer.data(), stride);
     stbi_flip_vertically_on_write(false);

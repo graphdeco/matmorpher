@@ -133,7 +133,6 @@ int main(int argc, char **argv)
 
     Morpher morpher(materials);
     MainWindow main_window(handle, morpher);
-    main_window.set_background(0.55f, 0.62f, 0.72f, 1.f);
 
     glfwSetWindowUserPointer(handle, &main_window);
     glfwSetFramebufferSizeCallback(handle, framebuffer_size_callback);
