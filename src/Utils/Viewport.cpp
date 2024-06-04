@@ -2,7 +2,6 @@
 #include <stack>
 
 #include "Error.hpp"
-#include "Rendering/FBO.hpp"
 
 struct Viewport {
     GLint x;

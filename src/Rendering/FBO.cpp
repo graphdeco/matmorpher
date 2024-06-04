@@ -5,14 +5,14 @@
 #include "FBO.hpp"
 #include "Utils/Error.hpp"
 
-FBO::FBO() {
+FBO::FBO(const std::string& name) : name_(name) {
     glCreateFramebuffers(1, &fbo_id_);
-    std::cout << "Created framebuffer " << fbo_id_ << std::endl;
+    std::cout << "Created framebuffer " << fbo_id_ << " (" << name_ << ") " << std::endl;
 }
 
 FBO::~FBO() {
     glDeleteFramebuffers(1, &fbo_id_);
-    std::cout << "Deleted framebuffer " << fbo_id_ << std::endl;
+    std::cout << "Deleted framebuffer " << fbo_id_ << " (" << name_ << ") " << std::endl;
 }
 
 void FBO::check() const {

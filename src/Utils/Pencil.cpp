@@ -18,8 +18,8 @@ Pencil::Pencil(int width, int height)
     }),
     width_(width),
     height_(height),
-    front_buffer_(new FBO()),
-    back_buffer_(new FBO()),
+    front_buffer_(new FBO("pencil_initial_front")),
+    back_buffer_(new FBO("pencil_initial_back")),
     radius_(0.1f),
     increment_(0.1f),
     material_index_(1)

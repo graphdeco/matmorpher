@@ -14,7 +14,7 @@ using SPtr = std::shared_ptr<T>;
 class FBO
 {
 public:
-    FBO();
+    FBO(const std::string& name);
     ~FBO();
     GLuint id() const { return fbo_id_; }
     void check() const;
@@ -30,6 +30,7 @@ public:
 
 private:
     GLuint fbo_id_;
+    std::string name_;
     std::map<GLuint, SPtr<Texture>> color_textures_;
     std::optional<SPtr<Texture2D>> depth_texture_;
 };
