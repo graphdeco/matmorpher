@@ -107,7 +107,9 @@ int main(int argc, char **argv)
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
     glfwWindowHint(GLFW_SAMPLES, 16);
-    GLFWwindow* handle = glfwCreateWindow(2*600, 600, "MatMorpher", NULL, NULL);
+    const int height = 600;
+    const int width = (int)((float)height/MainWindow::view_width);
+    GLFWwindow* handle = glfwCreateWindow(width, height, "MatMorpher", NULL, NULL);
     if (!handle) {
         std::cerr << "Failed to open the main window" << std::endl;
         glfwTerminate();
