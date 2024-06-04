@@ -91,6 +91,6 @@ void Window::save_screenshot(
     stbi_flip_vertically_on_write(true);
     stbi_write_png(path.string().c_str(), width, height, nr_channels, buffer.data(), stride);
     stbi_flip_vertically_on_write(false);
-     std::cout << "Saved screenshot in " << path << std::endl;
+    std::cout << "Saved screenshot in " << path << std::endl;
 }
 
