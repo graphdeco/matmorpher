@@ -33,7 +33,7 @@ static float hf_from_table(
     return hf;
 }
 
-void process_diff_table(
+static void process_diff_table(
     const std::vector<float>& diffTable,
     std::vector<float>& res,
     unsigned int width,
