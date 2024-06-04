@@ -87,12 +87,12 @@ void SSAO::update(
     ssao_renderer_["power"] = power;
 
     glBindFramebuffer(GL_FRAMEBUFFER, ssao_fbo_.id());
-    glUseProgram(ssao_renderer_.id());
+    ssao_renderer_.use();
     Plane::quad().draw();
 
     glBindTextureUnit(0, ssao_fbo_.color(0).id());
     glBindFramebuffer(GL_FRAMEBUFFER, blur_fbo_.id());
-    glUseProgram(ssao_blurer_.id());
+    ssao_blurer_.use();
     Plane::quad().draw();
 
     glUseProgram(0);

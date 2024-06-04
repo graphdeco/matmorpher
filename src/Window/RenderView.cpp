@@ -132,7 +132,7 @@ void RenderView::draw() {
     glBindTextureUnit(6, gbuf.color(5).id());
     glBindTextureUnit(7, ssao.texture().id());
     
-    glUseProgram(renderer.id());
+    renderer.use();
     Plane::quad().draw();
     glUseProgram(0);
 }

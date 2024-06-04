@@ -69,7 +69,7 @@ float compute_height_factor(const Material& mat) {
     Texture3D normal_tex(compute_table_width, compute_table_height, depth, GL_RGBA32F);
     Texture3D diff_tex(compute_table_width, compute_table_height, depth, GL_R32F);
 
-    glUseProgram(compute_shader.id());
+    compute_shader.use();
     compute_shader["depth"] = (float)depth;
     compute_shader["max_radius"] = height_factor_max_radius;
 

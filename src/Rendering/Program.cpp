@@ -102,6 +102,10 @@ Program::Program(const std::initializer_list<SPtr<Shader>>& shaders) {
     link(shaders);
 }
 
+void Program::use() const {
+    glUseProgram(program_id_);
+}
+
 void Program::link(const std::list<SPtr<Shader>>& shaders) {
     for(const SPtr<Shader>& shader : shaders) {
         glAttachShader(program_id_, shader->id());

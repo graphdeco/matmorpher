@@ -129,8 +129,7 @@ std::pair<TexPtr, TexPtr> gaussianize(const Texture2D& image, bool ycbcr) {
     Texture2D cdf(cdf_width, hist_height, GL_R32F);
     auto gaussianized = std::make_shared<Texture2D>(image.width(), image.height(), GL_RGBA32F);
 
-    glUseProgram(compute_shader.id());
-
+    compute_shader.use();
     compute_shader["YCbCr"] = ycbcr;
 
     if(image.internalformat() != GL_RGBA8) {

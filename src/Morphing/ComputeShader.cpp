@@ -43,7 +43,7 @@ ComputeShader::ComputeShader(const std::string path)
 }
 
 void ComputeShader::dispatch(int workgroupX, int workgroupY, int workgroupZ) const {
-    glUseProgram(id());
+    use();
     glDispatchCompute(workgroupX, workgroupY, workgroupZ);
     glUseProgram(0);
 }

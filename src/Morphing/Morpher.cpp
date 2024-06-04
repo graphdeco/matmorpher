@@ -220,7 +220,7 @@ void Morpher::update(const Texture& mixmap) {
     static Plane plane128(128);
 
     set_viewport(0, 0, inverse_map_size, inverse_map_size);
-    glUseProgram(warp_inverter_.id());
+    warp_inverter_.use();
     glBindTextureUnit(0, mixmap.id());
     glBindFramebuffer(GL_FRAMEBUFFER, inverter_fbo_.id());
     for(int i = 0; i < num_materials(); i++){
@@ -263,7 +263,7 @@ void Morpher::draw(const PatchedMesh& mesh, const Texture& mixmap) const {
     glClearColor(0.f, 0.f, 0.f, 0.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    glUseProgram(renderer_gbuffer_.id());
+    renderer_gbuffer_.use();
     renderer_gbuffer_["model"] = mesh.matrix();
     mesh.draw();
     restore_viewport();

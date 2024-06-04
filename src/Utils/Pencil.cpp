@@ -40,7 +40,7 @@ void Pencil::draw() {
     set_viewport(0, 0, width_, height_);
     glBindFramebuffer(GL_FRAMEBUFFER, back_buffer_->id());
     glBindTextureUnit(0, front_buffer_->color(0).id());
-    glUseProgram(pencil_program_.id());
+    pencil_program_.use();
     Plane::quad().draw();
     glUseProgram(0);
     glBindTextureUnit(0, 0);

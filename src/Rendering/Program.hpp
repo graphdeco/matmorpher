@@ -138,6 +138,7 @@ public:
 
     std::string info_log() const;
     void reload();
+    void use() const;
 
 private:
     GLuint program_id_;

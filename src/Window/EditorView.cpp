@@ -63,7 +63,7 @@ void EditorView::draw() {
     editor["mousePos"] = glm::vec2(mouse_relX_, mouse_relY_);
     editor["showTexture"] = current_shown;
     editor["showPencilRadius"] = pencil_shown;
-    glUseProgram(editor.id());
+    editor.use();
     Plane::quad().draw();
     glUseProgram(0);
     glBindTextureUnit(0, 0);
