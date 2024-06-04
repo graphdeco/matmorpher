@@ -47,6 +47,10 @@ MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
     interp_values_(morpher.num_materials(), 0.f),
     screenshot_mode_(full)
 {
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_MULTISAMPLE);
+    glEnable(GL_CULL_FACE);
+    
     auto editor = std::make_shared<EditorView>(this, 0.5f, 0.f, 0.5f, 1.f, morpher_);
     auto render = std::make_shared<RenderView>(this, 0.f, 0.f, 0.5f, 1.f, morpher_, editor->pencil());
     views_.push_back(editor);

@@ -82,9 +82,6 @@ int main(int argc, char **argv)
     }
 
     enableGlDebug();
-    
-    glEnable(GL_DEPTH_TEST);
-    glEnable(GL_MULTISAMPLE);
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
