@@ -7,7 +7,7 @@
 #include "Morpher.hpp"
 #include "Rendering/Texture.hpp"
 #include "Rendering/Program.hpp"
-#include "MathUtils.hpp"
+#include "Maths/Utils.hpp"
 #include "ComputeShader.hpp"
 #include "NormalDetails.hpp"
 #include "Error.hpp"

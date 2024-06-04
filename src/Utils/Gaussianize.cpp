@@ -8,7 +8,7 @@
 #include <functional>
 
 #include "Gaussianize.hpp"
-#include "MathUtils.hpp"
+#include "Maths/CDF.hpp"
 #include "ComputeShader.hpp"
 
 

@@ -1,5 +1,5 @@
 #include "Pencil.hpp"
-#include "MathUtils.hpp"
+#include "Maths/Utils.hpp"
 #include "Error.hpp"
 #include "Viewport.hpp"
 #include <iostream>

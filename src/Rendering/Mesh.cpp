@@ -4,7 +4,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include "Mesh.hpp"
-#include "Utils/MathUtils.hpp"
+#include "Maths/Utils.hpp"
 
 #define DEBUG
 

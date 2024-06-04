@@ -11,11 +11,9 @@
 #include <functional>
 
 #include "MainWindow.hpp"
-#include "Utils/HeightFactor.hpp"
-#include "Utils/MathUtils.hpp"
+#include "Maths/Remap.hpp"
 #include "RenderView.hpp"
 #include "EditorView.hpp"
-#include "Utils/MathUtils.hpp"
 
 
 Toggle::Toggle(unsigned int key, bool default_state, OptFn callback_fn)
@@ -159,7 +157,7 @@ void MainWindow::gui() {
     for(int i = 0; i < morpher_.num_materials(); i++){
         std::string id = morpher_.material(i).name();
         if(ImGui::SliderFloat(id.c_str(), &interp_values_[i], 0.0f, 1.0f, "%.3f")) {
-            remap_values_01(interp_values_, i, 1e-3f, 10);
+            remap01(interp_values_, i, 1e-3f, 10);
             pencil.set_global_value(interp_values_);
         }
     }

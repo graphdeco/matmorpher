@@ -10,7 +10,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "Camera.hpp"
-#include "Utils/MathUtils.hpp"
+#include "Maths/Utils.hpp"
 
 
 Camera::Camera(float distance, float min_dist, float sensitivity, float zoom_speed)

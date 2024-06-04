@@ -73,7 +73,6 @@ set(SRCS
 	Window/RenderView.cpp
 	Window/EditorView.cpp
 
-	Utils/MathUtils.cpp
 	Utils/Color.cpp
 	Utils/Morpher.cpp
 	Utils/Gaussianize.cpp
@@ -82,6 +81,10 @@ set(SRCS
 	Utils/HeightFactor.cpp
 	Utils/NormalDetails.cpp
 	Utils/Viewport.cpp
+	
+	Maths/Utils.cpp
+	Maths/CDF.cpp
+	Maths/Remap.cpp
 )
 add_executable (MatMorpher "${SRCS}")
 

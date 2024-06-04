@@ -1,52 +1,12 @@
-#include <numeric>
-#include <vector>
-#include <iostream>
-
-#include "MathUtils.hpp"
-
-int isqrt(int x) {
-    if (x <= 1)
-        return x;
-    int i = 1;
-    while (i*i <= x)
-        i++;
-    return i - 1;
-}
-
-void remap_values_01(
-    std::vector<float>& values,
-    unsigned int fixed_index,
-    float error, int max_iters
-) {
-    for(int iter = 0; iter < max_iters; iter++) {
-        float sum = std::accumulate(values.begin(), values.end(), 0.f);
-        if(std::abs(sum - 1.f) <= error) return;
-
-        int count = 0;
-        for(unsigned int i = 0; i < values.size(); i++){
-            if(i == fixed_index) continue;
-            float v = values[i];
-            if((sum > 1.f && v > 0.f) ||
-               (sum < 1.f && v < 1.f)){
-                count++;
-            }
-        }
-
-        float adjust = (1.f - sum) / static_cast<float>(count);
-        for(unsigned int i = 0; i < values.size(); i++){
-            if(i == fixed_index) continue;
-            float new_val = values[i] + adjust;
-            values[i] = clamp(new_val, 0.f, 1.f);
-        }
-    }
-}
+#include <math.h>
 
 static float _erf(float x) {
     // Save the sign of x
-    float sign = 1.f;
-    if (x < 0)
-        sign = -1.f;
-    x = abs(x);
+    // float sign = 1.f;
+    // if (x < 0)
+    //     sign = -1.f;
+    float sign = (x >= 0.f) ? 1.f : -1.f;
+    x = fabsf(x);
 
     // A&S formula 7.1.26
     float t = 1.0f / (1.0f + 0.3275911f * x);

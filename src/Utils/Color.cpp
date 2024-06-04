@@ -17,8 +17,7 @@ double Linear2sRGB(double linearColor)
         return 1.055 * pow(linearColor, 1.0 / 2.4) - 0.055;
 }
 
-// input  : [0, 1]
-// output : [0, 1]
+// input: [0, 1], output: [0, 1]
 glm::dvec3 RGB2YCbCr(glm::dvec3 in)
 {
     return glm::dvec3(
@@ -27,8 +26,7 @@ glm::dvec3 RGB2YCbCr(glm::dvec3 in)
         .5 * in.r - .418688 * in.g - .081312 * in.b		+ 0.5);
 }
 
-// input  : [0, 1]
-// output : [0, 1]
+// input: [0, 1], output: [0, 1]
 glm::dvec3 YCbCr2RGB(glm::dvec3 in)
 {
     in -= glm::dvec3(0., 0.5, 0.5);
