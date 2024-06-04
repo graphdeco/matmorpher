@@ -6,21 +6,22 @@
 
 #define MAX_MATERIALS 4
 
-#define GCOLORS 2
-#define INV_CDFS GCOLORS+MAX_MATERIALS
+#define GAUSS_COLORS 5
+#define INV_CDFS GAUSS_COLORS+MAX_MATERIALS
 #define HMR_MAPS INV_CDFS+MAX_MATERIALS
 #define NORMAL_DETAILS HMR_MAPS+MAX_MATERIALS
 
-layout (binding = 0)              uniform sampler2D mixmap;
-layout (binding = 1)              uniform sampler2DArray inverses;
-layout (binding = GCOLORS)        uniform sampler2D gcolors[MAX_MATERIALS];
+layout (binding = 0)              uniform sampler2D gWorldPos;
+layout (binding = 1)              uniform sampler2D gTexCoords;
+layout (binding = 2)              uniform sampler2D mixmap;
+layout (binding = 3)              uniform sampler2DArray inverses;
+layout (binding = 4)              uniform sampler2D depth;
+layout (binding = GAUSS_COLORS)   uniform sampler2D gcolors[MAX_MATERIALS];
 layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
 layout (binding = HMR_MAPS)       uniform sampler2D hmrs[MAX_MATERIALS];
 layout (binding = NORMAL_DETAILS) uniform sampler2D normalDetails[MAX_MATERIALS];
 
 in vec2 texCoords;
-// in mat3 TBN;
-in vec3 worldPos;
 
 out vec4 fragColor;
 
@@ -39,6 +40,12 @@ const float sigmaGauss = 1.0 / 6.0;
 uniform int numMaterials;
 vec2 UVs[MAX_MATERIALS];
 float weights[MAX_MATERIALS];
+
+vec3 worldPos;
+vec2 worldTexCoords;
+
+uniform vec4 backgroundColor;
+
 
 vec4 combineLinear(sampler2D[MAX_MATERIALS] texs) {
     vec4 res = vec4(0.);
@@ -443,24 +450,6 @@ vec3 ComputeMeanSphere(int Num,
     return xVec;
 }
 
-vec3 getNormal(){
-    vec3 base = normalize(cross(dFdx(worldPos), dFdy(worldPos)));
-
-    vec3 init = vec3(0.);
-    for(int i = 0; i < numMaterials; ++i){
-        init += fetchNormal(i) * weights[i];
-    }
-    init = normalize(init);
-
-    if(useLinear){
-        return addNormalDetails(base, init);
-    }
-
-    vec3 details = ComputeMeanSphere(numMaterials, init, 1., 1.);
-
-    return addNormalDetails(base, details);
-}
-
 vec3 F_Schlick(vec3 f0, float f90, float u) {
     return f0 + (f90 - f0) * pow(1.f - u, 5.f);
 }
@@ -552,33 +541,51 @@ vec3 toneMapHejlRichard(vec3 color)
 }
 
 
+vec3 getNormal(){
+    vec3 base = normalize(cross(dFdx(worldPos), dFdy(worldPos)));
+
+    vec3 init = vec3(0.);
+    for(int i = 0; i < numMaterials; ++i){
+        init += fetchNormal(i) * weights[i];
+    }
+    init = normalize(init);
+
+    if(useLinear){
+        return addNormalDetails(base, init);
+    }
+
+    vec3 details = ComputeMeanSphere(numMaterials, init, 1., 1.);
+
+    return addNormalDetails(base, details);
+}
+
+
 void main() {
-    vec4 mixVals = texture(mixmap, texCoords);
+    if(texture(depth, texCoords).r == 1.0) {
+        fragColor = backgroundColor;
+        return;
+    }
+    
+    // Get data from G-buffer
+    worldPos = texture(gWorldPos, texCoords).xyz;
+    worldTexCoords = texture(gTexCoords, texCoords).xy;
+
+    vec4 mixVals = texture(mixmap, worldTexCoords);
     for(int i = 0; i < numMaterials; i++){
         weights[i] = getComponent(mixVals, i);
     }
     for(int i = 0; i < numMaterials; i++){
-        UVs[i] = texCoords;
+        UVs[i] = worldTexCoords;
     }
     if(!useLinear){
         int layer = 0;
         for(int i = 0; i < numMaterials; i++){
             for(int j = 0; j < numMaterials-1; j++){
-                UVs[i] += texture(inverses, vec3(texCoords, float(layer))).xy;
+                UVs[i] += texture(inverses, vec3(worldTexCoords, float(layer))).xy;
                 layer++;
             }
         }
     }
-
-    // vec2 w2f12 = texture(inverses[0], texCoords).xy - texCoords;
-    // vec2 w3f13 = texture(inverses[1], texCoords).xy - texCoords;
-    // vec2 w1f21 = texture(inverses[2], texCoords).xy - texCoords;
-    // vec2 w3f23 = texture(inverses[3], texCoords).xy - texCoords;
-    // vec2 w1f31 = texture(inverses[4], texCoords).xy - texCoords;
-    // vec2 w2f32 = texture(inverses[5], texCoords).xy - texCoords;
-    // UVs[0] = texCoords + w2f12 + w3f13;
-    // UVs[1] = texCoords + w1f21 + w3f23;
-    // UVs[2] = texCoords + w1f31 + w2f32;
 
     if(showTexture >= 0){
         vec3 col = vec3(0.);

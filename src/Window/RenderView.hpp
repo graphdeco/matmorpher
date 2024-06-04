@@ -35,6 +35,7 @@ private:
     void on_mouse_button(int button, int action, int mods) override;
     void on_mouse_position(double xpos, double ypos) override;
     void on_scroll(double xoffset, double yoffset) override;
+    void on_parent_window_resize() override;
 
     virtual void draw_view() override;
 };

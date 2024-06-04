@@ -9,6 +9,7 @@
 #include <fstream>
 #include <sstream>
 #include <vector>
+#include <list>
 
 #include "Program.hpp"
 #include "Mesh.hpp"
@@ -178,6 +179,10 @@ Attribute& Program::attribute(const std::string& name) const {
         ERROR("No attribute named \"" + name + "\"");
     }
     return *attribs_.at(name);
+}
+
+bool Program::has_uniform(const std::string& name) const {
+    return uniforms_.find(name) != uniforms_.end();
 }
 
 Attribute::Attribute(Program& program, GLuint index)

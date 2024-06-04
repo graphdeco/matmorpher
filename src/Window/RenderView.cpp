@@ -49,6 +49,10 @@ void RenderView::on_mouse_position(double xpos, double ypos) {
     }
 }
 
+void RenderView::on_parent_window_resize() {
+    morpher_.resize(width(), height());
+}
+
 void RenderView::on_scroll(double xoffset, double yoffset) {
     camera_.zoom(static_cast<float>(yoffset));
 }

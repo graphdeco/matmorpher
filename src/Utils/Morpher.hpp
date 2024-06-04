@@ -5,6 +5,7 @@
 #include <vector>
 #include <string>
 #include <map>
+#include <optional>
 
 #include "Rendering/Texture.hpp"
 #include "Rendering/Material.hpp"
@@ -43,28 +44,56 @@ public:
 };
 
 
+class SharedUniform
+{
+public:
+    SharedUniform(Uniform& u1, Uniform& u2);
+    SharedUniform(Uniform& u1);
+
+    template<typename T>
+    SharedUniform& operator=(T&& value) {
+        (*u1_) = value;
+        if(u2_.has_value()) {
+            (*u2_.value()) = value;
+        }
+        return *this;
+    }
+
+private:
+    Uniform* u1_;
+    std::optional<Uniform*> u2_;
+};
+
+
 class Morpher {
 public:
-    Morpher(const std::vector<std::string>& mat_names);
+    Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsizei height);
     void update(const Texture2D& mixmap);
     void draw(const PatchedMesh& mesh, const Texture2D& mixmap) const;
     size_t num_materials() const { return materials_.size(); }
     MorphableMaterial& material(int i) { return materials_[i]; }
+    void resize(GLsizei width, GLsizei height);
 
-    Uniform& operator[](const std::string& name) { return renderer_[name]; }
+    SharedUniform operator[](const std::string& name);
 
     void reload_shaders();
 
     static const size_t max_num_materials;
 
 private:
+    GLsizei width_, height_;
+
     std::vector<MorphableMaterial> materials_;
-    Program renderer_;
+    Program renderer_gbuffer_;
+    Program renderer_shading_;
+    FBO gbuffer_fbo_;
+
     Plane plane128_;
     FBO inverter_fbo_;
     SPtr<ArrayTexture2D> warp_inverses_;
     std::map<Pair, GLenum> inverse_attach_;
     Program warp_inverter_;
+
     std::map<Pair, WarpgridTexture> warpmaps_;
 
     void init_shaders();

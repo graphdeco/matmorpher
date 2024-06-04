@@ -4,16 +4,16 @@
 
 #define MAX_MATERIALS 4
 
-#define GCOLORS 2
-#define INV_CDFS GCOLORS+MAX_MATERIALS
+#define GAUSS_COLORS 5
+#define INV_CDFS GAUSS_COLORS+MAX_MATERIALS
 #define HMR_MAPS INV_CDFS+MAX_MATERIALS
 #define NORMAL_DETAILS HMR_MAPS+MAX_MATERIALS
 
-layout (quads, equal_spacing , ccw) in;
+layout (quads, equal_spacing, ccw) in;
 
-layout (binding = 0)              uniform sampler2D mixmap;
-layout (binding = 1)              uniform sampler2DArray inverses;
-layout (binding = GCOLORS)        uniform sampler2D gcolors[MAX_MATERIALS];
+layout (binding = 2)              uniform sampler2D mixmap;
+layout (binding = 3)              uniform sampler2DArray inverses;
+layout (binding = GAUSS_COLORS)   uniform sampler2D gcolors[MAX_MATERIALS];
 layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
 layout (binding = HMR_MAPS)       uniform sampler2D hmrs[MAX_MATERIALS];
 layout (binding = NORMAL_DETAILS) uniform sampler2D normalDetails[MAX_MATERIALS];

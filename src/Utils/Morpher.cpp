@@ -89,6 +89,17 @@ WarpgridTexture::WarpgridTexture(const fs::path path)
 }
 
 
+SharedUniform::SharedUniform(Uniform& u1, Uniform& u2)
+: u1_(&u1), u2_(&u2) {
+
+}
+
+SharedUniform::SharedUniform(Uniform& u1)
+: u1_(&u1), u2_(std::nullopt) {
+
+}
+
+
 static const GLsizei inverse_map_size = 256;
 
 const size_t Morpher::max_num_materials = 4;
@@ -96,13 +107,19 @@ const size_t Morpher::max_num_materials = 4;
 
 static Pair P(int i, int j) { return std::make_pair(i, j); };
 
-Morpher::Morpher(const std::vector<std::string>& mat_names)
-: renderer_({
+Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsizei height)
+: width_(width), height_(height),
+    renderer_gbuffer_({
         Shader::vert("../src/Shaders/matmorpher.vert"),
         Shader::tesc("../src/Shaders/matmorpher.tesc"),
         Shader::tese("../src/Shaders/matmorpher.tese"),
-        Shader::frag("../src/Shaders/matmorpher.frag")
+        Shader::frag("../src/Shaders/matmorpher_gbuffer.frag")
     }),
+    renderer_shading_({
+        Shader::vert("../src/Shaders/simple.vert"),
+        Shader::frag("../src/Shaders/matmorpher_shading.frag")
+    }),
+    gbuffer_fbo_(width, height),
     plane128_(128),
     inverter_fbo_(inverse_map_size, inverse_map_size),
     warp_inverses_(
@@ -149,6 +166,10 @@ Morpher::Morpher(const std::vector<std::string>& mat_names)
         }
     }
 
+    gbuffer_fbo_.add_color(0, GL_RGB32F);
+    gbuffer_fbo_.add_color(1, GL_RG32F);
+    gbuffer_fbo_.add_depth(GL_DEPTH_COMPONENT32F);
+
     init_shaders();
 }
 
@@ -180,11 +201,21 @@ void Morpher::update(const Texture2D& mixmap) {
 }
 
 void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
-    glBindTextureUnit(0, mixmap.id());
-    glBindTextureUnit(1, warp_inverses_->id());
-    
+    GLint draw_fbo = 0, read_fbo = 0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read_fbo);
+
+    set_viewport(0, 0, gbuffer_fbo_.width(), gbuffer_fbo_.height());
+    GLenum bufs[] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
+    glNamedFramebufferDrawBuffers(gbuffer_fbo_.id(), 2, bufs);
+    glBindFramebuffer(GL_FRAMEBUFFER, gbuffer_fbo_.id());
+    glClearColor(0.f, 0.f, 0.f, 0.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glBindTextureUnit(2, mixmap.id());
+    glBindTextureUnit(3, warp_inverses_->id());
+    glBindTextureUnit(4, gbuffer_fbo_.depth().id());
     int n = max_num_materials;
-    GLuint start = 2;
+    GLuint start = 5;
     for(int i = 0; i < materials_.size(); i++){
         const auto& mat = materials_[i];
         glBindTextureUnit(start + n*0 + i, mat.gcolor().id());
@@ -192,16 +223,23 @@ void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
         glBindTextureUnit(start + n*2 + i, mat.hmr().id());
         glBindTextureUnit(start + n*3 + i, mat.detail_normal().id());
     }
-
-    renderer_["model"] = mesh.matrix();
-
-    glUseProgram(renderer_.id());
+    glUseProgram(renderer_gbuffer_.id());
+    renderer_gbuffer_["model"] = mesh.matrix();
     mesh.draw();
+    restore_viewport();
+
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw_fbo);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, read_fbo);
+    glBindTextureUnit(0, gbuffer_fbo_.color(0).id());
+    glBindTextureUnit(1, gbuffer_fbo_.color(1).id());
+    glUseProgram(renderer_shading_.id());
+    Plane::quad().draw();
     glUseProgram(0);
 }
 
 void Morpher::reload_shaders() {
-    renderer_.reload();
+    renderer_gbuffer_.reload();
+    renderer_shading_.reload();
     warp_inverter_.reload();
     init_shaders();
 }
@@ -211,7 +249,32 @@ void Morpher::init_shaders() {
     for(const auto& mat : materials_) {
         height_factors.push_back(mat.height_factor());
     }
-    renderer_["hfs"] = height_factors;
-    renderer_["numMaterials"] = (GLint)num_materials();
+    renderer_gbuffer_["hfs"] = height_factors;
+    renderer_gbuffer_["numMaterials"] = (GLint)num_materials();
+    renderer_shading_["numMaterials"] = (GLint)num_materials();
     warp_inverter_["resolution"] = glm::vec2((float)inverse_map_size);
+}
+
+SharedUniform Morpher::operator[](const std::string& name) {
+    bool in_gbuf = renderer_gbuffer_.has_uniform(name);
+    bool in_shad = renderer_shading_.has_uniform(name);
+    if(in_gbuf && in_shad) {
+        return SharedUniform(renderer_gbuffer_[name],
+                             renderer_shading_[name]);
+    } else if(in_gbuf) {
+        return SharedUniform(renderer_gbuffer_[name]);
+    } else if(in_shad) {
+        return SharedUniform(renderer_shading_[name]);
+    }
+    ERROR("Unknown uniform " + name);
+}
+
+void Morpher::resize(GLsizei width, GLsizei height) {
+    width_ = width;
+    height_ = height;
+    gbuffer_fbo_.resize(width_, height_);
+    gbuffer_fbo_.add_color(0, GL_RGB32F);
+    gbuffer_fbo_.add_color(1, GL_RG32F);
+    gbuffer_fbo_.add_depth(GL_DEPTH_COMPONENT32F);
+    std::cout << "Morpher resized to " << width_ << "x" << height_ << std::endl;
 }

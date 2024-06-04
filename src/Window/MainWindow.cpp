@@ -50,10 +50,9 @@ MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
     screenshot_mode_(full)
 {
     glEnable(GL_DEPTH_TEST);
-    glEnable(GL_MULTISAMPLE);
     glEnable(GL_CULL_FACE);
 
-    set_background(sky_color.r, sky_color.g, sky_color.b, sky_color.a);
+    morpher_["backgroundColor"] = sky_color;
     
     auto editor = std::make_shared<EditorView>(
         this,
@@ -232,11 +231,11 @@ void MainWindow::gui() {
     ImGui::Text("Background:");
     static int bg_color = 0;
     if(ImGui::RadioButton("Sky", &bg_color, 0)) {
-        set_background(sky_color.r, sky_color.g, sky_color.b, sky_color.a);
+        morpher_["backgroundColor"] = sky_color;
     }
     ImGui::SameLine();
     if(ImGui::RadioButton("Transparent", &bg_color, 1)) {
-        set_background(0.f, 0.f, 0.f, 0.f);
+        morpher_["backgroundColor"] = glm::vec4(0.f);
     }
 
     ImGui::Text("Display texture:");

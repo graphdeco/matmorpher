@@ -137,6 +137,7 @@ public:
 
     Uniform& operator[](const std::string& name) const;
     Attribute& attribute(const std::string& name) const;
+    bool has_uniform(const std::string& name) const;
 
     std::string info_log() const;
     void reload();

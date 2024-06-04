@@ -133,7 +133,8 @@ int main(int argc, char **argv)
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
 
-    Morpher morpher(materials);
+    glEnable(GL_MULTISAMPLE);
+    Morpher morpher(materials, height, height);
     MainWindow main_window(handle, morpher);
 
     glfwSetWindowUserPointer(handle, &main_window);
