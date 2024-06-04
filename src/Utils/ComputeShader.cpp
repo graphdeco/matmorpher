@@ -3,8 +3,6 @@
 #include <glad/glad.h>
 
 #include "ComputeShader.hpp"
-#include "Maths/Utils.hpp"
-#include "Utils/Error.hpp"
 
 static GLint workgroup_count[3];
 static GLint workgroup_size[3];

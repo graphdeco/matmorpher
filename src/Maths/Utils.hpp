@@ -7,4 +7,3 @@ T clamp(T val, T min, T max) {
 }
 
 int isqrt(int x);
-std::set<int> divisors(int n);
