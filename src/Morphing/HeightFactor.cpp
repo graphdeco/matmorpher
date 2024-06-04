@@ -65,17 +65,17 @@ static void process_diff_table(
 float compute_height_factor(const Material& mat) {
     static ComputeShader compute_shader("../src/Shaders/heightfactor.comp");
 
-    Texture2D grad_tex(compute_table_width, compute_table_height, GL_RGBA32F);
-    Texture3D normal_tex(compute_table_width, compute_table_height, depth, GL_RGBA32F);
-    Texture3D diff_tex(compute_table_width, compute_table_height, depth, GL_R32F);
+    Texture2D grads(compute_table_width, compute_table_height, GL_RGBA32F);
+    Texture3D normals(compute_table_width, compute_table_height, depth, GL_RGBA32F);
+    Texture3D diff(compute_table_width, compute_table_height, depth, GL_R32F);
 
     compute_shader.use();
     compute_shader["depth"] = (float)depth;
     compute_shader["max_radius"] = height_factor_max_radius;
 
-    glBindImageTexture(0, grad_tex.id(),    0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
-    glBindImageTexture(1, normal_tex.id(),  0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
-    glBindImageTexture(2, diff_tex.id(),    0, GL_TRUE, 0, GL_WRITE_ONLY, GL_R32F);
+    glBindImageTexture(0, grads.id(),   0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
+    glBindImageTexture(1, normals.id(), 0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
+    glBindImageTexture(2, diff.id(),    0, GL_TRUE, 0, GL_WRITE_ONLY, GL_R32F);
     glBindTextureUnit(3, mat.hmr().id());
     glBindTextureUnit(4, mat.normal().id());
 
@@ -95,7 +95,7 @@ float compute_height_factor(const Material& mat) {
     // Fetch diff table from GPU
     size_t diff_table_size = compute_table_width * compute_table_height * depth;
     std::vector<GLfloat> diff_table(diff_table_size);
-    glBindTexture(GL_TEXTURE_3D, diff_tex.id());
+    glBindTexture(GL_TEXTURE_3D, diff.id());
     glGetTexImage(GL_TEXTURE_3D, 0, GL_RED, GL_FLOAT, diff_table.data());
     std::vector<float> vec_norms(depth, 0);
     process_diff_table(diff_table, vec_norms, compute_table_width,
