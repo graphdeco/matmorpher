@@ -4,15 +4,13 @@
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_glfw.h"
 #include "imgui/imgui_impl_opengl3.h"
-#include "Rendering/Program.hpp"
-#include "Rendering/Mesh.hpp"
-#include "Rendering/Material.hpp"
+#include <chrono>
+#include <thread>
+
 #include "Rendering/Debug.hpp"
 #include "Window/Window.hpp"
 #include "Window/MainWindow.hpp"
 #include "Utils/Morpher.hpp"
-#include <chrono>
-#include <thread>
 
 
 static void error_callback(int error, const char* description) {
