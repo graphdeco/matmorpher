@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Window/Window.hpp"
-#include "Utils/Morpher.hpp"
+#include "Morphing/Morpher.hpp"
 #include "RenderView.hpp"
 #include "EditorView.hpp"
 

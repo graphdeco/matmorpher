@@ -3,7 +3,7 @@
 #include "View.hpp"
 #include "Rendering/Mesh.hpp"
 #include "Rendering/Program.hpp"
-#include "Utils/Morpher.hpp"
+#include "Morphing/Morpher.hpp"
 #include "Utils/Pencil.hpp"
 #include "Rendering/FBO.hpp"
 

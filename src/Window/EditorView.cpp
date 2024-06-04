@@ -1,5 +1,5 @@
 #include "EditorView.hpp"
-#include "Utils/Viewport.hpp"
+#include "Rendering/Viewport.hpp"
 #include <iostream>
 
 EditorView::EditorView(Window* window, float x, float y, float w, float h, Morpher& morpher)

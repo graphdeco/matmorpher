@@ -38,12 +38,12 @@ set(SRCS
 	main.cpp
 
 	Rendering/Debug.cpp
-	Rendering/Camera.cpp
 	Rendering/Program.cpp
 	Rendering/Mesh.cpp
 	Rendering/Texture.cpp
 	Rendering/Material.cpp
 	Rendering/FBO.cpp
+	Rendering/Viewport.cpp
 
 	Window/Window.cpp
 	Window/MainWindow.cpp
@@ -51,13 +51,14 @@ set(SRCS
 	Window/RenderView.cpp
 	Window/EditorView.cpp
 
-	Utils/Morpher.cpp
-	Utils/Gaussianize.cpp
+	Morphing/Morpher.cpp
+	Morphing/Gaussianize.cpp
+	Morphing/ComputeShader.cpp
+	Morphing/HeightFactor.cpp
+	Morphing/NormalDetails.cpp
+
 	Utils/Pencil.cpp
-	Utils/ComputeShader.cpp
-	Utils/HeightFactor.cpp
-	Utils/NormalDetails.cpp
-	Utils/Viewport.cpp
+	Utils/Camera.cpp
 	
 	Maths/Utils.cpp
 	Maths/CDF.cpp

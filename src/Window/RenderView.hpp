@@ -3,8 +3,8 @@
 #include "View.hpp"
 #include "Rendering/Mesh.hpp"
 #include "Rendering/Program.hpp"
-#include "Rendering/Camera.hpp"
-#include "Utils/Morpher.hpp"
+#include "Utils/Camera.hpp"
+#include "Morphing/Morpher.hpp"
 #include "Utils/Pencil.hpp"
 
 #include <map>
