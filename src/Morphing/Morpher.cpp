@@ -11,7 +11,7 @@
 #include "ComputeShader.hpp"
 #include "NormalDetails.hpp"
 #include "Utils/Common.hpp"
-#include "Viewport.hpp"
+#include "Rendering/Viewport.hpp"
 
 
 MorphableMaterial::MorphableMaterial(const std::string name)
