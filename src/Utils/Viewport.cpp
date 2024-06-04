@@ -24,10 +24,6 @@ void set_viewport(GLsizei width, GLsizei height) {
     set_viewport(0, 0, width, height);
 }
 
-void set_viewport(const FBO& fbo) {
-    set_viewport(0, 0, fbo.width(), fbo.height());
-}
-
 void restore_viewport() {
     if(viewports_stack.empty()) {
         ERROR("No viewport to restore");

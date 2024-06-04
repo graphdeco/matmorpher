@@ -15,14 +15,13 @@ EditorView::EditorView(Window* window, float x, float y, float w, float h, Morph
     mouse_pressed_(false),
     current_shown_(0),
     morpher_(morpher),
-    material_render_(width(), height())
+    material_render_()
 {
-    material_render_.add_color(0, GL_RGBA32F);
+    material_render_.add_color(0, width(), height(), GL_RGBA32F);
 }
 
 void EditorView::on_parent_window_resize() {
-    material_render_.resize(width(), height());
-    material_render_.add_color(0, GL_RGBA32F);
+    material_render_.add_color(0, width(), height(), GL_RGBA32F);
 }
 
 void EditorView::on_mouse_button(int button, int action, int mods) {
@@ -43,8 +42,8 @@ void EditorView::on_scroll(double xoffset, double yoffset) {
 void EditorView::draw_view() {
     morpher_.update(pencil_.texture());
 
+    set_viewport(0, 0, width(), height());
     glBindFramebuffer(GL_FRAMEBUFFER, material_render_.id());
-    set_viewport(0, 0, material_render_.width(), material_render_.height());
     morpher_["showTexture"] = current_shown_;
     morpher_.draw(patched_plane_, pencil_.texture());
     glBindFramebuffer(GL_FRAMEBUFFER, 0);

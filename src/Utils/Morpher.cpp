@@ -120,12 +120,12 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
         Shader::vert("../src/Shaders/simple.vert"),
         Shader::frag("../src/Shaders/matmorpher_shading.frag")
     }),
-    gbuffer_fbo_(width, height),
+    gbuffer_fbo_(),
     warp_inverter_({
         Shader::vert("../src/Shaders/inverse.vert"),
         Shader::frag("../src/Shaders/inverse.frag")
     }),
-    inverter_fbo_(inverse_map_size, inverse_map_size)
+    inverter_fbo_()
 {
     if(num_materials() > max_num_materials) {
         ERROR("Cannot handle more than " + std::to_string(max_num_materials) + " materials");
@@ -194,9 +194,9 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
         }
     }
 
-    gbuffer_fbo_.add_color(0, GL_RGB32F);
-    gbuffer_fbo_.add_color(1, GL_RG32F);
-    gbuffer_fbo_.add_depth(GL_DEPTH_COMPONENT32F);
+    gbuffer_fbo_.add_color(0, width, height, GL_RGB32F);
+    gbuffer_fbo_.add_color(1, width, height, GL_RG32F);
+    gbuffer_fbo_.add_depth(width, height, GL_DEPTH_COMPONENT32F);
 
     init_shaders();
 }
@@ -233,15 +233,13 @@ void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read_fbo);
 
-    set_viewport(gbuffer_fbo_);
+    set_viewport(0, 0, width_, height_);
     GLenum bufs[] = {
         GL_COLOR_ATTACHMENT0,
         GL_COLOR_ATTACHMENT1
     };
     glNamedFramebufferDrawBuffers(gbuffer_fbo_.id(), 2, bufs);
     glBindFramebuffer(GL_FRAMEBUFFER, gbuffer_fbo_.id());
-    glClearColor(0.f, 0.f, 0.f, 0.f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glBindTextureUnit(3, mixmap.id());
     glBindTextureUnit(4, warp_inverses_->id());
@@ -249,6 +247,9 @@ void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
     glBindTextureUnit(6, inverse_CDFs_->id());
     glBindTextureUnit(7, hmrs_->id());
     glBindTextureUnit(8, detail_normals_->id());
+
+    glClearColor(0.f, 0.f, 0.f, 0.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glUseProgram(renderer_gbuffer_.id());
     renderer_gbuffer_["model"] = mesh.matrix();
@@ -296,9 +297,8 @@ SharedUniform Morpher::operator[](const std::string& name) {
 void Morpher::resize(GLsizei width, GLsizei height) {
     width_ = width;
     height_ = height;
-    gbuffer_fbo_.resize(width_, height_);
-    gbuffer_fbo_.add_color(0, GL_RGB32F);
-    gbuffer_fbo_.add_color(1, GL_RG32F);
-    gbuffer_fbo_.add_depth(GL_DEPTH_COMPONENT32F);
+    gbuffer_fbo_.add_color(0, width_, height_, GL_RGB32F);
+    gbuffer_fbo_.add_color(1, width_, height_, GL_RG32F);
+    gbuffer_fbo_.add_depth(width_, height_, GL_DEPTH_COMPONENT32F);
     std::cout << "Morpher resized to " << width_ << "x" << height_ << std::endl;
 }

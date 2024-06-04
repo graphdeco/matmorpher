@@ -13,8 +13,10 @@ class Pencil {
 public:
     Pencil(int width, int height);
 
+    GLsizei width() const { return width_; }
+    GLsizei height() const { return height_; }
     void update(float mouseX, float mouseY);
-    Texture2D& texture() const { return dynamic_cast<Texture2D&>(front_buffer_->color(0)); }
+    Texture2D& texture() const;
     void set_global_value(const std::vector<float>& vals);
     int selected_material() const { return material_index_; }
     void select_material(int index);
@@ -24,15 +26,16 @@ public:
     void set_increment(float increment);
     void set_wrap(bool wrap);
 
-    float min_radius() const { return 0.01f; }
-    float max_radius() const { return 0.5f; }
-    float min_increment() const { return 0.01f; }
-    float max_increment() const { return 0.2f; }
+    static const float min_radius;
+    static const float max_radius;
+    static const float min_increment;
+    static const float max_increment;
 
     void reload_shaders();
 
 private:
     Program pencil_program_;
+    GLsizei width_, height_;
 
     std::unique_ptr<FBO> front_buffer_;
     std::unique_ptr<FBO> back_buffer_;

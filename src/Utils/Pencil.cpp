@@ -5,35 +5,47 @@
 #include <iostream>
 
 
+const float Pencil::min_radius = 0.01f;
+const float Pencil::max_radius = 0.5f;
+const float Pencil::min_increment = 0.01f;
+const float Pencil::max_increment = 0.2f;
+
+
 Pencil::Pencil(int width, int height)
 : pencil_program_({
         Shader::vert("../src/Shaders/simple.vert"),
         Shader::frag("../src/Shaders/pencil.frag")
     }),
-    front_buffer_(new FBO(width, height)),
-    back_buffer_(new FBO(width, height)),
+    width_(width),
+    height_(height),
+    front_buffer_(new FBO()),
+    back_buffer_(new FBO()),
     radius_(0.1f),
     increment_(0.1f),
     material_index_(1)
 {
-    front_buffer_->add_color(0, GL_RGBA32F);
-    back_buffer_->add_color(0, GL_RGBA32F);
+    front_buffer_->add_color(0, width, height, GL_RGBA32F);
+    back_buffer_->add_color(0, width, height, GL_RGBA32F);
 
     pencil_program_["increment"] = increment_;
     pencil_program_["radius"] = radius_;
     pencil_program_["material"] = material_index_;
 }
 
+Texture2D& Pencil::texture() const {
+    return dynamic_cast<Texture2D&>(front_buffer_->color(0));
+}
+
 void Pencil::draw() {
+    set_viewport(0, 0, width_, height_);
     glBindFramebuffer(GL_FRAMEBUFFER, back_buffer_->id());
-    set_viewport(0, 0, back_buffer_->width(), back_buffer_->height());
     glBindTextureUnit(0, front_buffer_->color(0).id());
     glUseProgram(pencil_program_.id());
     Plane::quad().draw();
     glUseProgram(0);
     glBindTextureUnit(0, 0);
-    restore_viewport();
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    restore_viewport();
 
     back_buffer_.swap(front_buffer_);
 }
@@ -66,12 +78,12 @@ void Pencil::select_material(int index) {
 }
 
 void Pencil::set_radius(float radius) {
-    radius_ = clamp(radius, min_radius(), max_radius());
+    radius_ = clamp(radius, min_radius, max_radius);
     pencil_program_["radius"] = radius_;
 }
 
 void Pencil::set_increment(float increment){
-    increment_ = clamp(increment, min_increment(), max_increment());
+    increment_ = clamp(increment, min_increment, max_increment);
     pencil_program_["increment"] = increment_;
 }
 

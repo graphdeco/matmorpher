@@ -5,8 +5,7 @@
 #include "FBO.hpp"
 #include "Utils/Error.hpp"
 
-FBO::FBO(GLsizei width, GLsizei height)
-: width_(width), height_(height) {
+FBO::FBO() {
     glCreateFramebuffers(1, &fbo_id_);
     std::cout << "Created framebuffer " << fbo_id_ << std::endl;
 }
@@ -24,28 +23,24 @@ void FBO::check() const {
 }
 
 void FBO::attach_color(GLuint index, const SPtr<Texture2D>& texture) {
-    assert_size_match(texture);
-    
     if(index >= GL_MAX_COLOR_ATTACHMENTS) {
         ERROR("Color attachement index out of bounds.");
     }
-    glNamedFramebufferTexture(fbo_id_, GL_COLOR_ATTACHMENT0 + index, texture->id(), 0);
+    GLenum attachement = GL_COLOR_ATTACHMENT0 + index;
+    glNamedFramebufferTexture(fbo_id_, attachement, texture->id(), 0);
     color_textures_[index] = texture;
 }
 
 void FBO::attach_color(GLuint index, const SPtr<ArrayTexture2D>& texture, GLint layer) {
-    assert_size_match(texture);
-    
     if(index >= GL_MAX_COLOR_ATTACHMENTS) {
         ERROR("Color attachement index out of bounds.");
     }
-    glNamedFramebufferTextureLayer(fbo_id_, GL_COLOR_ATTACHMENT0 + index, texture->id(), 0, layer);
+    GLenum attachement = GL_COLOR_ATTACHMENT0 + index;
+    glNamedFramebufferTextureLayer(fbo_id_, attachement, texture->id(), 0, layer);
     color_textures_[index] = texture;
 }
 
 void FBO::attach_depth(const SPtr<Texture2D>& texture) {
-    assert_size_match(texture);
-
     switch(texture->internalformat()) {
     case GL_DEPTH_COMPONENT32F:
     case GL_DEPTH_COMPONENT32:
@@ -60,42 +55,14 @@ void FBO::attach_depth(const SPtr<Texture2D>& texture) {
     depth_texture_ = texture;
 }
 
-SPtr<Texture2D> FBO::add_color(GLuint index, GLenum internal_format) {
-    auto texture = std::make_shared<Texture2D>(width_, height_, internal_format);
+SPtr<Texture2D> FBO::add_color(GLuint index, GLsizei width, GLsizei height, GLenum internal_format) {
+    auto texture = std::make_shared<Texture2D>(width, height, internal_format);
     attach_color(index, texture);
     return texture;
 }
 
-SPtr<Texture2D> FBO::add_depth(GLenum internal_format) {
-    auto texture = std::make_shared<Texture2D>(width_, height_, internal_format);
+SPtr<Texture2D> FBO::add_depth(GLsizei width, GLsizei height, GLenum internal_format) {
+    auto texture = std::make_shared<Texture2D>(width, height, internal_format);
     attach_depth(texture);
     return texture;
-}
-
-void FBO::resize(GLsizei width, GLsizei height) {
-    color_textures_.clear();
-    depth_texture_.reset();
-    
-    width_ = width;
-    height_ = height;
-
-    std::cout << "Resized framebuffer " << fbo_id_ << std::endl;
-}
-
-void FBO::assert_size_match(const SPtr<Texture2D>& texture) const {
-    if(texture->width() != width_ || texture->height() != height_) {
-        std::cerr << "Texture size don't match in FBO " << fbo_id_
-            << ": (" << texture->width() << ", " <<  texture->height() << "), "
-            << "expected (" << width_ << ", " << height_ << ")" << std::endl;
-        throw std::runtime_error("Texture sizes don't match.");
-    }
-}
-
-void FBO::assert_size_match(const SPtr<ArrayTexture2D>& texture) const {
-    if(texture->width() != width_ || texture->height() != height_) {
-        std::cerr << "Array texture size don't match in FBO " << fbo_id_
-            << ": (" << texture->width() << ", " <<  texture->height() << "), "
-            << "expected (" << width_ << ", " << height_ << ")" << std::endl;
-        throw std::runtime_error("Texture sizes don't match.");
-    }
 }

@@ -203,7 +203,7 @@ void MainWindow::gui() {
 
     static float pencil_incr = 0.1f;
     if(ImGui::SliderFloat("Strength", &pencil_incr,
-        pencil.min_increment(), pencil.max_increment())) {
+        Pencil::min_increment, Pencil::max_increment)) {
         pencil.set_increment(pencil_incr);
     }
 
