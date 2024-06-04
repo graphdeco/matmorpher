@@ -66,29 +66,3 @@ private:
     void init_shaders();
 };
 
-
-// class Morpher {
-// private:
-//     template<typename T>
-//     using SPtr = std::shared_ptr<T>;
-
-//     Material morphed_;
-
-//     ComputeShader colorCompute_;
-
-// public:
-//     Material mat1;
-//     Material mat2;
-
-//     SPtr<WarpgridTexture> warpmap;
-
-//     SPtr<Texture> invCDF1;
-//     SPtr<Texture> invCDF2;
-
-//     Morpher() = default;
-//     Morpher(const std::string path1, const std::string path2, const std::string warppath);
-//     void gaussianize();
-//     void computeHeightFactors();
-//     const Material& morphed(GLuint mixTexture);
-//     void reloadShaders();
-// };
