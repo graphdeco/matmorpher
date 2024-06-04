@@ -30,7 +30,6 @@ protected:
 
 public:
     Texture2D(GLsizei width, GLsizei height, GLenum internalformat);
-    Texture2D(GLsizei width, GLsizei height, GLenum internalformat, void* data, GLenum format, GLenum type);
 
     GLuint id() const { return id_; }
     GLsizei width() const { return width_; }

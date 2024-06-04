@@ -15,11 +15,6 @@
 Texture::Texture(GLenum target) : target_(target) {
     glCreateTextures(target_, 1, &id_);
     std::cout << "Created texture " << id_ << std::endl;
-
-    glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTextureParameteri(id_, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 }
 
 Texture::~Texture() {
@@ -29,34 +24,15 @@ Texture::~Texture() {
 
 
 Texture2D::Texture2D() : Texture(GL_TEXTURE_2D) {
-
-}
-
-Texture2D::Texture2D(GLsizei width, GLsizei height, GLenum internalformat)
-: Texture(GL_TEXTURE_2D), width_(width), height_(height), internalformat_(internalformat) {
-    glCreateTextures(GL_TEXTURE_2D, 1, &id_);
-    std::cout << "Created texture " << id_ << " of size " << width_ << "x" << height_ << std::endl;
-
     glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTextureParameteri(id_, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-    glTextureStorage2D(id_, 1, internalformat, width_, height_);
 }
 
-Texture2D::Texture2D(GLsizei width, GLsizei height, GLenum internalformat, void* data, GLenum format, GLenum type)
+Texture2D::Texture2D(GLsizei width, GLsizei height, GLenum internalformat)
 : Texture(GL_TEXTURE_2D), width_(width), height_(height), internalformat_(internalformat) {
-    glGenTextures(1, &id_);
-    std::cout << "Created texture " << id_ << " of size " << width_ << "x" << height_ << std::endl;
-    
-    glBindTexture(GL_TEXTURE_2D, id_);
-    glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexImage2D(GL_TEXTURE_2D, 0, internalformat, width, height, 0, format, type, data);
-    glBindTexture(GL_TEXTURE_2D, 0);
+    glTextureStorage2D(id_, 1, internalformat_, width_, height_);
 }
 
 
