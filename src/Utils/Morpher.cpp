@@ -156,10 +156,7 @@ void Morpher::update(const Texture2D& mixmap) {
     set_viewport(0, 0, inverse_map_size, inverse_map_size);
 
     glUseProgram(warp_inverter_.id());
-    warp_inverter_["resolution"] = glm::vec2((float)inverse_map_size);
-
     glBindTextureUnit(0, mixmap.id());
-
     glBindFramebuffer(GL_FRAMEBUFFER, inverter_fbo_.id());
     for(int i = 0; i < materials_.size(); i++){
         for(int j = 0; j < materials_.size(); j++){
@@ -175,10 +172,9 @@ void Morpher::update(const Texture2D& mixmap) {
         }
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glUseProgram(0);
-
     glBindTextureUnit(0, 0);
     glBindTextureUnit(1, 0);
+    glUseProgram(0);
 
     restore_viewport();
 }
@@ -217,6 +213,7 @@ void Morpher::init_shaders() {
     }
     renderer_["hfs"] = height_factors;
     renderer_["numMaterials"] = (GLint)num_materials();
+    warp_inverter_["resolution"] = glm::vec2((float)inverse_map_size);
 }
 
 // void Morpher::updateInverse(SPtr<FBO> inv, SPtr<WarpgridTexture> warpmap, int channel, bool reverse){
