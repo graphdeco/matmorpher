@@ -98,7 +98,7 @@ static void resample_CDF(const std::vector<double>& cdf, std::vector<double>& re
         resampled[i] = interp_cs.find_value(double(i) / double(new_size));
 }
 
-// input : [0,1], output : [0,1]
+// input: [0,1], output: [0,1]
 static void compute_inverse_CDF(std::vector<double>& cdf, std::vector<double>& inv_cdf)
 {
     size_t n = cdf.size();

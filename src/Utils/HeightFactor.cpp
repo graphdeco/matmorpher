@@ -32,7 +32,7 @@ static void normalize_table(
     int tab_min_index = std::distance(input.begin(), std::min_element(input.begin(), input.end()));
     hf = max_radius * tab_min_index / depth;
     
-    // optionnal : normalize and show input
+    // optionnal: normalize and show input
     float min = input[tab_min_index];
     
     for (int i = 0; i < input.size(); i++) {
@@ -113,15 +113,15 @@ float compute_height_factor(const Material& mat) {
     glBindTextureUnit(3, mat.hmr().id());
     glBindTextureUnit(4, mat.normal().id());
 
-    // Step 0 : compute gradients
+    // Step 0: compute gradients
     compute_shader["step_"] = 0;
     glDispatchCompute(compute_table_width, compute_table_height, 1);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
-    // Step 1 : compute normal table
+    // Step 1: compute normal table
     compute_shader["step_"] = 1;
     glDispatchCompute(compute_table_width, compute_table_height, depth);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
-    // Step 2 : compute diff table
+    // Step 2: compute diff table
     compute_shader["step_"] = 2;
     glDispatchCompute(compute_table_width, compute_table_height, depth);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
