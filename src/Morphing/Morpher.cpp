@@ -216,7 +216,7 @@ void Morpher::setup_gbuffer() {
     glNamedFramebufferDrawBuffers(gbuffer_fbo_.id(), 8, bufs);
 }
 
-void Morpher::update(const Texture2D& mixmap) {
+void Morpher::update(const Texture& mixmap) {
     static Plane plane128(128);
 
     set_viewport(0, 0, inverse_map_size, inverse_map_size);
@@ -243,7 +243,7 @@ void Morpher::update(const Texture2D& mixmap) {
     restore_viewport();
 }
 
-void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
+void Morpher::draw(const PatchedMesh& mesh, const Texture& mixmap) const {
     glEnable(GL_DEPTH_TEST);
 
     GLint draw_fbo = 0, read_fbo = 0;

@@ -32,8 +32,8 @@ Pencil::Pencil(int width, int height)
     pencil_program_["material"] = material_index_;
 }
 
-Texture2D& Pencil::texture() const {
-    return dynamic_cast<Texture2D&>(front_buffer_->color(0));
+Texture& Pencil::texture() const {
+    return front_buffer_->color(0);
 }
 
 void Pencil::draw() {

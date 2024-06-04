@@ -16,7 +16,7 @@ public:
     GLsizei width() const { return width_; }
     GLsizei height() const { return height_; }
     void update(float mouseX, float mouseY);
-    Texture2D& texture() const;
+    Texture& texture() const;
     void set_global_value(const std::vector<float>& vals);
     int selected_material() const { return material_index_; }
     void select_material(int index);

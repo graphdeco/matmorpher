@@ -45,8 +45,8 @@ public:
 class Morpher {
 public:
     Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsizei height);
-    void update(const Texture2D& mixmap);
-    void draw(const PatchedMesh& mesh, const Texture2D& mixmap) const;
+    void update(const Texture& mixmap);
+    void draw(const PatchedMesh& mesh, const Texture& mixmap) const;
     size_t num_materials() const { return mat_names_.size(); }
     const std::string& material_name(int i) const { return mat_names_.at(i); }
     const FBO& gbuffer() const { return gbuffer_fbo_; }

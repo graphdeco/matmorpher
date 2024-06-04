@@ -77,10 +77,6 @@ void RenderView::on_scroll(double xoffset, double yoffset) {
     camera.zoom(static_cast<float>(yoffset));
 }
 
-static Texture2D& t2d(Texture& tex) {
-    return *dynamic_cast<Texture2D*>(&tex);
-}
-
 void RenderView::draw() {
     glViewport(x(), y(), width(), height());
     
