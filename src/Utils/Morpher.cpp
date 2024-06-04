@@ -63,7 +63,7 @@ WarpgridTexture::WarpgridTexture(const fs::path path)
     GLsizei nvertices;
     file >> nvertices;
 
-    GLsizei width = floorSqrt(nvertices);
+    GLsizei width = isqrt(nvertices);
     GLsizei height = width;
 
     std::cout << "Loading warp grid of size "

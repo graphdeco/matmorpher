@@ -46,7 +46,7 @@ ComputeShader::ComputeShader(const std::string path)
 
 
 static void get_divisors(int n, std::set<int>& divs){
-    int r = floorSqrt(n) + 1;
+    int r = isqrt(n) + 1;
     for(int i = 1; i < r; i++){
         if(n % i == 0) {
             divs.insert(i);

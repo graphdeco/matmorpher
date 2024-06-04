@@ -1,11 +1,90 @@
 #include <numeric>
+#include <utility>
+#include <vector>
+#include <algorithm>
+#include <stdexcept>
+#include <string>
+#include <math.h>
+#include <functional>
 
 #include "Gaussianize.hpp"
 #include "MathUtils.hpp"
 #include "ComputeShader.hpp"
 
 
-static void resampleCDF(const std::vector<double>& cdf, std::vector<double>& resampled)
+//
+// https://bulldozer00.blog/2016/05/10/linear-interpolation-in-c/
+//
+class Interpolator {
+public:
+    //On construction, we take in a vector of data point pairs
+    //that represent the line we will use to interpolate
+    Interpolator(const std::vector<std::pair<double, double>>& points) : _points(points)
+    {
+        //Defensive programming. Assume the caller has not sorted the table in
+        //in ascending order
+        std::sort(_points.begin(), _points.end());
+
+        //Ensure that no 2 adjacent x values are equal,
+        //lest we try to divide by zero when we interpolate.
+        const double EPSILON{ 1.0E-8 };
+        for (std::size_t i = 1; i < _points.size(); ++i) {
+            double deltaX{ std::abs(_points[i].first - _points[i - 1].first) };
+            if (deltaX < EPSILON) {
+                std::string err{ "Potential Divide By Zero: Points " +
+                  std::to_string(i - 1) + " And " +
+                  std::to_string(i) + " Are Too Close In Value" };
+                throw std::range_error(err);
+            }
+        }
+    }
+
+    //Computes the corresponding Y value 
+    //for X using linear interpolation
+    double find_value(double x) const {
+        //Define a lambda that returns true if the x value
+        //of a point pair is < the caller's x value
+        auto lessThan =
+            [](const std::pair<double, double>& point, double x)
+        {return point.first < x; };
+
+        //Find the first table entry whose value is >= caller's x value
+        auto iter =
+            std::lower_bound(_points.cbegin(), _points.cend(), x, lessThan);
+
+        //If the caller's X value is greater than the largest
+        //X value in the table, we can't interpolate.
+        if (iter == _points.cend()) {
+            return (_points.cend() - 1)->second;
+        }
+
+        //If the caller's X value is less than the smallest X value in the table,
+        //we can't interpolate.
+        if (iter == _points.cbegin() && x <= _points.cbegin()->first) {
+            return _points.cbegin()->second;
+        }
+
+        //We can interpolate!
+        double upperX{ iter->first };
+        double upperY{ iter->second };
+        double lowerX{ (iter - 1)->first };
+        double lowerY{ (iter - 1)->second };
+
+        double deltaY{ upperY - lowerY };
+        double deltaX{ upperX - lowerX };
+
+        return lowerY + ((x - lowerX) / deltaX) * deltaY;
+    }
+
+private:
+    //Our container of (x,y) data points
+    //std::pair::<double, double>.first = x value
+    //std::pair::<double, double>.second = y value
+    std::vector<std::pair<double, double>> _points;
+};
+
+
+static void resample_CDF(const std::vector<double>& cdf, std::vector<double>& resampled)
 {
     size_t orig_size = cdf.size();
     size_t new_size = resampled.size();
@@ -16,11 +95,11 @@ static void resampleCDF(const std::vector<double>& cdf, std::vector<double>& res
     Interpolator interp_cs{points};
     std::vector<double> upsampled_cs(new_size, 0);
     for (unsigned int i = 0; i < new_size; i++)
-        resampled[i] = interp_cs.findValue(double(i) / double(new_size));
+        resampled[i] = interp_cs.find_value(double(i) / double(new_size));
 }
 
 // input : [0,1], output : [0,1]
-static void computeInverseCDF(std::vector<double>& cdf, std::vector<double>& inv_cdf)
+static void compute_inverse_CDF(std::vector<double>& cdf, std::vector<double>& inv_cdf)
 {
     size_t n = cdf.size();
     int last_c = -1;
@@ -100,12 +179,12 @@ std::pair<TexPtr, TexPtr> gaussianize(const Texture& image, bool ycbcr) {
 
     for (int k = 0; k < 3; k++) {
         std::vector<double> resampled_cdf(cdfWidth, 0);
-        resampleCDF(cdfDataPerChannel[k], resampled_cdf);
+        resample_CDF(cdfDataPerChannel[k], resampled_cdf);
         for (size_t i = 0; i < cdfWidth; i++)
-            cdfDataResampled[i + k * cdfWidth] = invCDFTruncated(static_cast<float>(resampled_cdf[i]), 0.5f, 1.0f / 6.0f);
+            cdfDataResampled[i + k * cdfWidth] = invCDF_truncated(static_cast<float>(resampled_cdf[i]), 0.5f, 1.0f / 6.0f);
 
         std::vector<double> inv_cdf_64(resampled_cdf.size(), 0);
-        computeInverseCDF(resampled_cdf, inv_cdf_64);
+        compute_inverse_CDF(resampled_cdf, inv_cdf_64);
         std::vector<float> inv_cdf(inv_cdf_64.size(), 0.f);
         for(unsigned int i = 0; i < inv_cdf.size(); i++)
             inv_cdf[i] = static_cast<float>(inv_cdf_64[i]);

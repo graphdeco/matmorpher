@@ -158,7 +158,7 @@ void MainWindow::gui() {
     for(int i = 0; i < morpher_.num_materials(); i++){
         std::string id = morpher_.material(i).name();
         if(ImGui::SliderFloat(id.c_str(), &interp_values_[i], 0.0f, 1.0f, "%.3f")) {
-            remapValues(interp_values_, i, 0.f, 1.f, 1.f, 1e-3f, 10);
+            remap_values_01(interp_values_, i, 1e-3f, 10);
             pencil.set_global_value(interp_values_);
         }
     }

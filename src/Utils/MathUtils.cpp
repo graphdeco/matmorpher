@@ -1,16 +1,47 @@
+#include <numeric>
+#include <vector>
+#include <iostream>
+
 #include "MathUtils.hpp"
 
-int floorSqrt(int x) {
-    if (x == 0 || x == 1)
+int isqrt(int x) {
+    if (x <= 1)
         return x;
     int i = 1;
-    while (i*i <= x) {
+    while (i*i <= x)
         i++;
-    }
     return i - 1;
 }
 
-float Erf(float x) {
+void remap_values_01(
+    std::vector<float>& values,
+    unsigned int fixed_index,
+    float error, int max_iters
+) {
+    for(int iter = 0; iter < max_iters; iter++) {
+        float sum = std::accumulate(values.begin(), values.end(), 0.f);
+        if(std::abs(sum - 1.f) <= error) return;
+
+        int count = 0;
+        for(unsigned int i = 0; i < values.size(); i++){
+            if(i == fixed_index) continue;
+            float v = values[i];
+            if((sum > 1.f && v > 0.f) ||
+               (sum < 1.f && v < 1.f)){
+                count++;
+            }
+        }
+
+        float adjust = (1.f - sum) / static_cast<float>(count);
+        for(unsigned int i = 0; i < values.size(); i++){
+            if(i == fixed_index) continue;
+            float new_val = values[i] + adjust;
+            values[i] = clamp(new_val, 0.f, 1.f);
+        }
+    }
+}
+
+static float _erf(float x) {
     // Save the sign of x
     float sign = 1.f;
     if (x < 0)
@@ -25,7 +56,7 @@ float Erf(float x) {
     return sign * y;
 }
 
-float ErfInv(float x) {
+static float erf_inv(float x) {
     float w, p;
     w = -logf((1.0f - x) * (1.0f + x));
     if (w < 5.000000f)
@@ -58,43 +89,21 @@ float ErfInv(float x) {
 }
 
 float CDF(float x, float mu, float sigma) {
-    float U = 0.5f * (1 + Erf((x-mu)/(sigma*sqrtf(2.0f))));
+    float U = 0.5f * (1 + _erf((x-mu)/(sigma*sqrtf(2.0f))));
     return U;
 }
 
 float invCDF(float U, float mu, float sigma) {
-    float x = sigma*sqrtf(2.0f) * ErfInv(2.0f*U-1.0f) + mu;
+    float x = sigma*sqrtf(2.0f) * erf_inv(2.0f*U-1.0f) + mu;
     return x;
 }
 
-float CDFTruncated(float x, float mu, float sigma) {
-    float U = 0.5f * (1 + Erf((x - mu) / (sigma * sqrtf(2.0f))) / Erf(1 / (2.0f * sigma * sqrtf(2.0f))));
+float CDF_truncated(float x, float mu, float sigma) {
+    float U = 0.5f * (1 + _erf((x - mu) / (sigma * sqrtf(2.0f))) / _erf(1 / (2.0f * sigma * sqrtf(2.0f))));
     return U;
 }
 
-float invCDFTruncated(float U, float mu, float sigma) {
-    float x = sigma * sqrtf(2.0f) * ErfInv((2.0f * U - 1.0f) * Erf(1 / (2.0f * sigma * sqrtf(2.0f)))) + mu;
+float invCDF_truncated(float U, float mu, float sigma) {
+    float x = sigma * sqrtf(2.0f) * erf_inv((2.0f * U - 1.0f) * _erf(1 / (2.0f * sigma * sqrtf(2.0f)))) + mu;
     return x;
-}
-
-float soft_clipping(float x, float W) {
-    if (x > 0.5f)
-        return 1 - soft_clipping(1 - x, W);
-    else
-    {
-        if (x >= (2.0f - W) / 4.0f)
-            return (x - 1.0f / 2.0f) / W + 1.0f / 2.0f;
-        else
-        {
-            if (W >= 2.0f / 3.0f)
-                return 8.0f * (1.0f / W - 1.0f) * powf(x / (2.0f - W), 2.0f)  + (3.0f - 2.0f / W) * x / (2.0f - W);
-            else
-            {
-                if (x >= (2.0f - 3.0f * W) / 4.0f)
-                    return powf((x - (2.0f - 3.0f * W) / 4.0f) / W, 2.0f);
-                else
-                    return -1.0f;
-            }
-        }
-    }
 }
