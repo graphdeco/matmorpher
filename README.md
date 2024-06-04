@@ -3,8 +3,9 @@
 ## Dependencies
 
 Install `vcpkg` for dependencies managment and install the following libraries:
-```
-.\vcpkg.exe install glfw3 --triplet x64-windows
+
+```bash
+vcpkg.exe install glfw3 --triplet x64-windows
 ```
 
 ## Compile and run
