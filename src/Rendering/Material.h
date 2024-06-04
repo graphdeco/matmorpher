@@ -2,13 +2,19 @@
 
 #include <memory>
 #include <string>
+#include <filesystem>
 #include "Texture.h"
 
+namespace fs = std::filesystem;
+
 class Material {
-private:
-    const std::string path_;
+protected:
+    const std::string name_;
+    const fs::path path_;
 
 public:
+    static const fs::path materialsBasePath;
+
     std::shared_ptr<Texture> color;
     // std::shared_ptr<Texture> height;
     // std::shared_ptr<Texture> metallic;
@@ -16,6 +22,7 @@ public:
     // std::shared_ptr<Texture> roughness;
     std::shared_ptr<Texture> hmr;
 
-    Material(const std::string path);
-    std::string path() const { return path_; }
+    Material(const std::string name);
+    std::string name() const { return name_; }
+    fs::path path() const { return path_; }
 };

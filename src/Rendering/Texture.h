@@ -5,6 +5,9 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <string>
 #include <optional>
+#include <filesystem>
+
+namespace fs = std::filesystem;
 
 class Texture {
 protected:
@@ -25,54 +28,54 @@ class Texture8 : public Texture {
 protected:
     int nrChannels_;
 public:
-    Texture8(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip=false);
+    Texture8(const fs::path path, GLenum internalformat, GLenum format, GLenum type, bool flip=false);
 };
 
 class Texture16 : public Texture {
 protected:
     int nrChannels_;
 public:
-    Texture16(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip=false);
+    Texture16(const fs::path path, GLenum internalformat, GLenum format, GLenum type, bool flip=false);
 };
 
 
 class ColorMap : public Texture8 {
 public:
-    ColorMap(const std::string path)
+    ColorMap(const fs::path path)
     : Texture8(path, GL_RGBA8, GL_RGB, GL_UNSIGNED_BYTE, true) {}
 };
 
 class HeightMap : public Texture16 {
 public:
-    HeightMap(const std::string path)
+    HeightMap(const fs::path path)
     : Texture16(path, GL_R16, GL_RED, GL_UNSIGNED_SHORT, true) {}
 };
 
 class MetallicMap : public Texture8 {
 public:
-    MetallicMap(const std::string path)
+    MetallicMap(const fs::path path)
     : Texture8(path, GL_R8, GL_RED, GL_UNSIGNED_BYTE, true) {}
 };
 
 class NormalMap : public Texture8 {
 public:
-    NormalMap(const std::string path)
+    NormalMap(const fs::path path)
     : Texture8(path, GL_RGBA8, GL_RGB, GL_UNSIGNED_BYTE, true) {}
 };
 
 class RoughnessMap : public Texture8 {
 public:
-    RoughnessMap(const std::string path)
+    RoughnessMap(const fs::path path)
     : Texture8(path, GL_R8, GL_RED, GL_UNSIGNED_BYTE, true) {}
 };
 
 class HeightMetallicRoughnessMaps : public Texture16 {
 public:
-    HeightMetallicRoughnessMaps(const std::string path)
+    HeightMetallicRoughnessMaps(const fs::path path)
     : Texture16(path, GL_RGB16, GL_RGB, GL_UNSIGNED_SHORT, true) {}
 };
 
 class WarpgridTexture : public Texture {
 public:
-    WarpgridTexture(const std::string path);
+    WarpgridTexture(const fs::path path);
 };

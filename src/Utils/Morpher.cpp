@@ -10,14 +10,14 @@
 #include <vector>
 
 
-MorphableMaterial::MorphableMaterial(const std::string path)
-: Material(path) {
+MorphableMaterial::MorphableMaterial(const std::string name)
+: Material(name) {
     static Gaussianizer gaussianizer;
     static HeightFactor heightFactorCompute;
     static NormalDetails normalDetailsCompute;
 
     auto startTime = std::chrono::system_clock::now();
-    std::cout << "Gaussianizing " << path << std::endl;
+    std::cout << "Gaussianizing " << name << std::endl;
     
     auto res = gaussianizer.gaussianize(color);
     gcolor = res.first;
@@ -29,7 +29,7 @@ MorphableMaterial::MorphableMaterial(const std::string path)
 
 
     startTime = std::chrono::system_clock::now();
-    std::cout << "Computing height factor for " << path << std::endl;
+    std::cout << "Computing height factor for " << name_ << std::endl;
     
     heightFactor = heightFactorCompute.run(*this);
 
@@ -39,7 +39,7 @@ MorphableMaterial::MorphableMaterial(const std::string path)
 
 
     startTime = std::chrono::system_clock::now();
-    std::cout << "Computing normal details for " << path << std::endl;
+    std::cout << "Computing normal details for " << name_ << std::endl;
     
     detailNormal = normalDetailsCompute.run(normal, hmr, heightFactor);
 
@@ -55,28 +55,29 @@ static Pair P(int i, int j){
 static const GLuint inverseSize = 256;
 static const int maxNumOfMaterials = 4;
 
-Morpher::Morpher(const std::vector<std::string>& paths)
+Morpher::Morpher(const std::vector<std::string>& matNames)
 : renderer_(1024, 1024, GL_RGBA32F, GL_RGB, GL_FLOAT)
 {
-    if(paths.size() > maxNumOfMaterials) {
+    if(matNames.size() > maxNumOfMaterials) {
         std::cerr << "Cannot handle more than " << maxNumOfMaterials << " materials" << std::endl;
         throw std::runtime_error("Too many materials");
     }
 
-    for(const std::string& path : paths){
-        mats_.emplace_back(path);
+    for(const std::string& name : matNames){
+        mats_.emplace_back(name);
     }
 
-    for(int i = 0; i < paths.size()-1; i++){
-        for(int j = i+1; j < paths.size(); j++){
-            const std::string& pi = paths[i];
-            const std::string& pj = paths[j];
-            warpmaps.emplace(P(i, j), std::make_shared<WarpgridTexture>("warp_" + pi + "_" + pj + ".txt"));
+    for(int i = 0; i < matNames.size()-1; i++){
+        for(int j = i+1; j < matNames.size(); j++){
+            const std::string& ni = matNames[i];
+            const std::string& nj = matNames[j];
+            fs::path path = Material::materialsBasePath / ("warp_" + ni + "_" + nj + ".txt");
+            warpmaps.emplace(P(i, j), std::make_shared<WarpgridTexture>(path));
         }
     }
 
-    for(int i = 0; i < paths.size(); i++){
-        for(int j = 0; j < paths.size(); j++){
+    for(int i = 0; i < matNames.size(); i++){
+        for(int j = 0; j < matNames.size(); j++){
             if(i == j) continue;
             warpInverses_.emplace(P(i, j), std::make_shared<FBO>(inverseSize, inverseSize, GL_RGBA32F, GL_RGB, GL_FLOAT));
         }

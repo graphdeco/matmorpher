@@ -27,7 +27,7 @@ public:
     SPtr<Texture> detailNormal;
     float heightFactor;
 
-    MorphableMaterial(const std::string path);
+    MorphableMaterial(const std::string name);
 };
 
 class Morpher {
@@ -45,7 +45,7 @@ private:
 public:
     std::map<Pair, SPtr<WarpgridTexture>> warpmaps;
 
-    Morpher(const std::vector<std::string>& paths);
+    Morpher(const std::vector<std::string>& matNames);
     void update(SPtr<Texture> mixmap);
     void bindTextures(SPtr<Texture> mixmap) const;
     int numMaterials() const { return mats_.size(); }

@@ -150,7 +150,7 @@ void MainWindow::gui() {
     morpher_.renderer().setBool("useLinear", useLinear);
 
     for(int i = 0; i < morpher_.numMaterials(); i++){
-        std::string id = morpher_.material(i).path();
+        std::string id = morpher_.material(i).name();
         if(ImGui::SliderFloat(id.c_str(), &interpValues_[i], 0.0f, 1.0f, "%.3f")) {
             updateInterpolationValue(i);
         }
@@ -159,7 +159,7 @@ void MainWindow::gui() {
     ImGui::Text("Pencil:");
     static int pencilMat = 1;
     for(int i = 0; i < morpher_.numMaterials(); i++){
-        std::string id = "add " + morpher_.material(i).path();
+        std::string id = "add " + morpher_.material(i).name();
         ImGui::RadioButton(id.c_str(), &pencilMat, i);
     }
     pencil.setCurrentMaterial(pencilMat);

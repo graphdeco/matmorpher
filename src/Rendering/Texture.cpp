@@ -62,7 +62,7 @@ Texture::Texture(int width, int height, GLenum internalformat, GLenum format, GL
 }
 
 
-Texture8::Texture8(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip)
+Texture8::Texture8(const fs::path path, GLenum internalformat, GLenum format, GLenum type, bool flip)
 : Texture() {
     if(!std::filesystem::exists(path)){
         std::cerr << "Couldn't find texture " << path << std::endl;
@@ -70,7 +70,7 @@ Texture8::Texture8(const std::string path, GLenum internalformat, GLenum format,
     }
     std::cout << "Loading 8bit image " << path << std::endl;
     stbi_set_flip_vertically_on_load(flip);
-    unsigned char* data = stbi_load(path.c_str(), &width_, &height_, &nrChannels_, 0);
+    unsigned char* data = stbi_load(path.string().c_str(), &width_, &height_, &nrChannels_, 0);
     if (data){
         glBindTexture(GL_TEXTURE_2D, id_);
         glTexImage2D(GL_TEXTURE_2D, 0, internalformat, width_, height_, 0, format, type, data);
@@ -82,7 +82,7 @@ Texture8::Texture8(const std::string path, GLenum internalformat, GLenum format,
     stbi_set_flip_vertically_on_load(false);
 }
 
-Texture16::Texture16(const std::string path, GLenum internalformat, GLenum format, GLenum type, bool flip)
+Texture16::Texture16(const fs::path path, GLenum internalformat, GLenum format, GLenum type, bool flip)
 : Texture() {
     if(!std::filesystem::exists(path)){
         std::cerr << "Couldn't find texture " << path << std::endl;
@@ -90,7 +90,7 @@ Texture16::Texture16(const std::string path, GLenum internalformat, GLenum forma
     }
     std::cout << "Loading 16bit image " << path << std::endl;
     stbi_set_flip_vertically_on_load(flip);
-    unsigned short* data = stbi_load_16(path.c_str(), &width_, &height_, &nrChannels_, 0);
+    unsigned short* data = stbi_load_16(path.string().c_str(), &width_, &height_, &nrChannels_, 0);
     if (data){
         glBindTexture(GL_TEXTURE_2D, id_);
         glTexImage2D(GL_TEXTURE_2D, 0, internalformat, width_, height_, 0, format, type, data);
@@ -103,7 +103,7 @@ Texture16::Texture16(const std::string path, GLenum internalformat, GLenum forma
 }
 
 
-WarpgridTexture::WarpgridTexture(const std::string path)
+WarpgridTexture::WarpgridTexture(const fs::path path)
 : Texture() {
     std::ifstream file(path);
     if(!file.is_open()) {
