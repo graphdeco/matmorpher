@@ -43,6 +43,9 @@ private:
     std::map<std::string, Toggle> toggles_;
     std::vector<float> interp_values_;
 
+    enum Screenshot { full, render, texture };
+    Screenshot screenshot_mode_;
+
     bool toggled(const std::string& name);
 
     RenderView& render_view() const;

@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <filesystem>
 
 class View;
 
@@ -29,10 +30,13 @@ public:
     virtual void on_scroll(double xoffset, double yoffset);
     virtual void on_window_resize(int width, int height);
 
-    // void saveScreenshot(const std::string filename,
-    //                     int bottomLeftX, int bottomLeftY,
-    //                     int width, int height) const;
-    // void saveScreenshot(const std::string filename) const;
+    void save_screenshot(
+        const std::filesystem::path& path,
+        GLint x,
+        GLint y,
+        GLsizei width,
+        GLsizei height
+    );
 
 protected:
     GLFWwindow* handle_;

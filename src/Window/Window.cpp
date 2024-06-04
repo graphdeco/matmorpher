@@ -7,6 +7,7 @@
 #include "View.h"
 
 #include <iostream>
+#include <filesystem>
 
 #define STBI_MSC_SECURE_CRT
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -70,6 +71,27 @@ void Window::on_scroll(double xoffset, double yoffset) {
 void Window::on_window_resize(int width, int height) {
     width_ = width;
     height_ = height;
+}
+
+void Window::save_screenshot(
+    const std::filesystem::path& path,
+    GLint x,
+    GLint y,
+    GLsizei width,
+    GLsizei height
+) {
+    GLsizei nr_channels = 3;
+    GLsizei stride = nr_channels * width;
+    stride += (stride % 4) ? (4 - stride % 4) : 0;
+    GLsizei buffer_size = stride * height;
+    std::vector<char> buffer(buffer_size);
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    glReadBuffer(GL_FRONT);
+    glReadPixels(x, y, width, height, GL_RGB, GL_UNSIGNED_BYTE, buffer.data());
+    stbi_flip_vertically_on_write(true);
+    stbi_write_png(path.string().c_str(), width, height, nr_channels, buffer.data(), stride);
+    stbi_flip_vertically_on_write(false);
+     std::cout << "Saved screenshot in " << path << std::endl;
 }
 
 // void Window::saveScreenshot(const std::string filename,
