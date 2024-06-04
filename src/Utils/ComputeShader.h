@@ -9,8 +9,8 @@ private:
     int localX_, localY_, localZ_;
     int workgroupsX_, workgroupsY_, workgroupsZ_;
     bool configured_;
-public:
 
+public:
     ComputeShader(const std::string path);
     void configure(int sizeX, int sizeY, int sizeZ);
     void dispatch() const;

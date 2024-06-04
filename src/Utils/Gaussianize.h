@@ -5,18 +5,13 @@
 #include "Rendering/Program.h"
 #include "Rendering/Texture.h"
 
-#include <iostream>
-#include <numeric>
-#include <chrono>
+using TexPtr = std::shared_ptr<Texture>;
 
 class Gaussianizer {
 private:
-    template<typename T>
-    using SPtr = std::shared_ptr<T>;
-
     Program compute_;
 
 public:
     Gaussianizer();
-    std::pair<SPtr<Texture>, SPtr<Texture>> gaussianize(std::shared_ptr<Texture> image, bool ycbcr=false) const;
+    std::pair<TexPtr, TexPtr> run(TexPtr image, bool ycbcr=false) const;
 };

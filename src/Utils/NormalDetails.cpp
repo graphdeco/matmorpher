@@ -7,11 +7,7 @@ NormalDetails::NormalDetails()
 
 }
 
-std::shared_ptr<Texture> NormalDetails::run(
-    std::shared_ptr<Texture> normal,
-    std::shared_ptr<Texture> hmr,
-    float hf) const {
-
+TexPtr NormalDetails::run(TexPtr normal, TexPtr hmr, float hf) const {
     if(hmr->width() != normal->width() || hmr->height() != normal->height()){
         std::cerr << "Height map and normal map don't have the same dimensions" << std::endl;
         throw std::runtime_error("Texture dimension mismatch");

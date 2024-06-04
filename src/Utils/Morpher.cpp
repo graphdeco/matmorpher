@@ -9,42 +9,44 @@
 #include <chrono>
 #include <vector>
 
+namespace chr = std::chrono;
+
 
 MorphableMaterial::MorphableMaterial(const std::string name)
 : Material(name) {
-    static Gaussianizer gaussianizer;
-    static HeightFactor heightFactorCompute;
-    static NormalDetails normalDetailsCompute;
+    chr::system_clock::time_point startTime, endTime;
+    long long duration;
+    const auto startRecording = [&startTime]() {
+        startTime = chr::system_clock::now();
+    };
+    const auto stopRecording = [&startTime, &endTime, &duration]() {
+        endTime = chr::system_clock::now();
+        auto elapsed = endTime - startTime;
+        auto millis = chr::duration_cast<chr::milliseconds>(elapsed);
+        duration = millis.count();
+    };
 
-    auto startTime = std::chrono::system_clock::now();
+    static Gaussianizer gaussianizer; // Lazy initialization of compute shaders
     std::cout << "Gaussianizing " << name << std::endl;
-    
-    auto res = gaussianizer.gaussianize(color);
+    startRecording();
+    auto res = gaussianizer.run(color);
     gcolor = res.first;
     invCDF = res.second;
-    
-    auto endTime = std::chrono::system_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
+    stopRecording();
     std::cout << "Gaussianizing: " << duration << " ms" << std::endl;
 
-
-    startTime = std::chrono::system_clock::now();
+    static HeightFactor heightFactorCompute;
     std::cout << "Computing height factor for " << name_ << std::endl;
-    
+    startRecording();
     heightFactor = heightFactorCompute.run(*this);
-
-    endTime = std::chrono::system_clock::now();
-    duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
+    stopRecording();
     std::cout << "Height factor: " << heightFactor << " (" << duration << " ms)" << std::endl;
 
-
-    startTime = std::chrono::system_clock::now();
+    static NormalDetails normalDetailsCompute;
     std::cout << "Computing normal details for " << name_ << std::endl;
-    
+    startRecording();
     detailNormal = normalDetailsCompute.run(normal, hmr, heightFactor);
-
-    endTime = std::chrono::system_clock::now();
-    duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
+    stopRecording();
     std::cout << "Normal details: " << duration << " ms" << std::endl;
 }
 

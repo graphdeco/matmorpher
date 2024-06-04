@@ -1,5 +1,6 @@
 #include "Gaussianize.h"
 #include "MathUtils.h"
+#include <numeric>
 
 Gaussianizer::Gaussianizer() {
     compute_.addShader("../src/Shaders/gaussianize.comp", GL_COMPUTE_SHADER);
@@ -45,10 +46,7 @@ static const GLsizei histWidth = 256;
 static const GLsizei histHeight = 3;
 static const GLsizei cdfWidth = 4096;
 
-template<typename T>
-using SPtr = std::shared_ptr<T>;
-
-std::pair<SPtr<Texture>, SPtr<Texture>> Gaussianizer::gaussianize(SPtr<Texture> image, bool ycbcr) const {
+std::pair<TexPtr, TexPtr> Gaussianizer::run(TexPtr image, bool ycbcr) const {
     Texture histogram(histWidth, histHeight, GL_R32I);
     Texture cdf(cdfWidth, histHeight, GL_R32F);
     auto gaussianized = std::make_shared<Texture>(image->width(), image->height(), GL_RGBA32F);

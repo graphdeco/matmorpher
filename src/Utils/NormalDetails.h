@@ -5,6 +5,7 @@
 #include "Morpher.h"
 #include <memory>
 
+using TexPtr = std::shared_ptr<Texture>;
 
 class NormalDetails {
 private:
@@ -12,8 +13,5 @@ private:
 
 public:
     NormalDetails();
-    std::shared_ptr<Texture> run(
-        std::shared_ptr<Texture> normal,
-        std::shared_ptr<Texture> height,
-        float hf) const;
+    TexPtr run(TexPtr normal, TexPtr height, float hf) const;
 };
