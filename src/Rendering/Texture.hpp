@@ -18,6 +18,7 @@ protected:
     virtual ~Texture();
 
 public:
+    GLuint id() const { return id_; }
     GLenum target() const { return target_; }
 };
 
@@ -31,7 +32,6 @@ protected:
 public:
     Texture2D(GLsizei width, GLsizei height, GLenum internalformat);
 
-    GLuint id() const { return id_; }
     GLsizei width() const { return width_; }
     GLsizei height() const { return height_; }
     GLenum internalformat() const { return internalformat_; }
