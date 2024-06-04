@@ -94,24 +94,3 @@ void Window::save_screenshot(
      std::cout << "Saved screenshot in " << path << std::endl;
 }
 
-// void Window::saveScreenshot(const std::string filename,
-//                         int bottomLeftX, int bottomLeftY,
-//                         int width, int height) const
-// {
-//     GLsizei nrChannels = 3;
-//     GLsizei stride = nrChannels * width;
-//     stride += (stride % 4) ? (4 - stride % 4) : 0;
-//     GLsizei bufferSize = stride * height;
-//     std::vector<char> buffer(bufferSize);
-//     glPixelStorei(GL_PACK_ALIGNMENT, 4);
-//     glReadBuffer(GL_FRONT);
-//     glReadPixels(bottomLeftX, bottomLeftY, width, height, GL_RGB, GL_UNSIGNED_BYTE, buffer.data());
-//     stbi_flip_vertically_on_write(true);
-//     stbi_write_png(filename.c_str(), width, height, nrChannels, buffer.data(), stride);
-// }
-
-// void Window::saveScreenshot(const std::string filename) const {
-//     int width, height;
-//     glfwGetFramebufferSize(handle_, &width, &height);
-//     saveScreenshot(filename, 0, 0, width, height);
-// }
