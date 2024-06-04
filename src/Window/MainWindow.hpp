@@ -15,6 +15,7 @@ public:
     bool use_linear;
     int tess_level;
     bool gui_on;
+    bool show_texture_on_render;
 
     enum Screenshot { 
         full, render, texture

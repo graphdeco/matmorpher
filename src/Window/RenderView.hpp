@@ -23,6 +23,8 @@ public:
     bool show_wireframe;
     bool show_ssao;
     float hf_scale;
+    int texture_shown;
+    bool ssao_enabled;
 
     Program renderer;
     SSAO ssao;

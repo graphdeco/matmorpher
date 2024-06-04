@@ -11,8 +11,13 @@ layout(binding = 2) uniform sampler2D texNoise;
 #define KERNEL_SIZE 64
 
 uniform vec3 samples[KERNEL_SIZE];
-uniform mat4 projection;
 uniform vec2 noiseScale;
+uniform mat4 projection;
+uniform mat4 view;
+
+uniform float radius;
+uniform float bias;
+uniform float power;
 
 void main()
 {
@@ -24,16 +29,12 @@ void main()
     vec3 bitangent = cross(normal, tangent);
     mat3 TBN = mat3(tangent, bitangent, normal);
 
-    const float bias = 0.25;
-    const float radius = 10.;
-
     float occlusion = 0.0;
     for(int i = 0; i < KERNEL_SIZE; i++) {
         // get sample position
-        vec3 samplePos = TBN * samples[i]; // from tangent to view-space
-        samplePos = fragPos + samplePos * radius;
+        vec4 samplePos = view * vec4(fragPos + (TBN * samples[i]) * radius, 1.);
 
-        vec4 offset = vec4(samplePos, 1.0);
+        vec4 offset = samplePos;
         offset      = projection * offset;    // from view to clip-space
         offset.xyz /= offset.w;               // perspective divide
         offset.xyz  = offset.xyz * 0.5 + 0.5; // transform to range 0.0 - 1.0
@@ -44,5 +45,5 @@ void main()
     }
 
     occlusion = 1.0 - (occlusion / float(KERNEL_SIZE));
-    fragColor = pow(occlusion, 4.0);
+    fragColor = pow(occlusion, power);
 }

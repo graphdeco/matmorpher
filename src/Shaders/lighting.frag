@@ -21,9 +21,13 @@ in vec2 texCoords;
 out vec4 fragColor;
 
 uniform bool colorOnly;
+uniform bool colorIsGrayscale;
+
 uniform vec3 camPos;
 
 uniform vec4 backgroundColor;
+
+uniform bool ssaoEnabled;
 
 vec3 worldPos;
 vec2 worldTexCoords;
@@ -128,7 +132,12 @@ void main() {
     }
 
     if(colorOnly){
-        fragColor = vec4(texture(gColor, texCoords).rgb, 1.);
+        vec4 col = texture(gColor, texCoords);
+        if(colorIsGrayscale) {
+            fragColor = vec4(col.rrr, 1.);
+        } else {
+            fragColor = vec4(col.rgb, 1.);
+        }
         return;
     }
 
@@ -189,7 +198,9 @@ void main() {
     vec3 Fr = D * F * Vis / M_PI ;
 
     // Diffuse BRDF
-    diffuseColor *= texture(ssaoTexture, texCoords).r;
+    if(ssaoEnabled) {
+        diffuseColor *= texture(ssaoTexture, texCoords).r;
+    }
     vec3 Fd = diffuseColor * Fr_DisneyDiffuse ( NdotV , NdotL , LdotH , alphaRoughness ) / M_PI ;
 
     // Obtain final intensity as reflectance (BRDF) scaled by the energy of the light (cosine law)

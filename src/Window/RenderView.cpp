@@ -32,7 +32,9 @@ RenderView::RenderView(
     bg_selection(sky),
     show_wireframe(false),
     show_ssao(false),
-    hf_scale(1.f)
+    hf_scale(1.f),
+    texture_shown(-1),
+    ssao_enabled(true)
 {
 
 }
@@ -84,9 +86,10 @@ void RenderView::draw() {
     
     Morpher& morpher = *morpher_;
     glm::mat4 projection = glm::perspective(glm::pi<float>() * 0.25f, aspect(), 0.1f, 100.f);
+    glm::mat4 view = camera.view_matrix();
     morpher["projection"] = projection;
-    morpher["view"] = camera.view_matrix();
-    morpher["showTexture"] = -1;
+    morpher["view"] = view;
+    morpher["showTexture"] = texture_shown;
     morpher["heightFactorScale"] = hf_scale;
     morpher["wireframe"] = show_wireframe;
 
@@ -97,15 +100,27 @@ void RenderView::draw() {
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     const FBO& gbuf = morpher.gbuffer();
-
-    ssao.update(t2d(gbuf.color(0)), t2d(gbuf.color(5)), projection);
+    if(ssao_enabled || show_ssao) {
+        ssao.update(t2d(gbuf.color(0)), t2d(gbuf.color(5)), projection, view);
+    }
 
     renderer["camPos"] = camera.position();
-    renderer["colorOnly"] = show_wireframe || show_ssao;
+    if(show_wireframe || show_ssao || texture_shown != -1) {
+        renderer["colorOnly"] = true;
+    } else {
+        renderer["colorOnly"] = false;
+    }
     if(bg_selection == sky) {
         renderer["backgroundColor"] = sky_color;
     } else {
         renderer["backgroundColor"] = glm::vec4(0.f);
+    }
+    renderer["ssaoEnabled"] = ssao_enabled;
+
+    if(show_ssao) {
+        renderer["colorIsGrayscale"] = true;
+    } else {
+        renderer["colorIsGrayscale"] = false;
     }
 
     glBindTextureUnit(0, gbuf.depth().id());

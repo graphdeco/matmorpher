@@ -497,15 +497,16 @@ void main() {
             case 3: col = getMetallic().rrr; break;
             case 4: col = getNormal()*0.5+0.5; break;
             case 5: col = getRoughness().rrr; break;
+            case 6: col = texture(mixmap, texCoords).rgb; break;
             default: col = vec3(1.,0.,0.);
         }
         outColor = col;
-        return;
+    } else {
+        outColor = getColor();
     }
 
     outWorldPos = worldPos;
     outTexCoords = texCoords;
-    outColor = getColor();
     outMetallic = getMetallic();
     outRoughness = getRoughness();
     outNormal = getNormal();

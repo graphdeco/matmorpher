@@ -52,6 +52,8 @@ void EditorView::draw() {
     
     morpher["showTexture"] = current_shown;
     morpher["wireframe"] = false;
+    morpher["projection"] = glm::mat4(1.f);
+    morpher["view"] = glm::mat4(1.f);
     morpher.draw(plane, pencil->texture());
 
     glBindTextureUnit(0, pencil->texture().id());

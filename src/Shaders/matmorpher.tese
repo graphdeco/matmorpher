@@ -144,10 +144,5 @@ void main(){
 
     worldPos = (model * position).xyz;
 
-    if(showTexture >= 0){
-        gl_Position = position;
-        return;
-    }
-
     gl_Position = projection * view * model * position;
 }

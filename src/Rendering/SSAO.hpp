@@ -13,11 +13,16 @@
 class SSAO
 {
 public:
+    float radius;
+    float bias;
+    float power;
+    
     SSAO(GLsizei width, GLsizei height);
     void update(
         const Texture2D& positions,
         const Texture2D& normals,
-        const glm::mat4& projection
+        const glm::mat4& projection,
+        const glm::mat4& view
     );
     Texture2D& texture() { return *dynamic_cast<Texture2D*>(&blur_fbo_.color(0)); }
     void resize(GLsizei width, GLsizei height);

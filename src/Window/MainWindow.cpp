@@ -33,7 +33,8 @@ MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher)
     screenshot_mode(full),
     use_linear(false),
     gui_on(true),
-    tess_level(16)
+    tess_level(16),
+    show_texture_on_render(false)
 {
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
@@ -258,6 +259,21 @@ void MainWindow::gui() {
     ImGui::RadioButton("mask", texture_shown, 6);
 
     ImGui::SetCursorPos(ImVec2(pos.x, pos.y+h*4.f));
+    
+    if(ImGui::Checkbox("Show on render", &show_texture_on_render));
+    if(show_texture_on_render) {
+        render_view_->texture_shown = *texture_shown;
+    } else {
+        render_view_->texture_shown = -1;
+    }
+
+    ImGui::SeparatorText("SSAO");
+    ImGui::Checkbox("Enable SSAO", &render_view_->ssao_enabled);
+    SSAO& ssao = render_view_->ssao;
+    ImGui::SliderFloat("radius", &ssao.radius, 0.0f, 200.0f, "%.2f");
+    ImGui::SliderFloat("bias", &ssao.bias, 0.0f, 10.0f, "%.2f");
+    ImGui::SliderFloat("power", &ssao.power, 0.0f, 10.0f, "%.1f");
+
 
     ImGui::SeparatorText("Screenshot options");
     ImGui::RadioButton("Full window", (int*)&screenshot_mode, full);

@@ -20,7 +20,10 @@ SSAO::SSAO(GLsizei width, GLsizei height)
     }),
     ssao_fbo_("ssao"),
     blur_fbo_("blur"),
-    noise_texture_(4, 4, GL_RGBA32F)
+    noise_texture_(4, 4, GL_RGBA32F),
+    radius(100.f),
+    bias(0.25f),
+    power(4.f)
 {
     // random floats between [0.0, 1.0]
     std::uniform_real_distribution<float> random_floats(0.f, 1.f);
@@ -75,13 +78,18 @@ SSAO::SSAO(GLsizei width, GLsizei height)
 void SSAO::update(
     const Texture2D& positions,
     const Texture2D& normals,
-    const glm::mat4& projection
+    const glm::mat4& projection,
+    const glm::mat4& view
 ) {
     glBindTextureUnit(0, positions.id());
     glBindTextureUnit(1, normals.id());
     glBindTextureUnit(2, noise_texture_.id());
 
     ssao_renderer_["projection"] = projection;
+    ssao_renderer_["view"] = view;
+    ssao_renderer_["radius"] = radius;
+    ssao_renderer_["bias"] = bias;
+    ssao_renderer_["power"] = power;
 
     glBindFramebuffer(GL_FRAMEBUFFER, ssao_fbo_.id());
     glUseProgram(ssao_renderer_.id());
