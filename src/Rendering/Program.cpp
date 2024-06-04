@@ -65,27 +65,27 @@ std::string Shader::info_log() const {
 }
 
 
-SPtr<Shader> Shader::vert(const fs::path path) {
+SPtr<Shader> Shader::vert(const fs::path& path) {
     return std::make_shared<Shader>(path, GL_VERTEX_SHADER);
 }
 
-SPtr<Shader> Shader::frag(const fs::path path) {
+SPtr<Shader> Shader::frag(const fs::path& path) {
     return std::make_shared<Shader>(path, GL_FRAGMENT_SHADER);
 }
 
-SPtr<Shader> Shader::tese(const fs::path path) {
+SPtr<Shader> Shader::tese(const fs::path& path) {
     return std::make_shared<Shader>(path, GL_TESS_EVALUATION_SHADER);
 }
 
-SPtr<Shader> Shader::tesc(const fs::path path) {
+SPtr<Shader> Shader::tesc(const fs::path& path) {
     return std::make_shared<Shader>(path, GL_TESS_CONTROL_SHADER);
 }
 
-SPtr<Shader> Shader::geom(const fs::path path) {
+SPtr<Shader> Shader::geom(const fs::path& path) {
     return std::make_shared<Shader>(path, GL_GEOMETRY_SHADER);
 }
 
-SPtr<Shader> Shader::comp(const fs::path path) {
+SPtr<Shader> Shader::comp(const fs::path& path) {
     return std::make_shared<Shader>(path, GL_COMPUTE_SHADER);
 }
 

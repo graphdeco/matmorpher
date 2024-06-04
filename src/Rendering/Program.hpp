@@ -30,12 +30,12 @@ public:
 
     std::string info_log() const;
 
-    static SPtr<Shader> vert(const fs::path path);
-    static SPtr<Shader> frag(const fs::path path);
-    static SPtr<Shader> tese(const fs::path path);
-    static SPtr<Shader> tesc(const fs::path path);
-    static SPtr<Shader> geom(const fs::path path);
-    static SPtr<Shader> comp(const fs::path path);
+    static SPtr<Shader> vert(const fs::path& path);
+    static SPtr<Shader> frag(const fs::path& path);
+    static SPtr<Shader> tese(const fs::path& path);
+    static SPtr<Shader> tesc(const fs::path& path);
+    static SPtr<Shader> geom(const fs::path& path);
+    static SPtr<Shader> comp(const fs::path& path);
 
 private:
     GLenum type_;
