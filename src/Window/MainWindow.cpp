@@ -36,9 +36,6 @@ MainWindow::MainWindow(
     interps(materials.size(), 0.f),
     screenshot_mode(full),
     use_linear(false),
-    pencil_mat(1),
-    pencil_incr(0.1f),
-    wrap_pencil(false),
     gui_on(true),
     tess_level(16)
 {
@@ -57,9 +54,6 @@ MainWindow::MainWindow(
 
     interps[0] = 1.f;
     pencil.set_global_value(interps);
-    pencil.select_material(pencil_mat);
-    pencil.set_wrap(wrap_pencil);
-    pencil.set_increment(pencil_incr);
 }
 
 void MainWindow::update() {
@@ -221,18 +215,13 @@ void MainWindow::gui() {
     ImGui::Text("Pencil:");
     for(int i = 0; i < morpher_.num_materials(); i++){
         std::string id = "add " + morpher_.material_name(i);
-        ImGui::RadioButton(id.c_str(), &pencil_mat, i);
+        ImGui::RadioButton(id.c_str(), &editor_view_->pencil_mat, i);
     }
-    pencil.select_material(pencil_mat);
 
     ImGui::Spacing();
 
-    if(ImGui::SliderFloat("Strength", &pencil_incr, Pencil::min_increment, Pencil::max_increment)) {
-        pencil.set_increment(pencil_incr);
-    }
-
-    ImGui::Checkbox("Wrap", &wrap_pencil);
-    pencil.set_wrap(wrap_pencil);
+    ImGui::SliderFloat("Strength", &editor_view_->pencil_incr, Pencil::min_increment, Pencil::max_increment);
+    ImGui::Checkbox("Wrap", &editor_view_->wrap_pencil);
 
     ImGui::Spacing();
 

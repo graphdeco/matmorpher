@@ -14,6 +14,9 @@ public:
 
     int current_shown;
     bool pencil_shown;
+    int pencil_mat;
+    float pencil_incr;
+    bool wrap_pencil;
 
     EditorView(Window* window, float x, float y, float w, float h, Morpher& morpher);
 
@@ -27,7 +30,7 @@ protected:
 
 private:
     friend class MainWindow;
-    
+
     Morpher& morpher_;
 
     float mouse_relX_;

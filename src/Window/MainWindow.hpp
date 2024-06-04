@@ -13,9 +13,6 @@
 class MainWindow : public Window {
 public:
     bool use_linear;
-    int pencil_mat;
-    float pencil_incr;
-    bool wrap_pencil;
     int tess_level;
     bool gui_on;
 

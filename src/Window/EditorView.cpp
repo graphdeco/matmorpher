@@ -14,7 +14,10 @@ EditorView::EditorView(Window* window, float x, float y, float w, float h, Morph
     mouse_relY_(0.f),
     mouse_pressed_(false),
     current_shown(0),
-    pencil_shown(true)
+    pencil_shown(true),
+    pencil_mat(1),
+    pencil_incr(0.1f),
+    wrap_pencil(false)
 {
 
 }
@@ -36,6 +39,10 @@ void EditorView::on_scroll(double xoffset, double yoffset) {
 
 void EditorView::draw() {
     static const PatchedPlane plane(32);
+
+    pencil.select_material(pencil_mat);
+    pencil.set_increment(pencil_incr);
+    pencil.set_wrap(wrap_pencil);
 
     glViewport(x(), y(), width(), height());
 
