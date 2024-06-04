@@ -21,8 +21,7 @@ public:
     void update(
         const Texture& positions,
         const Texture& normals,
-        const glm::mat4& projection,
-        const glm::mat4& view
+        const glm::mat4& projection
     );
     Texture2D& texture() { return *dynamic_cast<Texture2D*>(&blur_fbo_.color(0)); }
     void resize(GLsizei width, GLsizei height);

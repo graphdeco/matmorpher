@@ -78,15 +78,13 @@ SSAO::SSAO(GLsizei width, GLsizei height)
 void SSAO::update(
     const Texture& positions,
     const Texture& normals,
-    const glm::mat4& projection,
-    const glm::mat4& view
+    const glm::mat4& projection
 ) {
     glBindTextureUnit(0, positions.id());
     glBindTextureUnit(1, normals.id());
     glBindTextureUnit(2, noise_texture_.id());
 
     ssao_renderer_["projection"] = projection;
-    // ssao_renderer_["view"] = view;
     ssao_renderer_["radius"] = radius;
     ssao_renderer_["bias"] = bias;
     ssao_renderer_["power"] = power;
