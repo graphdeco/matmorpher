@@ -27,12 +27,9 @@ void remapValues(
     unsigned int index,
     T minValue, T maxValue,
     T targetSum,
-    T error, int maxIters)
-{
-    std::function<void(int)> remap;
-    remap = [&](int iter){
-        if(iter == 0) return;
-
+    T error, int maxIters
+) {
+    for(int iter = 0; iter < maxIters; iter++) {
         T sum = values[0];
         for(unsigned int i = 1; i < values.size(); i++){
             sum += values[i];
@@ -55,11 +52,7 @@ void remapValues(
             T newVal = values[i] + adjust;
             values[i] = clamp(newVal, minValue, maxValue);
         }
-
-        remap(iter-1);
-    };
-
-    remap(maxIters);
+    }
 }
 
 

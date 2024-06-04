@@ -1,11 +1,9 @@
-#include "Gaussianize.h"
-#include "MathUtils.h"
 #include <numeric>
 
-Gaussianizer::Gaussianizer() {
-    compute_.addShader("../src/Shaders/gaussianize.comp", GL_COMPUTE_SHADER);
-    compute_.link();
-}
+#include "Gaussianize.h"
+#include "MathUtils.h"
+#include "ComputeShader.h"
+
 
 static void resampleCDF(const std::vector<double>& cdf, std::vector<double>& resampled)
 {
@@ -21,8 +19,7 @@ static void resampleCDF(const std::vector<double>& cdf, std::vector<double>& res
         resampled[i] = interp_cs.findValue(double(i) / double(new_size));
 }
 
-// input : [0,1]
-// output : [0,1]
+// input : [0,1], output : [0,1]
 static void computeInverseCDF(std::vector<double>& cdf, std::vector<double>& inv_cdf)
 {
     size_t n = cdf.size();
@@ -46,29 +43,34 @@ static const GLsizei histWidth = 256;
 static const GLsizei histHeight = 3;
 static const GLsizei cdfWidth = 4096;
 
-std::pair<TexPtr, TexPtr> Gaussianizer::run(TexPtr image, bool ycbcr) const {
+std::pair<TexPtr, TexPtr> gaussianize(const Texture& image, bool ycbcr) {
+    static ComputeShader compute_shader("../src/Shaders/gaussianize.comp");
+    
     Texture histogram(histWidth, histHeight, GL_R32I);
     Texture cdf(cdfWidth, histHeight, GL_R32F);
-    auto gaussianized = std::make_shared<Texture>(image->width(), image->height(), GL_RGBA32F);
+    auto gaussianized = std::make_shared<Texture>(image.width(), image.height(), GL_RGBA32F);
 
-    compute_.use();
-    compute_.setBool("YCbCr", ycbcr);
+    glUseProgram(compute_shader.id());
 
-    glBindImageTexture(0, image->id(),        0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA8);
+    compute_shader["YCbCr"] = ycbcr;
+
+    if(image.internalformat() != GL_RGBA8) {
+        ERROR("Invalid image format for gaussianizaition");
+    }
+    glBindImageTexture(0, image.id(),         0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA8);
     glBindImageTexture(1, histogram.id(),     0, GL_TRUE, 0, GL_READ_WRITE, GL_R32I);
     glBindImageTexture(2, cdf.id(),           0, GL_TRUE, 0, GL_READ_WRITE, GL_R32F);
     glBindImageTexture(3, gaussianized->id(), 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_RGBA32F);
 
     // init hist and image with zeros
-    compute_.setInt("uStep", 0);
-    glDispatchCompute(image->width()/32, image->height()/32, 1);
+    compute_shader["uStep"] = 0;
+    glDispatchCompute(image.width()/32, image.height()/32, 1);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
     // compute histogram
-    compute_.setInt("uStep", 1);
-    glDispatchCompute(image->width()/32, image->height()/32, 1);
+    compute_shader["uStep"] = 1;
+    glDispatchCompute(image.width()/32, image.height()/32, 1);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
-
 
     // recover histogram on CPU
     GLsizei histSize = histWidth * histHeight;
@@ -84,7 +86,7 @@ std::pair<TexPtr, TexPtr> Gaussianizer::run(TexPtr image, bool ycbcr) const {
     std::vector<std::vector<double>> cdfDataPerChannel(3, std::vector<double>(histWidth, 0));
 
     // normalize cdf
-    double sum = static_cast<double>(image->width() * image->height());
+    double sum = static_cast<double>(image.width() * image.height());
     for (unsigned int i = 0; i < histWidth; i++) {
         for (unsigned int k = 0; k < 3; k++) {
             cdfData[i + k * size_t(histWidth)] /= sum;
@@ -116,16 +118,18 @@ std::pair<TexPtr, TexPtr> Gaussianizer::run(TexPtr image, bool ycbcr) const {
         cdfGPU[i] = static_cast<GLfloat>(cdfDataResampled[i]);
 
     glTextureSubImage2D(cdf.id(), 0, 0, 0, cdfWidth, histHeight, GL_RED, GL_FLOAT, cdfGPU.data());
-    compute_.setInt("cdf_size", cdfWidth);
+    compute_shader["cdf_size"] = cdfWidth;
 
     // gaussianize
-    compute_.setInt("uStep", 2);
-    glDispatchCompute(image->width()/32, image->height()/32, 1);
+    compute_shader["uStep"] = 2;
+    glDispatchCompute(image.width()/32, image.height()/32, 1);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
     // Create the inverse CDF LUT texture
     auto inv_cdf_tex = std::make_shared<Texture>(cdfWidth, histHeight, GL_R32F);
     glTextureSubImage2D(inv_cdf_tex->id(), 0, 0, 0, cdfWidth, histHeight, GL_RED, GL_FLOAT, inv_cdf_LUT.data());
+
+    glUseProgram(0);
 
     return std::make_pair(gaussianized, inv_cdf_tex);
 }

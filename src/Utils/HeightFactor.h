@@ -3,11 +3,4 @@
 #include "ComputeShader.h"
 #include "Rendering/Material.h"
 
-class HeightFactor {
-private:
-    ComputeShader compute_;
-
-public:
-    HeightFactor();
-    float run(const Material& mat);
-};
+float compute_height_factor(const Material& mat);

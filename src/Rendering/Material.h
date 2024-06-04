@@ -7,22 +7,42 @@
 
 namespace fs = std::filesystem;
 
-class Material {
-protected:
-    const std::string name_;
-    const fs::path path_;
+template<typename T>
+using SPtr = std::shared_ptr<T>;
 
+class ColorMap : public Texture8 {
 public:
-    static const fs::path materialsBasePath;
+    ColorMap(const fs::path path) : Texture8(path, GL_RGBA, true) {}
+};
 
-    std::shared_ptr<Texture> color;
-    // std::shared_ptr<Texture> height;
-    // std::shared_ptr<Texture> metallic;
-    std::shared_ptr<Texture> normal;
-    // std::shared_ptr<Texture> roughness;
-    std::shared_ptr<Texture> hmr;
+class NormalMap : public Texture8 {
+public:
+    NormalMap(const fs::path path) : Texture8(path, GL_RGB, true) {}
+};
+
+class HMRMaps : public Texture16 {
+public:
+    HMRMaps(const fs::path path) : Texture16(path, GL_RGB, true) {}
+};
+
+
+class Material {
+public:
+    static const fs::path materials_base_path;
 
     Material(const std::string name);
     std::string name() const { return name_; }
     fs::path path() const { return path_; }
+
+    ColorMap& color() const { return *color_; }
+    NormalMap& normal() const { return *normal_; }
+    HMRMaps& hmr() const { return *hmr_; }
+
+protected:
+    const std::string name_;
+    const fs::path path_;
+
+    SPtr<ColorMap> color_;
+    SPtr<NormalMap> normal_;
+    SPtr<HMRMaps> hmr_;
 };

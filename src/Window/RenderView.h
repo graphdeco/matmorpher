@@ -1,36 +1,40 @@
+#pragma once
+
 #include "View.h"
 #include "Rendering/Mesh.h"
 #include "Rendering/Program.h"
 #include "Rendering/Camera.h"
 #include "Utils/Morpher.h"
+#include "Utils/Pencil.h"
+
+#include <map>
 
 class RenderView : public View {
+public:
+    enum Meshes { plane, sphere };
+
+    RenderView(Window* window, float x, float y, float w, float h, Morpher& morpher, Pencil& pencil);
+
+    void show_wireframe(bool show);
+    void select_mesh(Meshes mesh);
+    Camera& camera() { return camera_; }
+
 private:
-    PatchedPlane planeMesh_ = PatchedPlane(32);
-    PatchedSphere sphereMesh_ = PatchedSphere(64, 64, 1.f);
-    
-    enum RenderMesh;
-    RenderMesh renderedMesh_;
-
-    Camera camera_;
-    bool mousePressed_ = false;
-    int mouseButton_ = -1;
-
-    bool showWireframe_ = false;
-
     Morpher& morpher_;
 
-    void onMouseButton(int button, int action, int mods) override;
-    void onMousePosition(double xpos, double ypos) override;
-    void onScroll(double xoffset, double yoffset) override;
+    bool mouse_pressed_;
+    int mouse_button_;
+    Camera camera_;
 
-public:
-    enum RenderMesh { plane = 0, sphere = 1 };
+    std::map<Meshes, SPtr<PatchedMesh>> meshes_;
+    Meshes current_mesh_;
 
-    RenderView(Window* window, float x, float y, float w, float h, Morpher& morpher);
+    bool show_wireframe_;
+    Pencil& pencil_;
 
-    void draw(SPtr<Texture> mixmap);
-    void showWireframe(bool show);
-    Camera& camera() { return camera_; }
-    void setRenderedMesh(RenderMesh mesh);
+    void on_mouse_button(int button, int action, int mods) override;
+    void on_mouse_position(double xpos, double ypos) override;
+    void on_scroll(double xoffset, double yoffset) override;
+
+    virtual void draw_view() override;
 };

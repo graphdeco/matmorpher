@@ -1,75 +1,89 @@
 #include "Pencil.h"
 #include "MathUtils.h"
+#include "Error.h"
+#include "Viewport.h"
 #include <iostream>
 
 
-Pencil::Pencil(int width, int height) {
-    program_.addShader("../src/Shaders/simple.vert", GL_VERTEX_SHADER);
-    program_.addShader("../src/Shaders/pencil.frag", GL_FRAGMENT_SHADER);
-    program_.onReload = [&](){
-        program_.setVec4("globalVal", glm::vec4(-1.f));
-        setIncrement(increment_);
-        setRadius(radius_);
-        setCurrentMaterial(currMaterial_);
-    };
-    program_.link();
+Pencil::Pencil(int width, int height)
+: pencil_program_({
+        Shader::vert("../src/Shaders/simple.vert"),
+        Shader::frag("../src/Shaders/pencil.frag")
+    }),
+    front_buffer_(new FBO(width, height)),
+    back_buffer_(new FBO(width, height)),
+    drawing_plane_(0),
+    radius_(0.1f),
+    increment_(0.1f),
+    material_index_(1)
+{
+    front_buffer_->add_color(0, GL_RGBA32F);
+    back_buffer_->add_color(0, GL_RGBA32F);
 
-    frontBuffer_ = std::make_unique<FBO>(width, height, GL_RGBA32F, GL_RGBA, GL_FLOAT);
-    backBuffer_  = std::make_unique<FBO>(width, height, GL_RGBA32F, GL_RGBA, GL_FLOAT);
-
-    plane_.setup();
+    pencil_program_["increment"] = increment_;
+    pencil_program_["radius"] = radius_;
+    pencil_program_["material"] = material_index_;
 }
 
 void Pencil::draw() {
-    backBuffer_->bind();
-    glBindTextureUnit(0, frontBuffer_->texture()->id());
-    program_.use();
-    plane_.draw();
-    backBuffer_->unbind();
+    glBindFramebuffer(GL_FRAMEBUFFER, back_buffer_->id());
+    set_viewport(0, 0, back_buffer_->width(), back_buffer_->height());
+    glBindTextureUnit(0, front_buffer_->color(0).id());
+    glUseProgram(pencil_program_.id());
+    drawing_plane_.draw();
+    glUseProgram(0);
+    glBindTextureUnit(0, 0);
+    restore_viewport();
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    backBuffer_.swap(frontBuffer_);
+    back_buffer_.swap(front_buffer_);
 }
 
 void Pencil::update(float mouseX, float mouseY) {
-    program_.setVec2("mousePos", glm::vec2(mouseX, mouseY));
+    pencil_program_["mousePos"] = glm::vec2(mouseX, mouseY);
     draw();
-    if(onUpdate.has_value())
-        onUpdate.value()();
 }
 
-void Pencil::reloadShaders() {
-    program_.reloadShaders();
-    if(onUpdate.has_value())
-        onUpdate.value()();
-}
-
-void Pencil::setGlobalValue(const std::vector<float>& vals){
+void Pencil::set_global_value(const std::vector<float>& vals){
     int n = vals.size();
+    if(n > 4) {
+        ERROR("Pencil does not support more than 4 values.");
+    }
     float v1 = vals[0];
     float v2 = vals[1];
     float v3 = n > 2 ? vals[2] : 0.f;
     float v4 = n > 3 ? vals[3] : 0.f;
-    program_.setVec4("globalVal", glm::vec4(v1,v2,v3,v4));
+    pencil_program_["globalVal"] = glm::vec4(v1,v2,v3,v4);
     draw();
-    program_.setVec4("globalVal", glm::vec4(-1.f));
-    if(onUpdate.has_value())
-        onUpdate.value()();
+    pencil_program_["globalVal"] = glm::vec4(-1.f);
 }
 
-void Pencil::setCurrentMaterial(int id) {
-    program_.setInt("material", id);
+void Pencil::select_material(int index) {
+    if(index >= 4) {
+        ERROR("Pencil does not support more than 4 materials");
+    }
+    material_index_ = index;
+    pencil_program_["material"] = index;
 }
 
-void Pencil::setRadius(float r) {
-    radius_ = clamp(r, minRadius(), maxRadius());
-    program_.setFloat("radius", radius_);
+void Pencil::set_radius(float radius) {
+    radius_ = clamp(radius, min_radius(), max_radius());
+    pencil_program_["radius"] = radius_;
 }
 
-void Pencil::setIncrement(float i){
-    increment_ = clamp(i, minIncrement(), maxIncrement());
-    program_.setFloat("increment", increment_);
+void Pencil::set_increment(float increment){
+    increment_ = clamp(increment, min_increment(), max_increment());
+    pencil_program_["increment"] = increment_;
 }
 
-void Pencil::setWrap(bool wrap){
-    program_.setBool("wrap", wrap);
+void Pencil::set_wrap(bool wrap){
+    pencil_program_["wrap"] = wrap;
+}
+
+void Pencil::reload_shaders() {
+    pencil_program_.reload();
+    pencil_program_["globalVal"] = glm::vec4(-1.f);
+    pencil_program_["increment"] = increment_;
+    pencil_program_["radius"] = radius_;
+    pencil_program_["material"] = material_index_;
 }

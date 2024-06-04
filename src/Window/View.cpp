@@ -8,22 +8,24 @@ View::View(Window* window, float x, float y, float w, float h)
 }
 
 void View::draw() {
-    window_->setViewport(x_, y_, w_, h_);
+    glViewport(x(), y(), width(), height());
+    draw_view();
 }
 
-void View::tryFocus(double xpos, double ypos){
-    focused_ = isIn(xpos, ypos);
+void View::try_focus(double xpos, double ypos){
+    focused_ = is_in(xpos, ypos);
 }
 
 float View::aspect() const {
-    float w = static_cast<float>(w_ * window_->width());
-    float h = static_cast<float>(h_ * window_->height());
+    float w = (float)width();
+    float h = (float)height();
     return w / h;
 }
 
-bool View::isIn(double xpos, double ypos) const {
+bool View::is_in(double xpos, double ypos) const {
     xpos /= window_->width();
     ypos /= window_->height();
+    ypos = 1.0 - ypos;
     return xpos >= x_ && xpos < x_ + w_ &&
             ypos >= y_ && ypos < y_ + h_;
 }

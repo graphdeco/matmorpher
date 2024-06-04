@@ -4,7 +4,6 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <vector>
-#include <memory>
 #include <utility>
 #include <string>
 
@@ -20,38 +19,31 @@ struct Vertex {
 };
 
 class Mesh {
+public:
+    Mesh();
+    ~Mesh();
+    void draw() const;
+
+    virtual glm::mat4 matrix() const;
+
 private:
-    GLuint VAO, VBO, EBO;
-    bool loaded_ = false;
+    GLuint VAO_, VBO_, EBO_;
 
 protected:
     std::vector<Vertex> vertices_;
     std::vector<GLuint> indices_;
 
-    virtual void drawElements() const;
-
-public:
-    
-    Mesh() = default;
-    ~Mesh();
-
     void setup();
-    void draw() const;
-    bool loaded() const {
-        return loaded_;
-    };
-
-    virtual glm::mat4 modelMatrix() const {
-        return glm::mat4(1.f);
-    }
+    virtual void draw_elements() const;
 };
 
 class PatchedMesh : public Mesh {
-protected:
-    int patchSize_;
-    void drawElements() const override;
 public:
-    PatchedMesh(int patchSize);
+    PatchedMesh(int patch_size);
+
+protected:
+    int patch_size_;
+    void draw_elements() const override;
 };
 
 class Triangle : public Mesh {
@@ -68,7 +60,6 @@ class PatchedPlane : public PatchedMesh {
 public:
     PatchedPlane(int subdivisions=0);
 };
-
 
 class PatchedSphere : public PatchedMesh {
 public:

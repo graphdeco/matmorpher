@@ -61,7 +61,6 @@ set(SRCS
 
 	Rendering/Debug.cpp
 	Rendering/Camera.cpp
-	Rendering/Shader.cpp
 	Rendering/Program.cpp
 	Rendering/Mesh.cpp
 	Rendering/Texture.cpp
@@ -82,6 +81,7 @@ set(SRCS
 	Utils/ComputeShader.cpp
 	Utils/HeightFactor.cpp
 	Utils/NormalDetails.cpp
+	Utils/Viewport.cpp
 )
 add_executable (MatMorpher "${SRCS}")
 

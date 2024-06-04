@@ -7,11 +7,4 @@
 
 using TexPtr = std::shared_ptr<Texture>;
 
-class NormalDetails {
-private:
-    ComputeShader compute_;
-
-public:
-    NormalDetails();
-    TexPtr run(TexPtr normal, TexPtr height, float hf) const;
-};
+TexPtr get_normal_details(const Texture& normal, const Texture& hmr, float height_factor);

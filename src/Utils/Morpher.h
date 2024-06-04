@@ -2,6 +2,10 @@
 
 #include <glad/glad.h>
 #include <memory>
+#include <vector>
+#include <string>
+#include <map>
+
 #include "Rendering/Texture.h"
 #include "Rendering/Material.h"
 #include "Rendering/Program.h"
@@ -10,48 +14,56 @@
 #include "ComputeShader.h"
 #include "HeightFactor.h"
 #include "Rendering/FBO.h"
-#include <vector>
-#include <string>
-#include <map>
 
 template<typename T>
 using SPtr = std::shared_ptr<T>;
 
 using Pair = std::pair<int, int>;
 
-class MorphableMaterial : public Material {
-private:
-public:
-    SPtr<Texture> gcolor;
-    SPtr<Texture> invCDF;
-    SPtr<Texture> detailNormal;
-    float heightFactor;
 
+class MorphableMaterial : public Material {
+public:
     MorphableMaterial(const std::string name);
+    Texture& gcolor() const { return *gcolor_; }
+    Texture& invCDF() const { return *invCDF_; }
+    Texture& detail_normal() const { return *detail_normal_; }
+    float height_factor() const { return height_factor_; }
+
+private:
+    SPtr<Texture> gcolor_;
+    SPtr<Texture> invCDF_;
+    SPtr<Texture> detail_normal_;
+    float height_factor_;
 };
 
-class Morpher {
-private:
-    std::vector<MorphableMaterial> mats_;
 
-    Plane plane128_ = Plane(128);
-    std::map<Pair, SPtr<FBO>> warpInverses_;
-    Program inverse_;
-
-    FBOProgram renderer_;
-
-    void updateInverse(SPtr<FBO> inv, SPtr<WarpgridTexture> warpmap, int channel, bool reverse);
-
+class WarpgridTexture : public Texture {
 public:
-    std::map<Pair, SPtr<WarpgridTexture>> warpmaps;
+    WarpgridTexture(const fs::path path);
+};
 
-    Morpher(const std::vector<std::string>& matNames);
-    void update(SPtr<Texture> mixmap);
-    void bindTextures(SPtr<Texture> mixmap) const;
-    int numMaterials() const { return mats_.size(); }
-    const FBOProgram& renderer() const { return renderer_; }
-    const MorphableMaterial& material(int i) { return mats_[i]; }
-    void reloadShaders();
+
+class Morpher {
+public:
+    Morpher(const std::vector<std::string>& mat_names);
+    void update(const Texture& mixmap);
+    void draw(const PatchedMesh& mesh, const Texture& mixmap) const;
+    size_t num_materials() const { return materials_.size(); }
+    MorphableMaterial& material(int i) { return materials_[i]; }
+
+    Uniform& operator[](const std::string& name) { return renderer_[name]; }
+
+    void reload_shaders();
+
+private:
+    std::vector<MorphableMaterial> materials_;
+    Program renderer_;
+    Plane plane128_;
+    std::map<Pair, SPtr<FBO>> warp_inverses_;
+    Program warp_inverter_;
+    std::map<Pair, WarpgridTexture> warpmaps_;
+
+    void init_shaders();
 };
 
 

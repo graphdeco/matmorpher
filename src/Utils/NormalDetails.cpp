@@ -1,28 +1,28 @@
-#include "NormalDetails.h"
 #include <iostream>
 
-NormalDetails::NormalDetails()
-: compute_("../src/Shaders/normals.comp")
-{
+#include "NormalDetails.h"
+#include "ComputeShader.h"
+#include "Error.h"
 
-}
 
-TexPtr NormalDetails::run(TexPtr normal, TexPtr hmr, float hf) const {
-    if(hmr->width() != normal->width() || hmr->height() != normal->height()){
-        std::cerr << "Height map and normal map don't have the same dimensions" << std::endl;
-        throw std::runtime_error("Texture dimension mismatch");
+TexPtr get_normal_details(const Texture& normal, const Texture& hmr, float height_factor) {
+    static ComputeShader compute_shader("../src/Shaders/normals.comp");
+
+    if(hmr.width() != normal.width() || hmr.height() != normal.height()){
+        ERROR("Height map and normal map don't have the same dimensions");
     }
 
-    const int w = hmr->width();
-    const int h = hmr->height();
+    const GLsizei w = hmr.width();
+    const GLsizei h = hmr.height();
     auto details = std::make_shared<Texture>(w, h, GL_RGBA32F);
 
-    glBindTextureUnit( 0, hmr->id());
-    glBindTextureUnit( 1, normal->id());
+    glBindTextureUnit(0, hmr.id());
+    glBindTextureUnit(1, normal.id());
     glBindImageTexture(2, details->id(), 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_RGBA32F);
-    compute_.setFloat("hf", hf);
-    compute_.setVec2("textureSize", glm::vec2(static_cast<float>(w), static_cast<float>(h)));
-    compute_.dispatch(w/32, h/32, 1);
+
+    compute_shader["hf"] = height_factor;
+    compute_shader["textureSize"] = glm::vec2((float)w, (float)h);
+    compute_shader.dispatch(w/32, h/32, 1);
 
     return details;
 }

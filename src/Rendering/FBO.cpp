@@ -1,33 +1,69 @@
-#include "FBO.h"
 #include <iostream>
+#include "FBO.h"
+#include "Utils/Error.h"
 
-FBO::~FBO(){
-    glDeleteFramebuffers(1, &buffer_);
+FBO::FBO(GLsizei width, GLsizei height)
+: width_(width), height_(height) {
+    glCreateFramebuffers(1, &fbo_id_);
+    std::cout << "Created framebuffer " << fbo_id_ << std::endl;
 }
 
-FBO::FBO(int width, int height, GLenum internalformat, GLenum format, GLenum type)
-: width_(width), height_(height) {
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &defaultBuffer_);
+FBO::~FBO() {
+    glDeleteFramebuffers(1, &fbo_id_);
+    std::cout << "Deleted framebuffer " << fbo_id_ << std::endl;
+}
 
-    glGenFramebuffers(1, &buffer_);
-    glBindFramebuffer(GL_FRAMEBUFFER, buffer_);
+void FBO::check() const {
+    GLenum status = glCheckNamedFramebufferStatus(fbo_id_, GL_FRAMEBUFFER);
+    if(status != GL_FRAMEBUFFER_COMPLETE) {
+        ERROR("Framebuffer " + std::to_string(fbo_id_) + " is not complete");
+    }
+}
 
-    texture_ = std::make_shared<Texture>(width, height, internalformat, format, type, (void*)NULL);
+void FBO::attach_color(GLuint index, const SPtr<Texture>& texture) {
+    assert_size_match(texture);
+    
+    if(index >= GL_MAX_COLOR_ATTACHMENTS) {
+        ERROR("Color attachement index out of bounds.");
+    }
+    glNamedFramebufferTexture(fbo_id_, GL_COLOR_ATTACHMENT0 + index, texture->id(), 0);
+    color_textures_[index] = texture;
+}
 
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture_->id(), 0);
-    if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        std::cerr << "Frame buffer " << buffer_ << " is not complete" << std::endl;
-        throw std::runtime_error("Frame buffer is not complete");
+void FBO::attach_depth(const SPtr<Texture>& texture) {
+    assert_size_match(texture);
+
+    switch(texture->internalformat()) {
+    case GL_DEPTH_COMPONENT32F:
+    case GL_DEPTH_COMPONENT32:
+    case GL_DEPTH_COMPONENT24:
+    case GL_DEPTH_COMPONENT16:
+        break;
+    default:
+        ERROR("Invalid internal format for depth texture.");
     }
 
-    glBindFramebuffer(GL_FRAMEBUFFER, defaultBuffer_);
+    glNamedFramebufferTexture(fbo_id_, GL_DEPTH_ATTACHMENT, texture->id(), 0);
+    depth_texture_ = texture;
 }
 
-void FBO::bind() const {
-    glBindFramebuffer(GL_FRAMEBUFFER, buffer_);
-    glViewport(0, 0, width_, height_);
+SPtr<Texture> FBO::add_color(GLuint index, GLenum internal_format) {
+    auto texture = std::make_shared<Texture>(width_, height_, internal_format);
+    attach_color(index, texture);
+    return texture;
 }
 
-void FBO::unbind() const {
-    glBindFramebuffer(GL_FRAMEBUFFER, defaultBuffer_);
+SPtr<Texture> FBO::add_depth(GLenum internal_format) {
+    auto texture = std::make_shared<Texture>(width_, height_, internal_format);
+    attach_depth(texture);
+    return texture;
+}
+
+void FBO::assert_size_match(const SPtr<Texture>& texture) const {
+    if(texture->width() != width_ || texture->height() != height_) {
+        std::cerr << "Texture size don't match in FBO " << fbo_id_
+            << ": (" << texture->width() << ", " <<  texture->height() << "), "
+            << "expected (" << width_ << ", " << height_ << ")" << std::endl;
+        throw std::runtime_error("Texture sizes don't match.");
+    }
 }

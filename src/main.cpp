@@ -6,53 +6,63 @@
 #include "imgui/imgui_impl_opengl3.h"
 #include "Rendering/Program.h"
 #include "Rendering/Mesh.h"
+#include "Rendering/Material.h"
+#include "Rendering/Debug.h"
+#include "Window/Window.h"
 #include "Window/MainWindow.h"
+#include "Utils/Morpher.h"
 #include <chrono>
 #include <thread>
 
 
-static void errorCallback(int error, const char* description)
-{
+static void error_callback(int error, const char* description) {
     std::cerr << description << std::endl;
 }
 
-static void framebufferSizeCallback(GLFWwindow* window, int width, int height) {
+static void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->onWindowResize(width, height);
+    w->on_window_resize(width, height);
 }
 
-static void keyCallback(GLFWwindow* window, unsigned int codepoint) {
+static void key_callback(GLFWwindow* window, unsigned int codepoint) {
+    ImGui_ImplGlfw_CharCallback(window, codepoint);
+    if(ImGui::GetIO().WantCaptureKeyboard)
+        return;
     Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->onKey(codepoint);
+    w->on_key(codepoint);
 }
 
-static void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
+static void mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
+    ImGui_ImplGlfw_MouseButtonCallback(window, button, action, mods);
+    if(ImGui::GetIO().WantCaptureMouse)
+        return;
     Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->onMouseButton(button, action, mods);
+    w->on_mouse_button(button, action, mods);
 }
 
-static void cursorPositionCallback(GLFWwindow* window, double xpos, double ypos) {
+static void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
+    ImGui_ImplGlfw_CursorPosCallback(window, xpos, ypos);
+    if(ImGui::GetIO().WantCaptureMouse)
+        return;
     Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->onMousePosition(xpos, ypos);
+    w->on_mouse_position(xpos, ypos);
 }
 
-static void scrollCallback(GLFWwindow* window, double xoffset, double yoffset) {
+static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
+    ImGui_ImplGlfw_ScrollCallback(window, xoffset, yoffset);
+    if(ImGui::GetIO().WantCaptureMouse)
+        return;
     Window* w = (Window*)glfwGetWindowUserPointer(window);
-    w->onScroll(xoffset, yoffset);
+    w->on_scroll(xoffset, yoffset);
 }
 
 int main(int argc, char **argv)
 {
-    if(argc-1 < 2) {
-        std::cerr << "Not enough arguments" << std::endl;
-        return -1;
-    }
-    
     if (!glfwInit()) {
         std::cerr << "Failed to initialize GLFW" << std::endl;
         return -1;
     }
-    glfwSetErrorCallback(errorCallback);
+    glfwSetErrorCallback(error_callback);
 
     // Require at least OpenGL 4.5
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -62,7 +72,7 @@ int main(int argc, char **argv)
     if (!handle) {
         std::cerr << "Failed to open the main window" << std::endl;
         glfwTerminate();
-        exit(-1);
+        return -1;
     }
 
     glfwMakeContextCurrent(handle);
@@ -72,34 +82,51 @@ int main(int argc, char **argv)
         return -1;
     }
 
-    std::vector<std::string> paths;
-    for(int i = 1; i < argc; i++){
-        paths.push_back(argv[i]);
-    }
-    Morpher morpher(paths);
-    MainWindow mainWindow(handle, morpher);
-
-    glfwSetWindowUserPointer(handle, &mainWindow);
-    glfwSetFramebufferSizeCallback(handle, framebufferSizeCallback);
-    glfwSetCharCallback(handle, keyCallback);
-    glfwSetMouseButtonCallback(handle, mouseButtonCallback);
-    glfwSetCursorPosCallback(handle, cursorPositionCallback);
-    glfwSetScrollCallback(handle, scrollCallback);
-
-    mainWindow.init();
-
+    enableGlDebug();
+    
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_MULTISAMPLE);
 
-    std::chrono::milliseconds frameDuration(8); // 125 fps
-    while (!glfwWindowShouldClose(mainWindow.handle())) {
-        glfwPollEvents();
-        mainWindow.update();
-        glfwSwapBuffers(handle);
-        std::this_thread::sleep_for(frameDuration);
-    }
-    glfwDestroyWindow(mainWindow.handle());
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    // Setup Platform/Renderer bindings
+    ImGui_ImplGlfw_InitForOpenGL(handle, true);
+    ImGui_ImplOpenGL3_Init("#version 450");
+    // Setup Dear ImGui style
+    ImGui::StyleColorsDark();
 
+    Morpher morpher({"fish4K", "lumber4K", "medieval4K"});
+    MainWindow main_window(handle, morpher);
+    main_window.set_background(0.55f, 0.62f, 0.72f, 1.f);
+
+    glfwSetWindowUserPointer(handle, &main_window);
+    glfwSetFramebufferSizeCallback(handle, framebuffer_size_callback);
+    glfwSetCharCallback(handle, key_callback);
+    glfwSetMouseButtonCallback(handle, mouse_button_callback);
+    glfwSetCursorPosCallback(handle, cursor_position_callback);
+    glfwSetScrollCallback(handle, scroll_callback);
+
+    std::chrono::milliseconds frame_duration(8); // 125 fps
+    while (!glfwWindowShouldClose(handle)) {
+        glfwPollEvents();
+
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+
+        main_window.update();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+        glfwSwapBuffers(handle);
+        std::this_thread::sleep_for(frame_duration);
+    }
+
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+
+    glfwDestroyWindow(handle);
     glfwTerminate();
+    
     return 0;
 }

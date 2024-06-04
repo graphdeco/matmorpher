@@ -10,38 +10,37 @@
 
 
 class Pencil {
-private:
-    std::unique_ptr<FBO> frontBuffer_;
-    std::unique_ptr<FBO> backBuffer_;
-
-    Program program_;
-    Plane plane_;
-
-    float radius_ = 0.1f;
-    float increment_ = 0.1f;
-    int currMaterial_ = 0;
-
-    void draw();
-
 public:
-    std::optional<std::function<void()>> onUpdate = std::nullopt;
-
     Pencil(int width, int height);
 
     void update(float mouseX, float mouseY);
-    std::shared_ptr<Texture> texture() const { return frontBuffer_->texture(); }
-    void reloadShaders();
-    void setGlobalValue(const std::vector<float>& vals);
-    void setCurrentMaterial(int id);
-    int currentMaterial() const { return currMaterial_; }
-    void setRadius(float r);
+    Texture& texture() const { return front_buffer_->color(0); }
+    void set_global_value(const std::vector<float>& vals);
+    int selected_material() const { return material_index_; }
+    void select_material(int index);
     float radius() const { return radius_; }
-    void setIncrement(float i);
+    void set_radius(float radius);
     float increment() const { return increment_; }
-    void setWrap(bool wrap);
+    void set_increment(float increment);
+    void set_wrap(bool wrap);
 
-    float minRadius() const { return 0.01f; }
-    float maxRadius() const { return 0.5f; }
-    float minIncrement() const { return 0.01f; }
-    float maxIncrement() const { return 0.2f; }
+    float min_radius() const { return 0.01f; }
+    float max_radius() const { return 0.5f; }
+    float min_increment() const { return 0.01f; }
+    float max_increment() const { return 0.2f; }
+
+    void reload_shaders();
+
+private:
+    Program pencil_program_;
+
+    std::unique_ptr<FBO> front_buffer_;
+    std::unique_ptr<FBO> back_buffer_;
+    Plane drawing_plane_;
+
+    float radius_;
+    float increment_;
+    int material_index_;
+
+    void draw();
 };

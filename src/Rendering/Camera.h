@@ -3,36 +3,30 @@
 #include <glm/glm.hpp>
 
 class Camera {
-private:
-    glm::vec3 position_;
-
-    glm::vec3 center_;
-
-    float angleX_;
-    float angleY_;
-    float distance_;
-
-    float minDist_;
-    float sensitivity_;
-    float zoomSpeed_;
-
-    bool ignoreDelta_;
-
-    float prevMouseX_;
-    float prevMouseY_;
-
-    void updatePosition();
-
 public:
-    enum MoveMode { RotateAround, DragCenter };
+    enum Mode { RotateAround, DragCenter };
 
     Camera() = default;
-    Camera(float distance, float minDist, float sensitivity, float zoomSpeed);
+    Camera(float distance, float min_dist, float sensitivity, float zoom_speed);
 
-    void newDrag() { ignoreDelta_ = true; }
-    void update(float mouseX, float mouseY, MoveMode mode);
-    void zoom(float scrollDelta);
-    void resetCenter() { center_ = glm::vec3(0.f); }
-    glm::mat4 viewMatrix() const;
+    void new_drag() { ignore_delta_ = true; }
+    void update(float mouseX, float mouseY, Mode mode);
+    void zoom(float scroll_delta);
+    void reset_center() { center_ = glm::vec3(0.f); }
+    glm::mat4 view_matrix() const;
     glm::vec3 position() const { return position_; }
+
+private:
+    glm::vec3 position_;
+    glm::vec2 prev_mouse_pos_;
+    glm::vec2 angle_;
+    glm::vec3 center_;
+    float distance_;
+
+    bool ignore_delta_;
+    float min_dist_;
+    float sensitivity_;
+    float zoom_speed_;
+
+    void update_position();
 };

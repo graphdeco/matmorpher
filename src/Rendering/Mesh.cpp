@@ -6,85 +6,87 @@
 #include "Mesh.h"
 #include "Utils/MathUtils.h"
 
-// #define DEBUG
+#define DEBUG
 
 Mesh::~Mesh() {
-    if(!loaded_) return;
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
-    glDeleteBuffers(1, &EBO);
+    glDeleteVertexArrays(1, &VAO_);
+    glDeleteBuffers(1, &VBO_);
+    glDeleteBuffers(1, &EBO_);
 
     #ifdef DEBUG
-    std::cout << "Deleted VAO " << VAO
-              << ", VBO " << VBO
-              << ", EBO " << EBO << std::endl;
+    std::cout << "Deleted VAO " << VAO_
+              << ", VBO " << VBO_
+              << ", EBO " << EBO_ << std::endl;
+    #endif
+}
+
+Mesh::Mesh() {
+    glCreateVertexArrays(1, &VAO_);
+    glCreateBuffers(1, &VBO_);
+    glCreateBuffers(1, &EBO_);
+
+    #ifdef DEBUG
+    std::cout << "Created VAO " << VAO_
+              << ", VBO " << VBO_
+              << ", EBO " << EBO_ << std::endl;
     #endif
 }
 
 void Mesh::setup() {
-    glCreateVertexArrays(1, &VAO);
-    glCreateBuffers(1, &VBO);
-    glCreateBuffers(1, &EBO);
-
-    #ifdef DEBUG
-    std::cout << "Created VAO " << VAO
-              << ", VBO " << VBO
-              << ", EBO " << EBO << std::endl;
-    #endif
-
-    glBindVertexArray(VAO);
+    glBindVertexArray(VAO_);
     
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO_);
     glBufferData(GL_ARRAY_BUFFER, vertices_.size() * sizeof(Vertex),
-    &vertices_[0], GL_STATIC_DRAW);
+                &vertices_[0], GL_STATIC_DRAW);
 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO_);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices_.size() * sizeof(GLuint), 
                 &indices_[0], GL_STATIC_DRAW);
 
     // vertex positions
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                (void*)0);
     // vertex texture coords
     glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, texCoords));
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                (void*)offsetof(Vertex, texCoords));
     // vertex normals
     glEnableVertexAttribArray(2);
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                (void*)offsetof(Vertex, normal));
     // vertex tangent
     glEnableVertexAttribArray(3);
-    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, tangent));
+    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                (void*)offsetof(Vertex, tangent));
     // vertex bitangent
     glEnableVertexAttribArray(4);
-    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, bitangent));
+    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                (void*)offsetof(Vertex, bitangent));
 
     glBindVertexArray(0);
-
-    loaded_ = true;
 }
 
 void Mesh::draw() const {
-    if(!loaded_) {
-        std::cerr << "Mesh not loaded in GPU" << std::endl;
-        return;
-    }
-
-    glBindVertexArray(VAO);
-    drawElements();
+    glBindVertexArray(VAO_);
+    draw_elements();
     glBindVertexArray(0);
 }
 
-void Mesh::drawElements() const {
+void Mesh::draw_elements() const {
     glDrawElements(GL_TRIANGLES, indices_.size(), GL_UNSIGNED_INT, 0);
 }
 
+glm::mat4 Mesh::matrix() const {
+    return glm::mat4(1.f);
+}
 
-PatchedMesh::PatchedMesh(int patchSize) : Mesh(), patchSize_(patchSize) {
+PatchedMesh::PatchedMesh(int patch_size) : Mesh(), patch_size_(patch_size) {
 
 }
 
-void PatchedMesh::drawElements() const {
-    glPatchParameteri(GL_PATCH_VERTICES, patchSize_);
+void PatchedMesh::draw_elements() const {
+    glPatchParameteri(GL_PATCH_VERTICES, patch_size_);
     glDrawElements(GL_PATCHES, indices_.size(), GL_UNSIGNED_INT, 0);
 }
 
@@ -109,6 +111,8 @@ Triangle::Triangle() : Mesh() {
     indices_.push_back(0);
     indices_.push_back(1);
     indices_.push_back(2);
+
+    setup();
 }
 
 Plane::Plane(int subdivisions) : Mesh() {
@@ -147,6 +151,8 @@ Plane::Plane(int subdivisions) : Mesh() {
             tri(i*n+j+1, (i+1)*n+j+1, (i+1)*n+j);
         }
     }
+
+    setup();
 }
 
 PatchedPlane::PatchedPlane(int subdivisions) : PatchedMesh(4) {
@@ -185,6 +191,8 @@ PatchedPlane::PatchedPlane(int subdivisions) : PatchedMesh(4) {
             indices_.push_back(index + n + 1);
         }
     }
+
+    setup();
 }
 
 
@@ -233,4 +241,6 @@ PatchedSphere::PatchedSphere(int sectors, int stacks, float radius) : PatchedMes
             indices_.push_back(k4);
         }
     }
+
+    setup();
 }

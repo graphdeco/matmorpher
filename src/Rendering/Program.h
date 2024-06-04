@@ -1,93 +1,151 @@
 #pragma once
 
-#include "Shader.h"
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <vector>
 #include <string>
-#include <optional>
-#include <functional>
+#include <initializer_list>
+#include <map>
+#include <filesystem>
+#include <iostream>
+#include <utility>
+#include <list>
 
-class Program {
-private:
-    GLuint id_;
+#include "Texture.h"
+#include "FBO.h"
+#include "Utils/Error.h"
 
-    struct ShaderInfo {
-        std::string path;
-        GLuint type;
-    };
-    std::vector<ShaderInfo> shaderInfos_;
 
-    GLuint location(const std::string& name) const {
-        return glGetUniformLocation(id_, name.c_str());
-    }
+template<typename T>
+using SPtr = std::shared_ptr<T>;
 
+namespace fs = std::filesystem;
+
+
+class Shader
+{
 public:
-    std::optional<std::function<void()>> onReload;
+    Shader(const fs::path path, GLenum type);
+    ~Shader();
+    GLenum type() const { return type_; }
+    fs::path path() const { return path_; }
+    GLuint id() const { return shader_id_; }
 
-    Program();
+    std::string info_log() const;
+
+    static SPtr<Shader> vert(const fs::path path);
+    static SPtr<Shader> frag(const fs::path path);
+    static SPtr<Shader> tese(const fs::path path);
+    static SPtr<Shader> tesc(const fs::path path);
+    static SPtr<Shader> geom(const fs::path path);
+    static SPtr<Shader> comp(const fs::path path);
+
+private:
+    GLenum type_;
+    fs::path path_;
+    GLuint shader_id_;
+};
+
+
+class Program;
+class Texture;
+
+class Uniform
+{
+public:
+    Uniform(Program& program, GLuint index);
+    Program& program() const { return program_; }
+    GLint size() const { return size_; }
+    GLenum type() const { return type_; }
+    std::string name() const { return name_; }
+    GLuint location() const { return location_; }
+
+    template<typename T>
+    Uniform& operator=(T&& value) {
+        set_to(value);
+        return *this;
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Uniform& u);
+
+private:
+    Program& program_;
+    GLint size_;
+    GLenum type_;
+    std::string name_;
+    GLuint location_;
+
+    void assert_type(GLenum type) const;
+    void assert_any_type(std::initializer_list<GLenum> types) const;
+
+    void set_to(const GLfloat value);
+    void set_to(const GLint value);
+    void set_to(const bool value);
+    void set_to(const glm::vec2 vec);
+    void set_to(const glm::vec3 vec);
+    void set_to(const glm::vec4 vec);
+    void set_to(const glm::mat2 mat);
+    void set_to(const glm::mat3 mat);
+    void set_to(const glm::mat4 mat);
+
+    template<typename T>
+    void set_to(const std::vector<T>& values) {
+        if(values.size() > size()) {
+            ERROR("Array size out of range for uniform.");
+        }
+        set_to(values.data(), values.size());
+    }
+
+    void set_to(const GLfloat* values, GLsizei count);
+    void set_to(const GLint* values, GLsizei count);
+};
+
+
+class Attribute
+{
+public:
+    Attribute(Program& program, GLuint index);
+    Program& program() const { return program_; }
+    GLint size() const { return size_; }
+    GLenum type() const { return type_; }
+    std::string name() const { return name_; }
+    GLuint location() const { return location_; }
+
+    friend std::ostream& operator<<(std::ostream& os, const Attribute& a);
+
+private:
+    Program& program_;
+    GLint size_;
+    GLenum type_;
+    std::string name_;
+    GLuint location_;
+
+    void assert_type(GLenum type) const;
+};
+
+
+class Mesh;
+class FBO;
+
+class Program
+{
+public:
+    Program(const std::initializer_list<SPtr<Shader>>& shaders);
     ~Program();
-    
-    void addShader(const std::string path, GLuint type);
-    void link();
-    void reloadShaders();
-    void use() const;
-    GLuint id() const { return id_; }
+    GLuint id() const { return program_id_; }
 
-    void setBool(const std::string& name, bool value) const {
-        glProgramUniform1i(id_, location(name), (int)value);
-    }
-    
-    void setInt(const std::string& name, int value) const {
-        glProgramUniform1i(id_, location(name), value);
-    }
+    Uniform& operator[](const std::string& name) const;
+    Attribute& attribute(const std::string& name) const;
 
-    void setFloat(const std::string& name, float value) const {
-        glProgramUniform1f(id_, location(name), value);
-    }
+    std::string info_log() const;
+    void reload();
 
-    void setVec2(const std::string& name, const glm::vec2& value) const {
-        glProgramUniform2fv(id_, location(name), 1, &value[0]);
-    }
+private:
+    GLuint program_id_;
+    std::list<std::pair<fs::path, GLenum>> shaders_info_;
+    std::map<std::string, SPtr<Uniform>> uniforms_;
+    std::map<std::string, SPtr<Attribute>> attribs_;
 
-    void setVec2(const std::string& name, float x, float y) const {
-        glProgramUniform2f(id_, location(name), x, y);
-    }
-
-    void setVec3(const std::string& name, const glm::vec3& value) const {
-        glProgramUniform3fv(id_, location(name), 1, &value[0]);
-    }
-
-    void setVec3(const std::string& name, float x, float y, float z) const {
-        glProgramUniform3f(id_, location(name), x, y, z);
-    }
-
-    void setVec4(const std::string& name, const glm::vec4& value) const {
-        glProgramUniform4fv(id_, location(name), 1, &value[0]);
-    }
-
-    void setVec4(const std::string& name, float x, float y, float z, float w) const {
-        glProgramUniform4f(id_, location(name), x, y, z, w);
-    }
-
-    void setMat2(const std::string& name, const glm::mat2& mat) const {
-        glProgramUniformMatrix2fv(id_, location(name), 1, GL_FALSE, &mat[0][0]);
-    }
-
-    void setMat3(const std::string& name, const glm::mat3& mat) const {
-        glProgramUniformMatrix3fv(id_, location(name), 1, GL_FALSE, &mat[0][0]);
-    }
-
-    void setMat4(const std::string& name, const glm::mat4& mat) const {
-        glProgramUniformMatrix4fv(id_, location(name), 1, GL_FALSE, glm::value_ptr(mat));
-    }
-
-    void setVec4Array(const std::string& name, const glm::vec4* values, int n) const {
-        glProgramUniform4fv(id_, location(name), n, glm::value_ptr(*values));
-    }
-
-    void setFloatArray(const std::string& name, const float* values, int n) const {
-        glProgramUniform1fv(id_, location(name), n, values);
-    }
+    void link(const std::list<SPtr<Shader>>& shaders);
 };

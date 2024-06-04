@@ -13,64 +13,67 @@
 #include "Utils/MathUtils.h"
 
 
-Camera::Camera(float distance, float minDist, float sensitivity, float zoomSpeed) :
-center_(0.f), angleX_(0.f), angleY_(0.f), distance_(distance), minDist_(minDist),
-sensitivity_(sensitivity), zoomSpeed_(zoomSpeed), ignoreDelta_(true)
+Camera::Camera(float distance, float min_dist, float sensitivity, float zoom_speed)
+: center_(0.f),
+    angle_(0.f),
+    distance_(distance),
+    min_dist_(min_dist),
+    sensitivity_(sensitivity),
+    zoom_speed_(zoom_speed),
+    ignore_delta_(true)
 {
-    updatePosition();
+    update_position();
 }
 
-void Camera::updatePosition() {
+void Camera::update_position() {
     // Compute the new position
-    float theta = glm::pi<float>() / 2.f - angleX_;
-    float phi = angleY_;
+    float theta = glm::pi<float>() / 2.f - angle_.x;
+    float phi = angle_.y;
     position_.x = distance_ * std::sin(theta) * std::sin(phi);
     position_.y = distance_ * std::cos(theta);
     position_.z = distance_ * std::sin(theta) * std::cos(phi);
     position_ += center_;
 }
 
-void Camera::update(float mouseX, float mouseY, MoveMode mode) {
-    if(ignoreDelta_) {
-        prevMouseX_ = mouseX;
-        prevMouseY_ = mouseY;
-        ignoreDelta_ = false;
+void Camera::update(float mouseX, float mouseY, Mode mode) {
+    glm::vec2 mouse_pos(mouseX, mouseY);
+    if(ignore_delta_) {
+        prev_mouse_pos_ = mouse_pos;
+        ignore_delta_ = false;
         return;
     }
 
-    float dx = mouseX - prevMouseX_;
-    float dy = mouseY - prevMouseY_;
+    glm::vec2 delta = mouse_pos - prev_mouse_pos_;
 
     if(mode == RotateAround) {
-        angleY_ -= dx * sensitivity_;
-        angleX_ += dy * sensitivity_;
+        angle_.y -= delta.x * sensitivity_;
+        angle_.x += delta.y * sensitivity_;
 
         float hpi = glm::pi<float>() * 0.5f;
-        angleX_ = clamp(angleX_, -hpi*0.9999f, hpi*0.9999f);
+        angle_.x = clamp(angle_.x, -hpi*0.9999f, hpi*0.9999f);
 
     } else {
         // Retrieve local-to-world transformation
-        glm::mat3 orient = glm::mat3(glm::inverse(viewMatrix()));
-        glm::vec3 offset = orient * glm::vec3(-dx, 0.f, 0.f);
-        offset.y += dy;
+        glm::mat3 orient = glm::mat3(glm::inverse(view_matrix()));
+        glm::vec3 offset = orient * glm::vec3(-delta.x, 0.f, 0.f);
+        offset.y += delta.y;
         offset *= sensitivity_;
         center_ += offset;
     }
-    
-    prevMouseX_ = mouseX;
-    prevMouseY_ = mouseY;
 
-    updatePosition();
+    prev_mouse_pos_ = mouse_pos;
+
+    update_position();
 }
 
 void Camera::zoom(float scrollDelta) {
-    distance_ -= scrollDelta * zoomSpeed_;
-    if(distance_ < minDist_) {
-        distance_ = minDist_;
+    distance_ -= scrollDelta * zoom_speed_;
+    if(distance_ < min_dist_) {
+        distance_ = min_dist_;
     }
-    updatePosition();
+    update_position();
 }
 
-glm::mat4 Camera::viewMatrix() const {
+glm::mat4 Camera::view_matrix() const {
     return glm::lookAt(position_, center_, glm::vec3(0.f, 1.f, 0.f));
 }

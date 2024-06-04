@@ -5,49 +5,51 @@
 #include "Window.h"
 
 class View {
-private:
-    bool focused_ = false;
+public:
+    View(Window* window, float x, float y, float w, float h);
+
+    void try_focus(double xpos, double ypos);
+    float aspect() const;
+    bool is_in(double xpos, double ypos) const;
+
+    void draw();
+
+    void handle_key(unsigned int codepoint) {
+        if(!focused_) return;
+        on_key(codepoint);
+    }
+
+    void handle_mouse_button(int button, int action, int mods) {
+        if(!focused_) return;
+        on_mouse_button(button, action, mods);
+    }
+
+    void handle_mouse_position(double xpos, double ypos) {
+        if(!focused_) return;
+        on_mouse_position(xpos, ypos);
+    }
+
+    void handle_scroll(double xoffset, double yoffset) {
+        if(!focused_) return;
+        on_scroll(xoffset, yoffset);
+    }
+
+    GLint x() const { return (GLint)(x_ * window_->width()); }
+    GLint y() const { return (GLint)(y_ * window_->height()); }
+    GLsizei width() const { return (GLsizei)(w_ * window_->width()); }
+    GLsizei height() const { return (GLsizei)(h_ * window_->height()); }
 
 protected:
     Window* window_;
     float x_, y_, w_, h_;
-    
-    virtual void onKey(unsigned int codepoint) {}
-    virtual void onMouseButton(int button, int action, int mods) {}
-    virtual void onMousePosition(double xpos, double ypos) {}
-    virtual void onScroll(double xoffset, double yoffset) {}
 
-public:
-    View(Window* window, float x, float y, float w, float h);
+    virtual void on_key(unsigned int codepoint) {}
+    virtual void on_mouse_button(int button, int action, int mods) {}
+    virtual void on_mouse_position(double xpos, double ypos) {}
+    virtual void on_scroll(double xoffset, double yoffset) {}
 
-    void tryFocus(double xpos, double ypos);
-    float aspect() const;
-    bool isIn(double xpos, double ypos) const;
+    virtual void draw_view() {}
 
-    virtual void draw();
-
-    void handleKey(unsigned int codepoint) {
-        if(!focused_) return;
-        onKey(codepoint);
-    }
-
-    void handleMouseButton(int button, int action, int mods) {
-        if(!focused_) return;
-        onMouseButton(button, action, mods);
-    }
-
-    void handleMousePosition(double xpos, double ypos) {
-        if(!focused_) return;
-        onMousePosition(xpos, ypos);
-    }
-
-    void handleScroll(double xoffset, double yoffset) {
-        if(!focused_) return;
-        onScroll(xoffset, yoffset);
-    }
-
-    int x() const { return static_cast<int>(x_ * window_->width()); }
-    int y() const { return static_cast<int>(y_ * window_->height()); }
-    int width() const { return static_cast<int>(w_ * window_->width()); }
-    int height() const { return static_cast<int>(h_ * window_->height()); }
+private:
+    bool focused_ = false;
 };
