@@ -1,4 +1,4 @@
-#include "Color.h"
+#include "Color.hpp"
 
 // https://www.nayuki.io/page/srgb-transform-library
 double sRGB2Linear(double sRGBColor)

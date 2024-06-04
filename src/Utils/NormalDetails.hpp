@@ -1,8 +1,8 @@
 #pragma once
 
-#include "ComputeShader.h"
-#include "Rendering/Texture.h"
-#include "Morpher.h"
+#include "ComputeShader.hpp"
+#include "Rendering/Texture.hpp"
+#include "Morpher.hpp"
 #include <memory>
 
 using TexPtr = std::shared_ptr<Texture>;

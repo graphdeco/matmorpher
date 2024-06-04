@@ -1,9 +1,9 @@
 #pragma once
 
-#include "Window/Window.h"
-#include "Utils/Morpher.h"
-#include "RenderView.h"
-#include "EditorView.h"
+#include "Window/Window.hpp"
+#include "Utils/Morpher.hpp"
+#include "RenderView.hpp"
+#include "EditorView.hpp"
 
 #include <map>
 #include <optional>

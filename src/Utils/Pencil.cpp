@@ -1,7 +1,7 @@
-#include "Pencil.h"
-#include "MathUtils.h"
-#include "Error.h"
-#include "Viewport.h"
+#include "Pencil.hpp"
+#include "MathUtils.hpp"
+#include "Error.hpp"
+#include "Viewport.hpp"
 #include <iostream>
 
 

@@ -1,9 +1,9 @@
 #pragma once
 
-#include "Rendering/Texture.h"
-#include "Rendering/Program.h"
-#include "Rendering/Mesh.h"
-#include "Rendering/FBO.h"
+#include "Rendering/Texture.hpp"
+#include "Rendering/Program.hpp"
+#include "Rendering/Mesh.hpp"
+#include "Rendering/FBO.hpp"
 #include <memory>
 #include <optional>
 #include <functional>

@@ -4,13 +4,13 @@
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_glfw.h"
 #include "imgui/imgui_impl_opengl3.h"
-#include "Rendering/Program.h"
-#include "Rendering/Mesh.h"
-#include "Rendering/Material.h"
-#include "Rendering/Debug.h"
-#include "Window/Window.h"
-#include "Window/MainWindow.h"
-#include "Utils/Morpher.h"
+#include "Rendering/Program.hpp"
+#include "Rendering/Mesh.hpp"
+#include "Rendering/Material.hpp"
+#include "Rendering/Debug.hpp"
+#include "Window/Window.hpp"
+#include "Window/MainWindow.hpp"
+#include "Utils/Morpher.hpp"
 #include <chrono>
 #include <thread>
 

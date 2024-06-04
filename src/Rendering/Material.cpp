@@ -1,4 +1,4 @@
-#include "Material.h"
+#include "Material.hpp"
 #include <iostream>
 
 const fs::path Material::materials_base_path = fs::path(".\\materials");

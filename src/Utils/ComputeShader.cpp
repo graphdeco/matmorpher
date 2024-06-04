@@ -2,9 +2,9 @@
 #include <set>
 #include <glad/glad.h>
 
-#include "ComputeShader.h"
-#include "MathUtils.h"
-#include "Utils/Error.h"
+#include "ComputeShader.hpp"
+#include "MathUtils.hpp"
+#include "Utils/Error.hpp"
 
 static GLint workgroup_count[3];
 static GLint workgroup_size[3];

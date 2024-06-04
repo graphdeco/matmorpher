@@ -7,8 +7,8 @@
 #include <utility>
 #include <string>
 
-#include "Texture.h"
-#include "Program.h"
+#include "Texture.hpp"
+#include "Program.hpp"
 
 struct Vertex {
     glm::vec3 position;

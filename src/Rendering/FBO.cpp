@@ -1,6 +1,6 @@
 #include <iostream>
-#include "FBO.h"
-#include "Utils/Error.h"
+#include "FBO.hpp"
+#include "Utils/Error.hpp"
 
 FBO::FBO(GLsizei width, GLsizei height)
 : width_(width), height_(height) {

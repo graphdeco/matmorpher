@@ -1,7 +1,7 @@
 #pragma once
 
 #include <glad/glad.h>
-#include "Rendering/Program.h"
+#include "Rendering/Program.hpp"
 #include <string>
 
 class ComputeShader : public Program {

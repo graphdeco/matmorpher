@@ -1,4 +1,4 @@
-#include "MathUtils.h"
+#include "MathUtils.hpp"
 
 int floorSqrt(int x) {
     if (x == 0 || x == 1)

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Rendering/Program.h"
-#include "Rendering/Texture.h"
+#include "Rendering/Program.hpp"
+#include "Rendering/Texture.hpp"
 
 using TexPtr = std::shared_ptr<Texture>;
 

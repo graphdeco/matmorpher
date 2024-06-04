@@ -8,8 +8,8 @@
 #include <filesystem>
 #include <initializer_list>
 
-#include "Texture.h"
-#include "Utils/Error.h"
+#include "Texture.hpp"
+#include "Utils/Error.hpp"
 
 
 Texture::Texture() {

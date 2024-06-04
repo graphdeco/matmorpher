@@ -3,7 +3,7 @@
 #include <memory>
 #include <string>
 #include <filesystem>
-#include "Texture.h"
+#include "Texture.hpp"
 
 namespace fs = std::filesystem;
 

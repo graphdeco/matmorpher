@@ -1,8 +1,8 @@
 #include <iostream>
 
-#include "NormalDetails.h"
-#include "ComputeShader.h"
-#include "Error.h"
+#include "NormalDetails.hpp"
+#include "ComputeShader.hpp"
+#include "Error.hpp"
 
 
 TexPtr get_normal_details(const Texture& normal, const Texture& hmr, float height_factor) {

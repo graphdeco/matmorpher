@@ -3,8 +3,8 @@
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_glfw.h"
 #include "imgui/imgui_impl_opengl3.h"
-#include "Window.h"
-#include "View.h"
+#include "Window.hpp"
+#include "View.hpp"
 
 #include <iostream>
 #include <filesystem>

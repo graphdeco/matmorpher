@@ -6,14 +6,14 @@
 #include <string>
 #include <map>
 
-#include "Rendering/Texture.h"
-#include "Rendering/Material.h"
-#include "Rendering/Program.h"
-#include "Rendering/Mesh.h"
-#include "Gaussianize.h"
-#include "ComputeShader.h"
-#include "HeightFactor.h"
-#include "Rendering/FBO.h"
+#include "Rendering/Texture.hpp"
+#include "Rendering/Material.hpp"
+#include "Rendering/Program.hpp"
+#include "Rendering/Mesh.hpp"
+#include "Gaussianize.hpp"
+#include "ComputeShader.hpp"
+#include "HeightFactor.hpp"
+#include "Rendering/FBO.hpp"
 
 template<typename T>
 using SPtr = std::shared_ptr<T>;

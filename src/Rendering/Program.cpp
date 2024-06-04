@@ -10,11 +10,11 @@
 #include <sstream>
 #include <vector>
 
-#include "Program.h"
-#include "Mesh.h"
-#include "Texture.h"
-#include "FBO.h"
-#include "Utils/Error.h"
+#include "Program.hpp"
+#include "Mesh.hpp"
+#include "Texture.hpp"
+#include "FBO.hpp"
+#include "Utils/Error.hpp"
 
 
 static std::string shader_type_name(GLenum type);

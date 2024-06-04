@@ -20,7 +20,7 @@
  * in the Software.
  */
 
-#include "Rendering/Debug.h"
+#include "Rendering/Debug.hpp"
 
 #include <iostream>
 

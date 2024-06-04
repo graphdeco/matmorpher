@@ -5,7 +5,7 @@
 #include <string>
 #include <algorithm>
 
-#include "HeightFactor.h"
+#include "HeightFactor.hpp"
 
 // Parameters of the search
 static const GLsizei compute_table_width = 512;

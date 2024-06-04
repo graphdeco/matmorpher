@@ -3,8 +3,8 @@
 #include <iostream>
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include "Mesh.h"
-#include "Utils/MathUtils.h"
+#include "Mesh.hpp"
+#include "Utils/MathUtils.hpp"
 
 #define DEBUG
 

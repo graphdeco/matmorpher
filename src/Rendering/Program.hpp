@@ -12,9 +12,9 @@
 #include <utility>
 #include <list>
 
-#include "Texture.h"
-#include "FBO.h"
-#include "Utils/Error.h"
+#include "Texture.hpp"
+#include "FBO.hpp"
+#include "Utils/Error.hpp"
 
 
 template<typename T>

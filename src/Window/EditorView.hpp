@@ -1,11 +1,11 @@
 #pragma once
 
-#include "View.h"
-#include "Rendering/Mesh.h"
-#include "Rendering/Program.h"
-#include "Utils/Morpher.h"
-#include "Utils/Pencil.h"
-#include "Rendering/FBO.h"
+#include "View.hpp"
+#include "Rendering/Mesh.hpp"
+#include "Rendering/Program.hpp"
+#include "Utils/Morpher.hpp"
+#include "Utils/Pencil.hpp"
+#include "Rendering/FBO.hpp"
 
 class EditorView : public View {
 public:

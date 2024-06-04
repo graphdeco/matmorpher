@@ -9,8 +9,8 @@
 #include <glm/ext/scalar_constants.hpp> // glm::pi
 #include <glm/gtc/type_ptr.hpp>
 
-#include "Camera.h"
-#include "Utils/MathUtils.h"
+#include "Camera.hpp"
+#include "Utils/MathUtils.hpp"
 
 
 Camera::Camera(float distance, float min_dist, float sensitivity, float zoom_speed)

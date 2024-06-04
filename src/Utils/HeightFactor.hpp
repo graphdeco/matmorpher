@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ComputeShader.h"
-#include "Rendering/Material.h"
+#include "ComputeShader.hpp"
+#include "Rendering/Material.hpp"
 
 float compute_height_factor(const Material& mat);

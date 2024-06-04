@@ -4,14 +4,14 @@
 #include <vector>
 #include <fstream>
 
-#include "Morpher.h"
-#include "Rendering/Texture.h"
-#include "Rendering/Program.h"
-#include "MathUtils.h"
-#include "ComputeShader.h"
-#include "NormalDetails.h"
-#include "Error.h"
-#include "Viewport.h"
+#include "Morpher.hpp"
+#include "Rendering/Texture.hpp"
+#include "Rendering/Program.hpp"
+#include "MathUtils.hpp"
+#include "ComputeShader.hpp"
+#include "NormalDetails.hpp"
+#include "Error.hpp"
+#include "Viewport.hpp"
 
 
 MorphableMaterial::MorphableMaterial(const std::string name)

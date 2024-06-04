@@ -1,8 +1,8 @@
 #include <numeric>
 
-#include "Gaussianize.h"
-#include "MathUtils.h"
-#include "ComputeShader.h"
+#include "Gaussianize.hpp"
+#include "MathUtils.hpp"
+#include "ComputeShader.hpp"
 
 
 static void resampleCDF(const std::vector<double>& cdf, std::vector<double>& resampled)

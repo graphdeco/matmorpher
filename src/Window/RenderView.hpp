@@ -1,11 +1,11 @@
 #pragma once
 
-#include "View.h"
-#include "Rendering/Mesh.h"
-#include "Rendering/Program.h"
-#include "Rendering/Camera.h"
-#include "Utils/Morpher.h"
-#include "Utils/Pencil.h"
+#include "View.hpp"
+#include "Rendering/Mesh.hpp"
+#include "Rendering/Program.hpp"
+#include "Rendering/Camera.hpp"
+#include "Utils/Morpher.hpp"
+#include "Utils/Pencil.hpp"
 
 #include <map>
 

@@ -10,12 +10,12 @@
 #include <glm/glm.hpp>
 #include <functional>
 
-#include "MainWindow.h"
-#include "Utils/HeightFactor.h"
-#include "Utils/MathUtils.h"
-#include "RenderView.h"
-#include "EditorView.h"
-#include "Utils/MathUtils.h"
+#include "MainWindow.hpp"
+#include "Utils/HeightFactor.hpp"
+#include "Utils/MathUtils.hpp"
+#include "RenderView.hpp"
+#include "EditorView.hpp"
+#include "Utils/MathUtils.hpp"
 
 
 Toggle::Toggle(unsigned int key, bool default_state, OptFn callback_fn)

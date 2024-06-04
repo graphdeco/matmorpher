@@ -3,9 +3,9 @@
 #include <glad/glad.h>
 #include <memory>
 
-#include "Texture.h"
-#include "Program.h"
-#include "Mesh.h"
+#include "Texture.hpp"
+#include "Program.hpp"
+#include "Mesh.hpp"
 
 template<typename T>
 using SPtr = std::shared_ptr<T>;

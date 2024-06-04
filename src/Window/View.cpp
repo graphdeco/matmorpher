@@ -1,4 +1,4 @@
-#include "View.h"
+#include "View.hpp"
 #include <iostream>
 
 View::View(Window* window, float x, float y, float w, float h)
