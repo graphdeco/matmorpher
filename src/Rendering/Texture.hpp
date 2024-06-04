@@ -20,6 +20,7 @@ protected:
 public:
     GLuint id() const { return id_; }
     GLenum target() const { return target_; }
+    virtual GLenum internalformat() const = 0;
 };
 
 class Texture2D : public Texture {
@@ -34,7 +35,7 @@ public:
 
     GLsizei width() const { return width_; }
     GLsizei height() const { return height_; }
-    GLenum internalformat() const { return internalformat_; }
+    GLenum internalformat() const override { return internalformat_; }
 };
 
 class Texture8 : public Texture2D {
@@ -58,7 +59,7 @@ public:
     GLsizei width() const { return width_; }
     GLsizei height() const { return height_; }
     GLsizei layers() const { return layers_; }
-    GLenum internalformat() const { return internalformat_; }
+    GLenum internalformat() const override { return internalformat_; }
 
 private:
     GLsizei width_, height_, layers_;
@@ -78,5 +79,5 @@ public:
     GLsizei width() const { return width_; }
     GLsizei height() const { return height_; }
     GLsizei depht() const { return depth_; }
-    GLenum internalformat() const { return internalformat_; }
+    GLenum internalformat() const override { return internalformat_; }
 };

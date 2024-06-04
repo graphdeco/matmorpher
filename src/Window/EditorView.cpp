@@ -15,8 +15,13 @@ EditorView::EditorView(Window* window, float x, float y, float w, float h, Morph
     mouse_pressed_(false),
     current_shown_(0),
     morpher_(morpher),
-    material_render_(1024, 1024)
+    material_render_(width(), height())
 {
+    material_render_.add_color(0, GL_RGBA32F);
+}
+
+void EditorView::on_parent_window_resize() {
+    material_render_.resize(width(), height());
     material_render_.add_color(0, GL_RGBA32F);
 }
 

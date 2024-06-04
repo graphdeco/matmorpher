@@ -71,6 +71,8 @@ void Window::on_scroll(double xoffset, double yoffset) {
 void Window::on_window_resize(int width, int height) {
     width_ = width;
     height_ = height;
+    for(const auto& view: views_)
+        view->on_parent_window_resize();
 }
 
 void Window::save_screenshot(

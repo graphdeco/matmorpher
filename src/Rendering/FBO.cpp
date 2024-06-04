@@ -1,4 +1,7 @@
 #include <iostream>
+#include <list>
+#include <utility>
+
 #include "FBO.hpp"
 #include "Utils/Error.hpp"
 
@@ -67,6 +70,16 @@ SPtr<Texture2D> FBO::add_depth(GLenum internal_format) {
     auto texture = std::make_shared<Texture2D>(width_, height_, internal_format);
     attach_depth(texture);
     return texture;
+}
+
+void FBO::resize(GLsizei width, GLsizei height) {
+    color_textures_.clear();
+    depth_texture_.reset();
+    
+    width_ = width;
+    height_ = height;
+
+    std::cout << "Resized framebuffer " << fbo_id_ << std::endl;
 }
 
 void FBO::assert_size_match(const SPtr<Texture2D>& texture) const {

@@ -29,6 +29,7 @@ public:
     Texture& color(GLuint index) const { return *color_textures_.at(index); }
     bool has_color() const { return color_textures_.size() > 0; }
     bool has_depth() const { return depth_texture_.has_value(); }
+    void resize(GLsizei width, GLsizei height);
 
 private:
     GLsizei width_, height_;

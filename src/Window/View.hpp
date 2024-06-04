@@ -43,10 +43,13 @@ protected:
     Window* window_;
     float x_, y_, w_, h_;
 
+    friend class Window;
+
     virtual void on_key(unsigned int codepoint) {}
     virtual void on_mouse_button(int button, int action, int mods) {}
     virtual void on_mouse_position(double xpos, double ypos) {}
     virtual void on_scroll(double xoffset, double yoffset) {}
+    virtual void on_parent_window_resize() {}
 
     virtual void draw_view() {}
 
