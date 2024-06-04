@@ -19,7 +19,7 @@ layout (binding = HMR_MAPS)       uniform sampler2D hmrs[MAX_MATERIALS];
 layout (binding = NORMAL_DETAILS) uniform sampler2D normalDetails[MAX_MATERIALS];
 
 in vec2 texCoords;
-in mat3 TBN;
+// in mat3 TBN;
 in vec3 worldPos;
 
 out vec4 fragColor;

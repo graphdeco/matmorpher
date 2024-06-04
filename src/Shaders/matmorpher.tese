@@ -24,7 +24,7 @@ in vec3 patchTangent[];
 in vec3 patchBitangent[];
 
 out vec2 texCoords;
-out mat3 TBN;
+// out mat3 TBN;
 out vec3 worldPos;
 
 uniform mat4 projection;
@@ -117,11 +117,11 @@ void main(){
     vec3 bitangent = (bi1 - bi0) * v + bi0;
     bitangent = normalize(bitangent);
 
-    mat3 modelVec = transpose(inverse(mat3(model)));
-    vec3 T = normalize(modelVec * tangent);
-    vec3 B = normalize(modelVec * bitangent);
-    vec3 N = normalize(modelVec * normal);
-    TBN = mat3(T, B, N);
+    // mat3 modelVec = transpose(inverse(mat3(model)));
+    // vec3 T = normalize(modelVec * tangent);
+    // vec3 B = normalize(modelVec * bitangent);
+    // vec3 N = normalize(modelVec * normal);
+    // TBN = mat3(T, B, N);
 
 
     vec4 mixVals = texture(mixmap, texCoords);
