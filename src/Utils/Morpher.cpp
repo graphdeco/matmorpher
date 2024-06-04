@@ -142,20 +142,20 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
     Texture2D& gcol_sample = materials.at(0).gauss_color();
     gauss_colors_ = std::make_shared<ArrayTexture2D>(
         gcol_sample.width(), gcol_sample.height(),
-        num_materials(), gcol_sample.internalformat());
+        (GLsizei)num_materials(), gcol_sample.internalformat());
     Texture2D& invCDF_sample = materials.at(0).inverse_CDF();
     inverse_CDFs_ = std::make_shared<ArrayTexture2D>(
         invCDF_sample.width(), invCDF_sample.height(),
-        num_materials(), invCDF_sample.internalformat()
+        (GLsizei)num_materials(), invCDF_sample.internalformat()
     );
     Texture2D& hmr_sample = materials.at(0).hmr();
     hmrs_ = std::make_shared<ArrayTexture2D>(
         hmr_sample.width(), hmr_sample.height(),
-        num_materials(), hmr_sample.internalformat());
+        (GLsizei)num_materials(), hmr_sample.internalformat());
     Texture2D& detnorm_sample = materials.at(0).detail_normal();
     detail_normals_ = std::make_shared<ArrayTexture2D>(
         detnorm_sample.width(), detnorm_sample.height(),
-        num_materials(), detnorm_sample.internalformat()
+        (GLsizei)num_materials(), detnorm_sample.internalformat()
     );
 
     height_factors_.reserve(num_materials());
@@ -178,10 +178,9 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
         }
     }
 
+    GLsizei num_inverses = (GLsizei)(num_materials() * num_materials());
     warp_inverses_ = std::make_shared<ArrayTexture2D>(
-        inverse_map_size, inverse_map_size,
-        num_materials() * num_materials(),
-        GL_RGBA32F
+        inverse_map_size, inverse_map_size, num_inverses, GL_RGBA32F
     );
 
     GLint layer = 0;
