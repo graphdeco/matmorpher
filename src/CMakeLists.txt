@@ -34,6 +34,7 @@ set(LIBS
 	stb_image
 	smooth_contours
 	mikktspace
+	imgui
 	
 	Eigen3::Eigen
 )
@@ -41,23 +42,6 @@ set(LIBS
 set(SRCS
 
 	main.cpp
-
-	imgui/imconfig.h
-	imgui/imgui_demo.cpp
-	imgui/imgui_draw.cpp
-	imgui/imgui_impl_glfw.cpp
-	imgui/imgui_impl_glfw.h
-	imgui/imgui_impl_opengl3_loader.h
-	imgui/imgui_impl_opengl3.cpp
-	imgui/imgui_impl_opengl3.h
-	imgui/imgui_internal.h
-	imgui/imgui_tables.cpp
-	imgui/imgui_widgets.cpp
-	imgui/imgui.cpp
-	imgui/imgui.h
-	imgui/imstb_rectpack.h
-	imgui/imstb_textedit.h
-	imgui/imstb_truetype.h
 
 	Rendering/Debug.cpp
 	Rendering/Camera.cpp
@@ -94,6 +78,7 @@ group_source_by_folder(${SRCS})
 # Add include directories to a target in IDE
 target_include_directories(MatMorpher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(MatMorpher PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../libs/CLI11")
+target_include_directories(MatMorpher PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../libs/imgui")
 
 # Specify libraries to use when linking a given target and/or its dependents
 target_link_libraries(MatMorpher LINK_PRIVATE "${LIBS}" "${CMAKE_DL_LIBS}" glfw)

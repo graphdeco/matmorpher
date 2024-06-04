@@ -21,6 +21,9 @@ add_subdirectory(ann_1.1.2)
 # mikktspace
 add_subdirectory(mikktspace)
 
+# imgui
+add_subdirectory(imgui)
+
 set_property(TARGET glad 				PROPERTY FOLDER "Libs")
 set_property(TARGET glad-generate-files PROPERTY FOLDER "Libs")
 set_property(TARGET stb_image 			PROPERTY FOLDER "Libs")
