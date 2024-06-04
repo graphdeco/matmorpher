@@ -64,3 +64,19 @@ private:
     GLsizei width_, height_, layers_;
     GLenum internalformat_;
 };
+
+class Texture3D : public Texture {
+protected:
+    GLsizei width_, height_, depth_;
+    GLenum internalformat_;
+
+    Texture3D();
+
+public:
+    Texture3D(GLsizei width, GLsizei height, GLsizei depth, GLenum internalformat);
+
+    GLsizei width() const { return width_; }
+    GLsizei height() const { return height_; }
+    GLsizei depht() const { return depth_; }
+    GLenum internalformat() const { return internalformat_; }
+};

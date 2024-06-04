@@ -152,3 +152,13 @@ ArrayTexture2D::ArrayTexture2D(GLsizei width, GLsizei height, GLsizei layers, GL
 {
     glTextureStorage3D(id_, 1, internalformat_, width_, height_, layers_);
 }
+
+Texture3D::Texture3D(GLsizei width, GLsizei height, GLsizei depth, GLenum internalformat)
+: Texture(GL_TEXTURE_3D),
+    width_(width),
+    height_(height),
+    depth_(depth),
+    internalformat_(internalformat)
+{
+    glTextureStorage3D(id_, 1, internalformat_, width_, height_, depth_);
+}

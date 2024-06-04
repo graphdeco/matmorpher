@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "HeightFactor.hpp"
+#include "Rendering/Texture.hpp"
 
 // Parameters of the search
 static const GLsizei compute_table_width = 512;
@@ -88,28 +89,17 @@ void process_diff_table(
 float compute_height_factor(const Material& mat) {
     static ComputeShader compute_shader("../src/Shaders/heightfactor.comp");
 
-    // Init gradient texture
-    GLuint grad_tex;
-    glCreateTextures(GL_TEXTURE_2D, 1, &grad_tex);
-    glTextureStorage2D(grad_tex, 1, GL_RGBA32F, compute_table_width, compute_table_height);
-    
-    // Init table of textures
-    GLuint normal_tex;
-    glCreateTextures(GL_TEXTURE_3D, 1, &normal_tex);
-    glTextureStorage3D(normal_tex, 1, GL_RGBA32F, compute_table_width, compute_table_height, depth);
-
-    // Init difference table
-    GLuint diff_tex;
-    glCreateTextures(GL_TEXTURE_3D, 1, &diff_tex);
-    glTextureStorage3D(diff_tex, 1, GL_R32F, compute_table_width, compute_table_height, depth);
+    Texture2D grad_tex(compute_table_width, compute_table_height, GL_RGBA32F);
+    Texture3D normal_tex(compute_table_width, compute_table_height, depth, GL_RGBA32F);
+    Texture3D diff_tex(compute_table_width, compute_table_height, depth, GL_R32F);
 
     glUseProgram(compute_shader.id());
     compute_shader["depth"] = (float)depth;
     compute_shader["max_radius"] = height_factor_max_radius;
 
-    glBindImageTexture(0, grad_tex, 0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
-    glBindImageTexture(1, normal_tex, 0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
-    glBindImageTexture(2, diff_tex, 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_R32F);
+    glBindImageTexture(0, grad_tex.id(),    0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
+    glBindImageTexture(1, normal_tex.id(),  0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
+    glBindImageTexture(2, diff_tex.id(),    0, GL_TRUE, 0, GL_WRITE_ONLY, GL_R32F);
     glBindTextureUnit(3, mat.hmr().id());
     glBindTextureUnit(4, mat.normal().id());
 
@@ -129,19 +119,15 @@ float compute_height_factor(const Material& mat) {
     // Fetch diff table from GPU
     size_t diff_table_size = compute_table_width * compute_table_height * depth;
     std::vector<GLfloat> diff_table(diff_table_size);
-    glBindTexture(GL_TEXTURE_3D, diff_tex);
+    glBindTexture(GL_TEXTURE_3D, diff_tex.id());
     glGetTexImage(GL_TEXTURE_3D, 0, GL_RED, GL_FLOAT, diff_table.data());
     std::vector<float> vec_norms(depth, 0);
     float computed_heightF = 0.f;
-    process_diff_table(diff_table, vec_norms, compute_table_width, compute_table_height, depth);
+    process_diff_table(diff_table, vec_norms, compute_table_width,
+                        compute_table_height, depth);
     normalize_table(vec_norms, computed_heightF, depth, height_factor_max_radius);
 
     glUseProgram(0);
-
-    // Delete normal table & gradient textures on the GPU
-    glDeleteTextures(1, &grad_tex);
-    glDeleteTextures(1, &normal_tex);
-    glDeleteTextures(1, &diff_tex);
 
     return computed_heightF;
 }
