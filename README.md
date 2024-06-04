@@ -4,30 +4,13 @@
 
 Install `vcpkg` for dependencies managment and install the following libraries:
 ```
-.\vcpkg.exe install eigen3 --triplet x64-windows
-.\vcpkg.exe install libpng --triplet x64-windows
 .\vcpkg.exe install glfw3 --triplet x64-windows
 ```
 
 ## Compile and run
 
-Make sure the required files are present in a `bin` folder at the root of the project:
-- `glfw3.dll`
-- folders `fish4K`, `lumber4K` and `medieval4K` of the materials
-- warpmap files `warp_fish4K_lumber4K.txt`, `warp_fish4K_medieval4K.txt` and `warp_lumber4K_medieval4K.txt`
-
-Make sure the material folders contain a `hmr.png` texture combining height, metallic and roughness values. You can prepare the material folders by using:
-
-```
-python prepare.py materialFolder1 materialFolder2...
-```
-
-(Requires Python with opencv-python)
-
-Then compile and run the project, replacing the path with your path the the `vcpkg`
-installation directory:
-
-```
+```bash
+mkdir bin
 mkdir build
 cd build
 cmake .. -DCMAKE_TOOLCHAIN_FILE=path/to/vcpkg.cmake
@@ -35,16 +18,64 @@ cd ..
 .\compile.bat
 ```
 
-The `compile.bat` script builds the binaries and automatically runs `bin/MatMorpher.exe`
+The executable is generated in the `bin` directory.
 
 ## Run with custom materials
 
+### Materials format
+
+Each material must be stored as a subdirectory in `bin/materials` and contain the
+following textures:
+- `color.png`: RGB8 base color;
+- `normal.png`: RGB8 normal map;
+- `hmr.png`: RGB16 combinations of the height, metallicness and roughness maps;
+
+The `hmr.png` file can be generated with the `prepare.py` script (requires Python
+with opencv-python) if the material contains a `height.png`, `metallic.png`
+and `roughness.png` textures:
+
+```bash
+python prepare.py -h
+```
+```txt
+usage: prepare [-h] MATERIAL [MATERIAL ...]
+
+Prepares material folders for MatMorpher
+
+positional arguments:
+  MATERIAL    List of materials folder paths
+
+options:
+  -h, --help  show this help message and exit
+```
+
+MatMorpher has been tested with **4K square textures**, it hasn't been tested on
+other image sizes.
+
+### Warpgrid files
+
+Generate the warpgrids between pairs of material using the 
+[first version of MatMorpher](https://github.com/AlbanGauthier/Matmorpher).
+Store the generated `.txt` files at the root of `bin/materials`.
+
+### Running MatMorpher
+
 In the `bin` directory run:
+
+```bash
+.\MatMorpher.exe material_A material_B ...
 ```
-.\MatMorpher.exe materialFolderA materialFolderB ...
+
+This will launch MatMorpher with the listed materials, which must be located in the
+`bin/materials` directory as well as all pairs' warp map files
+in ascending order with the names: `warp_material_A_material_B.txt`.
+
+For example, to run
+
+```bash
+.\MatMorpher.exe fish4K lumber4K medieval4K
 ```
-This will launch MatMorpher with the listed materials. This requires that `materialFolderA`,
-`materialFolderB`... are present in the `bin/materials` directory as well as all pairs' warp map files
-in ascending order with the names: `warp_materialFolderA_materialFolderB.txt`, i.e. if materials
-`A`, `B` and `C` are passed to MatMorpher, it will look for the files: `warp_A_B.txt`, `warp_A_C.txt`
-and `warp_B_C.txt`.
+
+requires that the files
+`warp_fish4K_lumber4K.txt`, `warp_fish4K_medieval4K.txt` and
+`warp_lumber4K_medieval4K.txt` can be found in `bin/materials`.
