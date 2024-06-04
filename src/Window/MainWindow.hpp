@@ -4,10 +4,10 @@
 #include "Morphing/Morpher.hpp"
 #include "RenderView.hpp"
 #include "EditorView.hpp"
+#include "Utils/Common.hpp"
 
-#include <map>
-#include <optional>
 #include <vector>
+#include <memory>
 
 
 class MainWindow : public Window {
@@ -22,12 +22,7 @@ public:
 
     std::vector<float> interps;
     
-    MainWindow(
-        GLFWwindow* handle,
-        GLsizei m_width,
-        GLsizei m_height,
-        const std::vector<std::string>& materials
-    );
+    MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher);
 
     void update() override;
     void on_key(unsigned int codepoint) override;
@@ -39,7 +34,7 @@ public:
 protected:
     void gui();
 private:
-    Morpher morpher_;
+    SPtr<Morpher> morpher_;
 
     SPtr<RenderView> render_view_;
     SPtr<EditorView> editor_view_;

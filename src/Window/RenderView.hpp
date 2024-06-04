@@ -34,8 +34,8 @@ public:
         float y,
         float w,
         float h,
-        Morpher& morpher,
-        Pencil& pencil
+        SPtr<Morpher> morpher,
+        SPtr<Pencil> pencil
     );
 
     void reload_shaders();
@@ -44,13 +44,13 @@ public:
 private:
     friend class MainWindow;
 
-    Morpher& morpher_;
-
     bool mouse_pressed_;
     int mouse_button_;
 
     std::map<Meshes, SPtr<PatchedMesh>> meshes_;
-    Pencil& pencil_;
+
+    SPtr<Morpher> morpher_;
+    SPtr<Pencil> pencil_;
 
     void on_mouse_button(int button, int action, int mods) override;
     void on_mouse_position(double xpos, double ypos) override;

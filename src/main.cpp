@@ -9,11 +9,14 @@
 #include "CLI11.hpp"
 #include <vector>
 #include <filesystem>
+#include <memory>
 
 #include "Rendering/Debug.hpp"
 #include "Window/Window.hpp"
 #include "Window/MainWindow.hpp"
 #include "Rendering/Material.hpp"
+#include "Morphing/Morpher.hpp"
+#include "Utils/Common.hpp"
 
 
 static void error_callback(int error, const char* description) {
@@ -131,7 +134,8 @@ int main(int argc, char **argv)
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
 
-    MainWindow main_window(handle, height, height, materials);
+    auto morpher = std::make_shared<Morpher>(materials, height, height);
+    MainWindow main_window(handle, morpher);
 
     glfwSetWindowUserPointer(handle, &main_window);
     glfwSetFramebufferSizeCallback(handle, framebuffer_size_callback);

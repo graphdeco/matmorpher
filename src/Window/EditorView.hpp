@@ -10,7 +10,7 @@
 class EditorView : public View {
 public:
     Program editor;
-    Pencil pencil;
+    SPtr<Pencil> pencil;
 
     int current_shown;
     bool pencil_shown;
@@ -18,9 +18,9 @@ public:
     float pencil_incr;
     bool wrap_pencil;
 
-    EditorView(Window* window, float x, float y, float w, float h, Morpher& morpher);
+    EditorView(Window* window, float x, float y, float w, float h, SPtr<Morpher> morpher);
 
-    void reload_shaders();    
+    void reload_shaders();
     void draw() override;
 
 protected:
@@ -31,7 +31,7 @@ protected:
 private:
     friend class MainWindow;
 
-    Morpher& morpher_;
+    SPtr<Morpher> morpher_;
 
     float mouse_relX_;
     float mouse_relY_;

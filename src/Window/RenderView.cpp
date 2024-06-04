@@ -11,8 +11,8 @@ RenderView::RenderView(
     float y,
     float w,
     float h,
-    Morpher& morpher,
-    Pencil& pencil
+    SPtr<Morpher> morpher,
+    SPtr<Pencil> pencil
 ) : View(window, x, y, w, h),
     morpher_(morpher),
     pencil_(pencil),
@@ -67,7 +67,7 @@ void RenderView::on_mouse_position(double xpos, double ypos) {
 }
 
 void RenderView::on_parent_window_resize() {
-    morpher_.resize(width(), height());
+    morpher_->resize(width(), height());
     ssao.resize(width(), height());
 }
 
@@ -82,20 +82,21 @@ static Texture2D& t2d(Texture& tex) {
 void RenderView::draw() {
     glViewport(x(), y(), width(), height());
     
+    Morpher& morpher = *morpher_;
     glm::mat4 projection = glm::perspective(glm::pi<float>() * 0.25f, aspect(), 0.1f, 100.f);
-    morpher_["projection"] = projection;
-    morpher_["view"] = camera.view_matrix();
-    morpher_["showTexture"] = -1;
-    morpher_["heightFactorScale"] = hf_scale;
-    morpher_["wireframe"] = show_wireframe;
+    morpher["projection"] = projection;
+    morpher["view"] = camera.view_matrix();
+    morpher["showTexture"] = -1;
+    morpher["heightFactorScale"] = hf_scale;
+    morpher["wireframe"] = show_wireframe;
 
     if(show_wireframe) {
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     }
-    morpher_.draw(*meshes_.at(current_mesh), pencil_.texture());
+    morpher.draw(*meshes_.at(current_mesh), pencil_->texture());
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-    const FBO& gbuf = morpher_.gbuffer();
+    const FBO& gbuf = morpher.gbuffer();
 
     ssao.update(t2d(gbuf.color(0)), t2d(gbuf.color(5)), projection);
 

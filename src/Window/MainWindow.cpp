@@ -26,14 +26,10 @@ using Meshes = RenderView::Meshes;
 using Background = RenderView::Background;
 
 
-MainWindow::MainWindow(
-    GLFWwindow* handle,
-    GLsizei m_width,
-    GLsizei m_height,
-    const std::vector<std::string>& materials
-) : Window(handle),
-    morpher_(materials, m_width, m_height),
-    interps(materials.size(), 0.f),
+MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher)
+: Window(handle),
+    morpher_(morpher),
+    interps(morpher->num_materials(), 0.f),
     screenshot_mode(full),
     use_linear(false),
     gui_on(true),
@@ -47,13 +43,12 @@ MainWindow::MainWindow(
         this, 0.5f, 0.f, 0.5f, 1.f, morpher_
     );
 
-    Pencil& pencil = editor_view_->pencil;
     render_view_ = std::make_shared<RenderView>(
-        this, 0.f, 0.f, 0.5f, 1.f, morpher_, pencil
+        this, 0.f, 0.f, 0.5f, 1.f, morpher_, editor_view_->pencil
     );
 
     interps[0] = 1.f;
-    pencil.set_global_value(interps);
+    editor_view_->pencil->set_global_value(interps);
 }
 
 void MainWindow::update() {
@@ -116,7 +111,7 @@ void MainWindow::on_key(unsigned int codepoint) {
         render_view_->camera.reset_center();
         return;
     case 'r':
-        morpher_.reload_shaders();
+        morpher_->reload_shaders();
         editor_view_->reload_shaders();
         render_view_->reload_shaders();
         return;
@@ -195,17 +190,18 @@ void MainWindow::on_window_resize(int width, int height) {
 
 
 void MainWindow::gui() {
+    Morpher& morpher = *morpher_;
+    Pencil& pencil = *editor_view_->pencil;
+
     ImGui::Begin("Morpher");
     
     ImGui::SeparatorText("Interpolate");
 
     ImGui::Checkbox("Linear", &use_linear);
-    morpher_["useLinear"] = use_linear;
+    morpher["useLinear"] = use_linear;
 
-    Pencil& pencil = editor_view_->pencil;
-
-    for(int i = 0; i < morpher_.num_materials(); i++){
-        const std::string& id = morpher_.material_name(i);
+    for(int i = 0; i < morpher.num_materials(); i++){
+        const std::string& id = morpher.material_name(i);
         if(ImGui::SliderFloat(id.c_str(), &interps[i], 0.0f, 1.0f, "%.3f")) {
             remap01(interps, i, 1e-3f, 10);
             pencil.set_global_value(interps);
@@ -213,8 +209,8 @@ void MainWindow::gui() {
     }
     
     ImGui::Text("Pencil:");
-    for(int i = 0; i < morpher_.num_materials(); i++){
-        std::string id = "add " + morpher_.material_name(i);
+    for(int i = 0; i < morpher.num_materials(); i++){
+        std::string id = "add " + morpher.material_name(i);
         ImGui::RadioButton(id.c_str(), &editor_view_->pencil_mat, i);
     }
 
@@ -232,7 +228,7 @@ void MainWindow::gui() {
     ImGui::RadioButton("Sphere", (int*)&render_view_->current_mesh, Meshes::sphere);
 
     ImGui::SliderInt("Tesselation", &tess_level, 2, 64);
-    morpher_["tessLevel"] = tess_level;
+    morpher["tessLevel"] = tess_level;
 
     ImGui::SliderFloat("Height scale", &render_view_->hf_scale, 0.f, 2.f);
 
