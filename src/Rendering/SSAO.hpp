@@ -33,8 +33,8 @@ private:
     FBO ssao_fbo_;
     FBO blur_fbo_;
 
-    glm::vec2 noise_scale_;
-
     std::vector<glm::vec3> ssao_kernel_;
     Texture2D noise_texture_;
+
+    void set_noise_scale();
 };
