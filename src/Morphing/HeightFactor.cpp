@@ -92,8 +92,6 @@ float compute_height_factor(const Material& mat) {
     glDispatchCompute(compute_table_width, compute_table_height, depth);
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
-    glUseProgram(0);
-
     // Fetch diff table from GPU
     size_t diff_table_size = compute_table_width * compute_table_height * depth;
     std::vector<GLfloat> diff_table(diff_table_size);

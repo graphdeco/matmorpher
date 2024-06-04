@@ -207,7 +207,5 @@ std::pair<TexPtr, TexPtr> gaussianize(const Texture2D& image, bool ycbcr) {
     auto inv_cdf_tex = std::make_shared<Texture2D>(cdf_width, hist_height, GL_R32F);
     glTextureSubImage2D(inv_cdf_tex->id(), 0, 0, 0, cdf_width, hist_height, GL_RED, GL_FLOAT, inv_cdf_LUT.data());
 
-    glUseProgram(0);
-
     return std::make_pair(gaussianized, inv_cdf_tex);
 }

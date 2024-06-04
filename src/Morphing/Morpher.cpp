@@ -237,9 +237,6 @@ void Morpher::update(const Texture& mixmap) {
         }
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glBindTextureUnit(0, 0);
-    glBindTextureUnit(1, 0);
-    glUseProgram(0);
     restore_viewport();
 }
 

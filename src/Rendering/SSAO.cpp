@@ -95,7 +95,6 @@ void SSAO::update(
     ssao_blurer_.use();
     Plane::quad().draw();
 
-    glUseProgram(0);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 

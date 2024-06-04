@@ -65,9 +65,6 @@ void EditorView::draw() {
     editor["showPencilRadius"] = pencil_shown;
     editor.use();
     Plane::quad().draw();
-    glUseProgram(0);
-    glBindTextureUnit(0, 0);
-    glBindTextureUnit(1, 0);
 
     if(mouse_pressed_) {
         pencil->update(mouse_relX_, mouse_relY_);
