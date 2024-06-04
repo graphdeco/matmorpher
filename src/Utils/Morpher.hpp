@@ -70,8 +70,8 @@ public:
     Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsizei height);
     void update(const Texture2D& mixmap);
     void draw(const PatchedMesh& mesh, const Texture2D& mixmap) const;
-    size_t num_materials() const { return materials_.size(); }
-    MorphableMaterial& material(int i) { return materials_[i]; }
+    size_t num_materials() const { return mat_names_.size(); }
+    const std::string& material(int i) const { return mat_names_.at(i); }
     void resize(GLsizei width, GLsizei height);
 
     SharedUniform operator[](const std::string& name);
@@ -83,7 +83,14 @@ public:
 private:
     GLsizei width_, height_;
 
-    std::vector<MorphableMaterial> materials_;
+    std::vector<std::string> mat_names_;
+
+    SPtr<ArrayTexture2D> gauss_colors_;
+    SPtr<ArrayTexture2D> invCDFs_;
+    SPtr<ArrayTexture2D> hmrs_;
+    SPtr<ArrayTexture2D> detail_normals_;
+    std::vector<float> height_factors_;
+
     Program renderer_gbuffer_;
     Program renderer_shading_;
     FBO gbuffer_fbo_;

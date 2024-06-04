@@ -4,19 +4,8 @@
 
 #define MAX_MATERIALS 4
 
-#define GAUSS_COLORS 5
-#define INV_CDFS GAUSS_COLORS+MAX_MATERIALS
-#define HMR_MAPS INV_CDFS+MAX_MATERIALS
-#define NORMAL_DETAILS HMR_MAPS+MAX_MATERIALS
-
 layout (quads, equal_spacing, ccw) in;
 
-layout (binding = 2)              uniform sampler2D mixmap;
-layout (binding = 3)              uniform sampler2DArray inverses;
-layout (binding = GAUSS_COLORS)   uniform sampler2D gcolors[MAX_MATERIALS];
-layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
-layout (binding = HMR_MAPS)       uniform sampler2D hmrs[MAX_MATERIALS];
-layout (binding = NORMAL_DETAILS) uniform sampler2D normalDetails[MAX_MATERIALS];
 
 in vec2 patchTexCoords[];
 in vec3 patchNormal[];
@@ -27,21 +16,29 @@ out vec2 texCoords;
 // out mat3 TBN;
 out vec3 worldPos;
 
+layout (binding = 3) uniform sampler2D mixmap;
+layout (binding = 4) uniform sampler2DArray inverses;
+layout (binding = 5) uniform sampler2DArray gcolors;
+layout (binding = 6) uniform sampler2DArray invCDFs;
+layout (binding = 7) uniform sampler2DArray hmrs;
+layout (binding = 8) uniform sampler2DArray normalDetails;
+
+uniform float hfs[MAX_MATERIALS];
+
 uniform mat4 projection;
 uniform mat4 view;
 uniform mat4 model;
-
-uniform float hfs[MAX_MATERIALS];
 
 uniform int showTexture;
 
 uniform bool useLinear;
 
 uniform int numMaterials;
-vec2 UVs[MAX_MATERIALS];
-float weights[MAX_MATERIALS];
 
 uniform float heightFactorScale;
+
+vec2 UVs[MAX_MATERIALS];
+float weights[MAX_MATERIALS];
 
 
 float getComponent(vec4 v, int i){
@@ -57,7 +54,7 @@ float getComponent(vec4 v, int i){
 float getHeight(){
     float h = 0.;
     for(int i = 0; i < numMaterials; ++i){
-        h += weights[i] * texture(hmrs[i], UVs[i]).x * hfs[i];
+        h += weights[i] * texture(hmrs, vec3(UVs[i], float(i))).x * hfs[i];
     }
     return clamp(h, 0.0, 1.0);
 }

@@ -60,6 +60,7 @@ public:
     GLsizei height() const { return height_; }
     GLsizei layers() const { return layers_; }
     GLenum internalformat() const override { return internalformat_; }
+    void copy(const Texture2D& src_tex, GLuint dest_layer);
 
 private:
     GLsizei width_, height_, layers_;

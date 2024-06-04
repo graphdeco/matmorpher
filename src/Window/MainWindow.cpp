@@ -184,7 +184,7 @@ void MainWindow::gui() {
     Pencil& pencil = editor_view().pencil();
 
     for(int i = 0; i < morpher_.num_materials(); i++){
-        std::string id = morpher_.material(i).name();
+        std::string id = morpher_.material(i);
         if(ImGui::SliderFloat(id.c_str(), &interp_values_[i], 0.0f, 1.0f, "%.3f")) {
             remap01(interp_values_, i, 1e-3f, 10);
             pencil.set_global_value(interp_values_);
@@ -194,7 +194,7 @@ void MainWindow::gui() {
     ImGui::Text("Pencil:");
     static int pencil_mat = 1;
     for(int i = 0; i < morpher_.num_materials(); i++){
-        std::string id = "add " + morpher_.material(i).name();
+        std::string id = "add " + morpher_.material(i);
         ImGui::RadioButton(id.c_str(), &pencil_mat, i);
     }
     pencil.select_material(pencil_mat);

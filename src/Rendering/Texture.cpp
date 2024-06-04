@@ -153,6 +153,36 @@ ArrayTexture2D::ArrayTexture2D(GLsizei width, GLsizei height, GLsizei layers, GL
     glTextureStorage3D(id_, 1, internalformat_, width_, height_, layers_);
 }
 
+void ArrayTexture2D::copy(const Texture2D& src_tex, GLuint dest_layer) {
+    if(dest_layer >= layers_) {
+        ERROR("Destination layer out of range for texture copy.");
+    }
+    if(src_tex.internalformat() != internalformat_) {
+        ERROR("Non matching internal format for texture copy.");
+    }
+    if(src_tex.width() != width_ || src_tex.height() != height_) {
+        ERROR("Texture size mismatch for texture copy: "
+            + std::to_string(src_tex.width()) + "x" + std::to_string(src_tex.height())
+            + " vs. "
+            + std::to_string(width_) + "x" + std::to_string(height_)
+        );
+    }
+
+    glCopyImageSubData(
+        src_tex.id(),
+        src_tex.target(),
+        0,
+        0, 0, 0,
+
+        id_,
+        target_,
+        0,
+        0, 0, dest_layer,
+
+        width_, height_, 1
+    );
+}
+
 Texture3D::Texture3D(GLsizei width, GLsizei height, GLsizei depth, GLenum internalformat)
 : Texture(GL_TEXTURE_3D),
     width_(width),

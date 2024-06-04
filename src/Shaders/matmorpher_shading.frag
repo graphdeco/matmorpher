@@ -6,20 +6,16 @@
 
 #define MAX_MATERIALS 4
 
-#define GAUSS_COLORS 5
-#define INV_CDFS GAUSS_COLORS+MAX_MATERIALS
-#define HMR_MAPS INV_CDFS+MAX_MATERIALS
-#define NORMAL_DETAILS HMR_MAPS+MAX_MATERIALS
+layout (binding = 0) uniform sampler2D gWorldPos;
+layout (binding = 1) uniform sampler2D gTexCoords;
+layout (binding = 2) uniform sampler2D depth;
 
-layout (binding = 0)              uniform sampler2D gWorldPos;
-layout (binding = 1)              uniform sampler2D gTexCoords;
-layout (binding = 2)              uniform sampler2D mixmap;
-layout (binding = 3)              uniform sampler2DArray inverses;
-layout (binding = 4)              uniform sampler2D depth;
-layout (binding = GAUSS_COLORS)   uniform sampler2D gcolors[MAX_MATERIALS];
-layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
-layout (binding = HMR_MAPS)       uniform sampler2D hmrs[MAX_MATERIALS];
-layout (binding = NORMAL_DETAILS) uniform sampler2D normalDetails[MAX_MATERIALS];
+layout (binding = 3) uniform sampler2D mixmap;
+layout (binding = 4) uniform sampler2DArray inverses;
+layout (binding = 5) uniform sampler2DArray gcolors;
+layout (binding = 6) uniform sampler2DArray invCDFs;
+layout (binding = 7) uniform sampler2DArray hmrs;
+layout (binding = 8) uniform sampler2DArray normalDetails;
 
 in vec2 texCoords;
 
@@ -34,23 +30,24 @@ uniform int warpMethod;
 
 uniform bool useLinear;
 
+uniform vec4 backgroundColor;
+
+uniform int numMaterials;
+
 const int histogramSize = 4096;
 const float sigmaGauss = 1.0 / 6.0;
 
-uniform int numMaterials;
 vec2 UVs[MAX_MATERIALS];
 float weights[MAX_MATERIALS];
 
 vec3 worldPos;
 vec2 worldTexCoords;
 
-uniform vec4 backgroundColor;
 
-
-vec4 combineLinear(sampler2D[MAX_MATERIALS] texs) {
+vec4 combineLinear(sampler2DArray texs) {
     vec4 res = vec4(0.);
     for(int i = 0; i < numMaterials; ++i){
-        res += weights[i] * texture(texs[i], UVs[i]);
+        res += weights[i] * texture(texs, vec3(UVs[i], float(i)));
     }
     return res;
 }
@@ -142,9 +139,9 @@ vec3 getGaussian(){
     }
 }
 
-float fetchInvCDF(in sampler2D invCDF, float val, int channel) {
+float fetchInvCDF(in sampler2DArray invCDFs, float val, int channel, int layer) {
     float idx = float(histogramSize - 1) * CDFTruncated(val, 0.5f, sigmaGauss);
-    return texelFetch(invCDF, ivec2(idx, channel), 0).r;
+    return texelFetch(invCDFs, ivec3(idx, channel, layer), 0).r;
 }
 
 vec3 ycbcr2rgb(vec3 ycbcr) {
@@ -162,20 +159,20 @@ vec3 getColor(){
             float y = 0.;
             vec2 cbcr = vec2(0.);
             for(int i = 0; i < numMaterials; ++i){
-                vec3 gcol = texture(gcolors[i], UVs[i]).rgb;
+                vec3 gcol = texture(gcolors, vec3(UVs[i], float(i))).rgb;
                 float w = weights[i];
-                y += w * fetchInvCDF(invCDFs[i], gcol.x, 0);
+                y += w * fetchInvCDF(invCDFs, gcol.x, 0, i);
                 cbcr += w * gcol.yz;
             }
             return ycbcr2rgb(vec3(y, cbcr));
         } else {
             vec3 col = vec3(0.);
             for(int i = 0; i < numMaterials; ++i){
-                vec3 gcol = texture(gcolors[i], UVs[i]).rgb;
+                vec3 gcol = texture(gcolors, vec3(UVs[i], float(i))).rgb;
                 float w = weights[i];
-                col.r += fetchInvCDF(invCDFs[i], gcol.r, 0) * w;
-                col.g += fetchInvCDF(invCDFs[i], gcol.g, 1) * w;
-                col.b += fetchInvCDF(invCDFs[i], gcol.b, 2) * w;
+                col.r += fetchInvCDF(invCDFs, gcol.r, 0, i) * w;
+                col.g += fetchInvCDF(invCDFs, gcol.g, 1, i) * w;
+                col.b += fetchInvCDF(invCDFs, gcol.b, 2, i) * w;
             }
             return col;
         }
@@ -185,16 +182,16 @@ vec3 getColor(){
     if(ycbcr) {
         float y = 0.;
         for(int i = 0; i < numMaterials; ++i){
-            y = weights[i] * fetchInvCDF(invCDFs[i], gcol.x, 0);
+            y = weights[i] * fetchInvCDF(invCDFs, gcol.x, 0, i);
         }
         return ycbcr2rgb(vec3(y, gcol.yz));
     } else {
         vec3 col = vec3(0.);
         for(int i = 0; i < numMaterials; ++i){
             float w = weights[i];
-            col.r += fetchInvCDF(invCDFs[i], gcol.r, 0) * w;
-            col.g += fetchInvCDF(invCDFs[i], gcol.g, 1) * w;
-            col.b += fetchInvCDF(invCDFs[i], gcol.b, 2) * w;
+            col.r += fetchInvCDF(invCDFs, gcol.r, 0, i) * w;
+            col.g += fetchInvCDF(invCDFs, gcol.g, 1, i) * w;
+            col.b += fetchInvCDF(invCDFs, gcol.b, 2, i) * w;
         }
         return col;
     }
@@ -243,7 +240,7 @@ float getRoughness(){
     if(useLinear) {
         float res = 0.;
         for(int i = 0; i < numMaterials; ++i){
-            float r = texture(hmrs[i], UVs[i]).z;
+            float r = texture(hmrs, vec3(UVs[i], float(i))).z;
             res += weights[i] * r * r;
         }
         return res;
@@ -251,7 +248,7 @@ float getRoughness(){
 
     float res = 0.;
     for(int i = 0; i < numMaterials; ++i){
-        float r = texture(hmrs[i], UVs[i]).z;
+        float r = texture(hmrs, vec3(UVs[i], float(i))).z;
         res += weights[i] * getLinearRoughness(r * r);
     }
     res = reparametrizeRoughness(res);
@@ -337,7 +334,7 @@ float MaxAbs(vec3 inV) {
 }
 
 vec3 fetchNormal(int matId){
-    return texture(normalDetails[matId], UVs[matId]).xyz*2.-1.;
+    return texture(normalDetails, vec3(UVs[matId], float(matId))).xyz*2.-1.;
 }
 
 vec3 ComputeMeanSphere(int Num,

@@ -10,3 +10,7 @@ Material::Material(const std::string name)
     normal_ = std::make_shared<NormalMap>(path_ / "normal.png");
     hmr_ = std::make_shared<HMRMaps>(path_ / "hmr.png");
 }
+
+Material::~Material() {
+    std::cout << "Deleted material " << name_ << std::endl;
+}

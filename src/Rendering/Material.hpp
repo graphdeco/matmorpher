@@ -31,6 +31,7 @@ public:
     static const fs::path materials_base_path;
 
     Material(const std::string name);
+    virtual ~Material();
     std::string name() const { return name_; }
     fs::path path() const { return path_; }
 
