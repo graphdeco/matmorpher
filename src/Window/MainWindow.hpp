@@ -49,7 +49,10 @@ private:
     bool gui_on_;
     bool show_circle_;
     bool wireframe_;
+    bool show_ssao_;
 
     SPtr<RenderView> render_view_;
     SPtr<EditorView> editor_view_;
+
+    void init_shaders();
 };

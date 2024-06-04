@@ -22,7 +22,9 @@
 #include "EditorView.hpp"
 
 
-static const glm::vec4 sky_color(0.55f, 0.62f, 0.72f, 1.f);
+using Meshes = RenderView::Meshes;
+using Background = RenderView::Background;
+
 
 MainWindow::MainWindow(
     GLFWwindow* handle,
@@ -40,11 +42,12 @@ MainWindow::MainWindow(
     rendered_mesh_(RenderView::Meshes::plane),
     tess_level_(16),
     hf_scale_(1.f),
-    background_(0),
+    background_(RenderView::Background::sky),
     texture_shown_(0),
     gui_on_(true),
     show_circle_(true),
-    wireframe_(false)
+    wireframe_(false),
+    show_ssao_(false)
 {
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
@@ -59,20 +62,25 @@ MainWindow::MainWindow(
         this, 0.f, 0.f, 0.5f, 1.f, morpher_, pencil
     );
 
-    morpher_["tessLevel"] = tess_level_;
-    Program& renderer = render_view_->renderer();
-    renderer["backgroundColor"] = sky_color;
-    morpher_["heightFactorScale"] = hf_scale_;
-    morpher_["useLinear"] = use_linear_;
-
     interp_values_[0] = 1.f;
     pencil.set_global_value(interp_values_);
     pencil.select_material(pencil_mat_);
     pencil.set_wrap(wrap_pencil_);
     pencil.set_increment(pencil_incr_);
 
-    editor_view_->show_pencil_radius(show_circle_);
+    render_view_->set_background((Background)background_);
+    render_view_->show_ssao(show_ssao_);
+
     editor_view_->set_texture_shown(texture_shown_);
+    editor_view_->show_pencil_radius(show_circle_);
+
+    init_shaders();
+}
+
+void MainWindow::init_shaders() {
+    morpher_["tessLevel"] = tess_level_;
+    morpher_["heightFactorScale"] = hf_scale_;
+    morpher_["useLinear"] = use_linear_;
 }
 
 void MainWindow::update() {
@@ -84,7 +92,6 @@ void MainWindow::update() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     render_view_->draw();
     editor_view_->draw();
-
 }
 
 static std::string next_screenshot_filename(){
@@ -129,13 +136,18 @@ void MainWindow::on_key(unsigned int codepoint) {
     }
 
     switch(codepoint){
+    case 'a':
+        show_ssao_ = !show_ssao_;
+        render_view_->show_ssao(show_ssao_);
+        return;
     case 'q':
         render_view_->camera().reset_center();
         return;
     case 'r':
         morpher_.reload_shaders();
         editor_view_->reload_shaders();
-        editor_view_->show_pencil_radius(show_circle_);
+        render_view_->reload_shaders();
+        init_shaders();
         return;
     case 's': {
         const fs::path path(next_screenshot_filename());
@@ -252,10 +264,10 @@ void MainWindow::gui() {
 
     ImGui::SeparatorText("Rendering");
 
-    ImGui::RadioButton("Plane", &rendered_mesh_, RenderView::Meshes::plane);
+    ImGui::RadioButton("Plane", &rendered_mesh_, Meshes::plane);
     ImGui::SameLine();
-    ImGui::RadioButton("Sphere", &rendered_mesh_, RenderView::Meshes::sphere);
-    render_view_->select_mesh((RenderView::Meshes)rendered_mesh_);
+    ImGui::RadioButton("Sphere", &rendered_mesh_, Meshes::sphere);
+    render_view_->select_mesh((Meshes)rendered_mesh_);
 
     if(ImGui::SliderInt("Tesselation", &tess_level_, 2, 64));
     morpher_["tessLevel"] = tess_level_;
@@ -263,15 +275,11 @@ void MainWindow::gui() {
     if(ImGui::SliderFloat("Height scale", &hf_scale_, 0.f, 2.f));
     morpher_["heightFactorScale"] = hf_scale_;
 
-    Program& renderer = render_view_->renderer();
     ImGui::Text("Background:");
-    if(ImGui::RadioButton("Sky", &background_, 0)) {
-        renderer["backgroundColor"] = sky_color;
-    }
+    ImGui::RadioButton("Sky", &background_, Background::sky);
     ImGui::SameLine();
-    if(ImGui::RadioButton("Transparent", &background_, 1)) {
-        renderer["backgroundColor"] = glm::vec4(0.f);
-    }
+    ImGui::RadioButton("Transparent", &background_, Background::transparent);
+    render_view_->set_background((Background)background_);
 
     ImGui::Text("Display texture:");
 

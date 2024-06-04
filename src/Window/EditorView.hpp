@@ -33,6 +33,7 @@ private:
     float mouse_relX_, mouse_relY_;
     bool mouse_pressed_;
     int current_shown_;
+    bool pencil_shown_;
 
     Morpher& morpher_;
 };

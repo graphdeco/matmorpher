@@ -3,14 +3,23 @@
 #include <iostream>
 
 
-RenderView::RenderView(Window* window, float x, float y, float w, float h,
-    Morpher& morpher, Pencil& pencil)
-: View(window, x, y, w, h),
+static const glm::vec4 sky_color(0.55f, 0.62f, 0.72f, 1.f);
+
+RenderView::RenderView(
+    Window* window,
+    float x,
+    float y,
+    float w,
+    float h,
+    Morpher& morpher,
+    Pencil& pencil
+) : View(window, x, y, w, h),
     morpher_(morpher),
     renderer_({
         Shader::vert("../src/Shaders/simple.vert"),
         Shader::frag("../src/Shaders/lighting.frag")
     }),
+    ssao_(width(), height()),
     mouse_pressed_(false),
     mouse_button_(-1),
     camera_(5.f, 0.01f, 0.005f, 0.25f),
@@ -56,10 +65,15 @@ void RenderView::on_mouse_position(double xpos, double ypos) {
 
 void RenderView::on_parent_window_resize() {
     morpher_.resize(width(), height());
+    ssao_.resize(width(), height());
 }
 
 void RenderView::on_scroll(double xoffset, double yoffset) {
     camera_.zoom(static_cast<float>(yoffset));
+}
+
+static Texture2D& t2d(Texture& tex) {
+    return *dynamic_cast<Texture2D*>(&tex);
 }
 
 void RenderView::draw() {
@@ -77,14 +91,23 @@ void RenderView::draw() {
     morpher_.draw(*meshes_.at(current_mesh_), pencil_.texture());
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-    renderer_["camPos"] = camera_.position();
-    renderer_["colorOnly"] = show_wireframe_;
-
     const FBO& gbuf = morpher_.gbuffer();
+
+    ssao_.update(
+        t2d(gbuf.color(0)), t2d(gbuf.color(5)), projection
+    );
+
+    renderer_["camPos"] = camera_.position();
+    renderer_["colorOnly"] = show_wireframe_ || show_ssao_;
+
     glBindTextureUnit(0, gbuf.depth().id());
     glBindTextureUnit(1, gbuf.color(0).id());
     glBindTextureUnit(2, gbuf.color(1).id());
-    glBindTextureUnit(3, gbuf.color(2).id());
+    if(show_ssao_) {
+        glBindTextureUnit(3, ssao_.texture().id());
+    } else {
+        glBindTextureUnit(3, gbuf.color(2).id());
+    }
     glBindTextureUnit(4, gbuf.color(3).id());
     glBindTextureUnit(5, gbuf.color(4).id());
     glBindTextureUnit(6, gbuf.color(5).id());
@@ -100,4 +123,20 @@ void RenderView::show_wireframe(bool show) {
 
 void RenderView::select_mesh(Meshes mesh) {
     current_mesh_ = mesh;
+}
+
+void RenderView::set_background(Background bg) {
+    glm::vec4 col = (bg == sky) ? sky_color : glm::vec4(0.f);
+    bg_color_ = col;
+    renderer_["backgroundColor"] = col;
+}
+
+void RenderView::show_ssao(bool show) {
+    show_ssao_ = show;
+}
+
+void RenderView::reload_shaders() {
+    renderer_.reload();
+    ssao_.reload_shaders();
+    renderer_["backgroundColor"] = bg_color_;
 }

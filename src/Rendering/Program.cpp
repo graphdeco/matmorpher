@@ -303,6 +303,11 @@ void Uniform::set_to(const GLint* values, GLsizei count) {
     glProgramUniform1iv(program_.id(), location_, count, values);
 }
 
+void Uniform::set_to(const glm::vec3* values, GLsizei count) {
+    assert_type(GL_FLOAT_VEC3);
+    glProgramUniform3fv(program_.id(), location_, count, (GLfloat*)values);
+}
+
 
 static std::string shader_type_name(GLenum type) {
     switch(type) {

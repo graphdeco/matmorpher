@@ -14,6 +14,7 @@ EditorView::EditorView(Window* window, float x, float y, float w, float h, Morph
     mouse_relY_(0.f),
     mouse_pressed_(false),
     current_shown_(0),
+    pencil_shown_(true),
     morpher_(morpher)
 {
 
@@ -65,10 +66,14 @@ void EditorView::set_texture_shown(int what) {
 }
 
 void EditorView::show_pencil_radius(bool show) {
+    pencil_shown_ = show;
     editor_["showPencilRadius"] = show;
 }
 
 void EditorView::reload_shaders() {
     editor_.reload();
     pencil_.reload_shaders();
+
+    editor_["showPencilRadius"] = pencil_shown_;
+    editor_["showTexture"] = current_shown_;
 }

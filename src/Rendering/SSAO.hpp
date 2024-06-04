@@ -1,0 +1,34 @@
+#pragma once
+
+#include <glm/glm.hpp>
+#include <vector>
+#include <memory>
+
+#include "Texture.hpp"
+#include "Program.hpp"
+#include "Utils/Common.hpp"
+#include "FBO.hpp"
+
+
+class SSAO
+{
+public:
+    SSAO(GLsizei width, GLsizei height);
+    void update(
+        const Texture2D& positions,
+        const Texture2D& normals,
+        const glm::mat4& projection
+    );
+    Texture2D& texture() { return *dynamic_cast<Texture2D*>(&ssao_fbo_.color(0)); }
+    void resize(GLsizei width, GLsizei height);
+    void reload_shaders();
+
+private:
+    Program ssao_renderer_;
+    FBO ssao_fbo_;
+
+    glm::vec2 noise_scale_;
+
+    std::vector<glm::vec3> ssao_kernel_;
+    Texture2D noise_texture_;
+};

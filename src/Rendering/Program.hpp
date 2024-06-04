@@ -95,6 +95,7 @@ private:
 
     void set_to(const GLfloat* values, GLsizei count);
     void set_to(const GLint* values, GLsizei count);
+    void set_to(const glm::vec3* values, GLsizei count);
 };
 
 
