@@ -7,25 +7,8 @@
 
 #include <map>
 #include <optional>
-#include <functional>
 #include <vector>
 
-
-class Toggle
-{
-using OptFn = std::optional<std::function<void(bool)>>;
-
-public:
-    Toggle(bool default_state, OptFn callback_fn);
-    Toggle(bool default_state);
-    void operator()();
-    bool toggled() const { return toggled_; }
-    void callback();
-
-private:
-    bool toggled_;
-    OptFn on_change_;
-};
 
 class MainWindow : public Window {
 public:
@@ -36,23 +19,37 @@ public:
         const std::vector<std::string>& materials
     );
 
+    void update() override;
     void on_key(unsigned int codepoint) override;
+    void on_mouse_button(int button, int action, int mods);
+    void on_mouse_position(double xpos, double ypos);
+    void on_scroll(double xoffset, double yoffset);
+    void on_window_resize(int width, int height);
 
 protected:
-    void gui() override;
-    void draw() override;
-
+    void gui();
 private:
     Morpher morpher_;
 
-    std::map<std::string, Toggle> toggles_;
     std::vector<float> interp_values_;
 
-    enum Screenshot { full, render, texture };
-    Screenshot screenshot_mode_;
+    enum Screenshot { 
+        full, render, texture
+    } screenshot_mode_;
 
-    bool toggled(const std::string& name);
+    bool use_linear_;
+    int pencil_mat_;
+    float pencil_incr_;
+    bool wrap_pencil_;
+    int rendered_mesh_;
+    int tess_level_;
+    float hf_scale_;
+    int background_;
+    int texture_shown_;
+    bool gui_on_;
+    bool show_circle_;
+    bool wireframe_;
 
-    RenderView& render_view() const;
-    EditorView& editor_view() const;
+    SPtr<RenderView> render_view_;
+    SPtr<EditorView> editor_view_;
 };

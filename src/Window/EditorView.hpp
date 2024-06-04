@@ -14,18 +14,19 @@ public:
     void set_texture_shown(int what);
     void show_pencil_radius(bool show);
     Pencil& pencil() { return pencil_; }
-
     void reload_shaders();
+    
+    void draw() override;
 
 protected:
     void on_mouse_button(int button, int action, int mods) override;
     void on_mouse_position(double xpos, double ypos) override;
     void on_scroll(double xoffset, double yoffset) override;
     void on_parent_window_resize() override;
-    
-    void draw_() override;
 
 private:
+    friend class MainWindow;
+
     Program editor_;
     PatchedPlane patched_plane_;
 

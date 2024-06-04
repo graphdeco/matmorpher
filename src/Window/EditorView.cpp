@@ -39,7 +39,9 @@ void EditorView::on_scroll(double xoffset, double yoffset) {
     pencil_.set_radius(pencil_.radius() + 0.01f*yoffset);
 }
 
-void EditorView::draw_() {
+void EditorView::draw() {
+    glViewport(x(), y(), width(), height());
+    
     morpher_.update(pencil_.texture());
     
     morpher_["showTexture"] = current_shown_;

@@ -131,7 +131,6 @@ int main(int argc, char **argv)
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
 
-    glEnable(GL_MULTISAMPLE);
     MainWindow main_window(handle, height, height, materials);
 
     glfwSetWindowUserPointer(handle, &main_window);

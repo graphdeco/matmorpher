@@ -19,8 +19,12 @@ public:
     void select_mesh(Meshes mesh);
     Camera& camera() { return camera_; }
     Program& renderer() { return renderer_; }
+    
+    void draw() override;
 
 private:
+    friend class MainWindow;
+    
     Morpher& morpher_;
     Program renderer_;
 
@@ -38,6 +42,4 @@ private:
     void on_mouse_position(double xpos, double ypos) override;
     void on_scroll(double xoffset, double yoffset) override;
     void on_parent_window_resize() override;
-
-    virtual void draw_() override;
 };

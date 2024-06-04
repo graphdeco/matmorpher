@@ -10,36 +10,17 @@
 #include <glm/glm.hpp>
 #include <functional>
 
+#include <filesystem>
+
+#define STBI_MSC_SECURE_CRT
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
+
 #include "MainWindow.hpp"
 #include "Maths/Remap.hpp"
 #include "RenderView.hpp"
 #include "EditorView.hpp"
 
-
-Toggle::Toggle(bool default_state, OptFn callback_fn)
-: toggled_(default_state), on_change_(callback_fn)  {
-
-}
-
-Toggle::Toggle(bool default_state)
-: Toggle(default_state, std::nullopt) {
-
-}
-
-void Toggle::operator()() {
-    toggled_ = !toggled_;
-    callback();
-}
-
-void Toggle::callback() {
-    if(!on_change_.has_value()) {
-        return;
-    }
-    on_change_.value()(toggled_);
-}
-
-
-static const GLint default_tess_level = 16;
 
 static const glm::vec4 sky_color(0.55f, 0.62f, 0.72f, 1.f);
 
@@ -51,61 +32,54 @@ MainWindow::MainWindow(
 ) : Window(handle),
     morpher_(materials, morpher_width, morpher_height),
     interp_values_(materials.size(), 0.f),
-    screenshot_mode_(full)
+    screenshot_mode_(full),
+    use_linear_(false),
+    pencil_mat_(1),
+    pencil_incr_(0.1f),
+    wrap_pencil_(false),
+    rendered_mesh_(RenderView::Meshes::plane),
+    tess_level_(16),
+    hf_scale_(1.f),
+    background_(0),
+    texture_shown_(0),
+    gui_on_(true),
+    show_circle_(true),
+    wireframe_(false)
 {
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
+    glEnable(GL_MULTISAMPLE);
     
-    auto editor = std::make_shared<EditorView>(
-        this,
-        0.5f, 0.f, 0.5f, 1.f,
-        morpher_
+    editor_view_ = std::make_shared<EditorView>(
+        this, 0.5f, 0.f, 0.5f, 1.f, morpher_
     );
-    auto render = std::make_shared<RenderView>(
-        this,
-        0.f, 0.f, 0.5f, 1.f,
-        morpher_,
-        editor->pencil()
+
+    Pencil& pencil = editor_view_->pencil();
+    render_view_ = std::make_shared<RenderView>(
+        this, 0.f, 0.f, 0.5f, 1.f, morpher_, pencil
     );
-    views_.push_back(editor);
-    views_.push_back(render);
 
-    toggles_.emplace("wireframe", Toggle(false,
-    [this](bool toggled) {
-        render_view().show_wireframe(toggled);
-    }));
-    toggles_.emplace("gui", Toggle(true));
-    toggles_.emplace("circle", Toggle(true,
-    [this](bool toggled) {
-        editor_view().show_pencil_radius(toggled);
-    }));
-    toggles_.at("circle").callback();
-
-    morpher_["tessLevel"] = default_tess_level;
+    morpher_["tessLevel"] = tess_level_;
+    Program& renderer = render_view_->renderer();
+    renderer["backgroundColor"] = sky_color;
 
     interp_values_[0] = 1.f;
-    editor->pencil().set_global_value(interp_values_);
+    pencil.set_global_value(interp_values_);
 
-    render->renderer()["backgroundColor"] = sky_color;
+    editor_view_->show_pencil_radius(show_circle_);
 }
 
-void MainWindow::draw() {
+void MainWindow::update() {
+    if(gui_on_) {
+        gui();
+    }
+    glViewport(0, 0, width_, height_);
     glClearColor(0.f, 0.f, 0.f, 0.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-}
+    render_view_->draw();
+    editor_view_->draw();
 
-RenderView& MainWindow::render_view() const {
-    return *dynamic_cast<RenderView*>(views_[1].get());
 }
-
-EditorView& MainWindow::editor_view() const {
-    return *dynamic_cast<EditorView*>(views_[0].get());
-}
-
-bool MainWindow::toggled(const std::string& name) {
-    return toggles_.at(name).toggled();
-}
-
 
 static std::string next_screenshot_filename(){
     static int next_index = 0;
@@ -120,15 +94,42 @@ static std::string next_screenshot_filename(){
     return filename;
 }
 
+static void save_screenshot(
+    const std::filesystem::path& path,
+    GLint x,
+    GLint y,
+    GLsizei width,
+    GLsizei height
+) {
+    GLsizei nr_channels = 4;
+    GLsizei stride = nr_channels * width;
+    stride += (stride % 4) ? (4 - stride % 4) : 0;
+    GLsizei buffer_size = stride * height;
+    std::vector<char> buffer(buffer_size);
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    glReadBuffer(GL_FRONT);
+    glReadPixels(x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, buffer.data());
+    stbi_flip_vertically_on_write(true);
+    stbi_write_png(path.string().c_str(), width, height, nr_channels, buffer.data(), stride);
+    stbi_flip_vertically_on_write(false);
+    std::cout << "Saved screenshot in " << path << std::endl;
+}
+
 void MainWindow::on_key(unsigned int codepoint) {
+    if(render_view_->focused()){
+        render_view_->on_key(codepoint);
+    } else if(editor_view_->focused()) {
+        editor_view_->on_key(codepoint);
+    }
+
     switch(codepoint){
     case 'q':
-        render_view().camera().reset_center();
+        render_view_->camera().reset_center();
         return;
     case 'r':
         morpher_.reload_shaders();
-        editor_view().reload_shaders();
-        toggles_.at("circle").callback();
+        editor_view_->reload_shaders();
+        editor_view_->show_pencil_radius(show_circle_);
         return;
     case 's': {
         const fs::path path(next_screenshot_filename());
@@ -136,16 +137,16 @@ void MainWindow::on_key(unsigned int codepoint) {
         GLsizei width = width_, height = height_;
         switch(screenshot_mode_){
         case render:
-            x = render_view().x();
-            y = render_view().y();
-            width = render_view().width();
-            height = render_view().height();
+            x = render_view_->x();
+            y = render_view_->y();
+            width = render_view_->width();
+            height = render_view_->height();
             break;
         case texture:
-            x = editor_view().x();
-            y = editor_view().y();
-            width = editor_view().width();
-            height = editor_view().height();
+            x = editor_view_->x();
+            y = editor_view_->y();
+            width = editor_view_->width();
+            height = editor_view_->height();
             break;
         case full:
         default:
@@ -155,35 +156,69 @@ void MainWindow::on_key(unsigned int codepoint) {
         return;
     }
     case 'w':
-        toggles_.at("wireframe")();
+        wireframe_ = !wireframe_;
+        render_view_->show_wireframe(wireframe_);
         return;
     case 'g':
-        toggles_.at("gui")();
+        gui_on_ = !gui_on_;
         return;
     case 'c':
-        toggles_.at("circle")();
+        show_circle_ = !show_circle_;
+        editor_view_->show_pencil_radius(show_circle_);
         return;
     }
+}
 
-    Window::on_key(codepoint);
+void MainWindow::on_mouse_button(int button, int action, int mods) {
+    if(render_view_->focused()){
+        render_view_->on_mouse_button(button, action, mods);
+    } else if(editor_view_->focused()) {
+        editor_view_->on_mouse_button(button, action, mods);
+    }
+}
+
+void MainWindow::on_mouse_position(double xpos, double ypos) {
+    if(render_view_->is_in(xpos, ypos)) {
+        render_view_->focused(true);
+        editor_view_->focused(false);
+        render_view_->on_mouse_position(xpos, ypos);
+    } else if(editor_view_->is_in(xpos, ypos)) {
+        render_view_->focused(false);
+        editor_view_->focused(true);
+        editor_view_->on_mouse_position(xpos, ypos);
+    } else {
+        render_view_->focused(false);
+        editor_view_->focused(false);
+    }
+}
+
+void MainWindow::on_scroll(double xoffset, double yoffset) {
+    if(render_view_->focused()){
+        render_view_->on_scroll(xoffset, yoffset);
+    } else if(editor_view_->focused()) {
+        editor_view_->on_scroll(xoffset, yoffset);
+    }
+}
+
+void MainWindow::on_window_resize(int width, int height) {
+    Window::on_window_resize(width, height);
+    render_view_->on_parent_window_resize();
+    editor_view_->on_parent_window_resize();
 }
 
 
 void MainWindow::gui() {
-    if(!toggled("gui")) return;
-
     ImGui::Begin("Morpher");
     
     ImGui::SeparatorText("Interpolate");
 
-    static bool use_linear;
-    ImGui::Checkbox("Linear", &use_linear);
-    morpher_["useLinear"] = use_linear;
+    ImGui::Checkbox("Linear", &use_linear_);
+    morpher_["useLinear"] = use_linear_;
 
-    Pencil& pencil = editor_view().pencil();
+    Pencil& pencil = editor_view_->pencil();
 
     for(int i = 0; i < morpher_.num_materials(); i++){
-        std::string id = morpher_.material(i);
+        const std::string& id = morpher_.material_name(i);
         if(ImGui::SliderFloat(id.c_str(), &interp_values_[i], 0.0f, 1.0f, "%.3f")) {
             remap01(interp_values_, i, 1e-3f, 10);
             pencil.set_global_value(interp_values_);
@@ -191,73 +226,66 @@ void MainWindow::gui() {
     }
     
     ImGui::Text("Pencil:");
-    static int pencil_mat = 1;
     for(int i = 0; i < morpher_.num_materials(); i++){
-        std::string id = "add " + morpher_.material(i);
-        ImGui::RadioButton(id.c_str(), &pencil_mat, i);
+        std::string id = "add " + morpher_.material_name(i);
+        ImGui::RadioButton(id.c_str(), &pencil_mat_, i);
     }
-    pencil.select_material(pencil_mat);
+    pencil.select_material(pencil_mat_);
 
     ImGui::Spacing();
 
-    static float pencil_incr = 0.1f;
-    if(ImGui::SliderFloat("Strength", &pencil_incr,
+    if(ImGui::SliderFloat("Strength", &pencil_incr_,
         Pencil::min_increment, Pencil::max_increment)) {
-        pencil.set_increment(pencil_incr);
+        pencil.set_increment(pencil_incr_);
     }
 
-    static bool wrap_pencil = false;
-    ImGui::Checkbox("Wrap", &wrap_pencil);
-    pencil.set_wrap(wrap_pencil);
+    ImGui::Checkbox("Wrap", &wrap_pencil_);
+    pencil.set_wrap(wrap_pencil_);
 
     ImGui::Spacing();
 
     ImGui::SeparatorText("Rendering");
 
-    static int rendered_mesh = RenderView::Meshes::plane;
-    ImGui::RadioButton("Plane", &rendered_mesh, RenderView::Meshes::plane); ImGui::SameLine();
-    ImGui::RadioButton("Sphere", &rendered_mesh, RenderView::Meshes::sphere);
-    render_view().select_mesh(static_cast<RenderView::Meshes>(rendered_mesh));
+    ImGui::RadioButton("Plane", &rendered_mesh_, RenderView::Meshes::plane);
+    ImGui::SameLine();
+    ImGui::RadioButton("Sphere", &rendered_mesh_, RenderView::Meshes::sphere);
+    render_view_->select_mesh((RenderView::Meshes)rendered_mesh_);
 
-    static int tess_level = default_tess_level;
-    ImGui::SliderInt("Tesselation", &tess_level, 2, 64);
-    morpher_["tessLevel"] = tess_level;
+    if(ImGui::SliderInt("Tesselation", &tess_level_, 2, 64));
+    morpher_["tessLevel"] = tess_level_;
 
-    static float hf_scale = 1.f;
-    ImGui::SliderFloat("Height scale", &hf_scale, 0.f, 2.f);
-    morpher_["heightFactorScale"] = hf_scale;
+    if(ImGui::SliderFloat("Height scale", &hf_scale_, 0.f, 2.f));
+    morpher_["heightFactorScale"] = hf_scale_;
 
+    Program& renderer = render_view_->renderer();
     ImGui::Text("Background:");
-    static int bg_color_idx = 0;
-    if(ImGui::RadioButton("Sky", &bg_color_idx, 0)) {
-        render_view().renderer()["backgroundColor"] = sky_color;
+    if(ImGui::RadioButton("Sky", &background_, 0)) {
+        renderer["backgroundColor"] = sky_color;
     }
     ImGui::SameLine();
-    if(ImGui::RadioButton("Transparent", &bg_color_idx, 1)) {
-        render_view().renderer()["backgroundColor"] = glm::vec4(0.f);
+    if(ImGui::RadioButton("Transparent", &background_, 1)) {
+        renderer["backgroundColor"] = glm::vec4(0.f);
     }
 
     ImGui::Text("Display texture:");
 
-    static int texture_shown = 0;
-
     ImVec2 pos = ImGui::GetCursorPos();
     float h = 25.f;
-    ImGui::RadioButton("color", &texture_shown, 0);
+    ImGui::RadioButton("color", &texture_shown_, 0);
     ImGui::SetCursorPos(ImVec2(pos.x, pos.y+h));
-    ImGui::RadioButton("gaussian", &texture_shown, 1);
+    ImGui::RadioButton("gaussian", &texture_shown_, 1);
     ImGui::SetCursorPos(ImVec2(pos.x, pos.y+h*2.f));
-    ImGui::RadioButton("height", &texture_shown, 2);
+    ImGui::RadioButton("height", &texture_shown_, 2);
     ImGui::SetCursorPos(ImVec2(pos.x, pos.y+h*3.f));
-    ImGui::RadioButton("metallic", &texture_shown, 3);
+    ImGui::RadioButton("metallic", &texture_shown_, 3);
 
     ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y));
-    ImGui::RadioButton("normal", &texture_shown, 4);
+    ImGui::RadioButton("normal", &texture_shown_, 4);
     ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h));
-    ImGui::RadioButton("roughness", &texture_shown, 5);
+    ImGui::RadioButton("roughness", &texture_shown_, 5);
     ImGui::SetCursorPos(ImVec2(pos.x + 100.f, pos.y+h*2.f));
-    ImGui::RadioButton("mask", &texture_shown, 6);
-    editor_view().set_texture_shown(texture_shown);
+    ImGui::RadioButton("mask", &texture_shown_, 6);
+    editor_view_->set_texture_shown(texture_shown_);
 
     ImGui::SetCursorPos(ImVec2(pos.x, pos.y+h*4.f));
 
@@ -268,5 +296,7 @@ void MainWindow::gui() {
 
 
     ImGui::End();
+
+    ImGui::Render();
 }
 

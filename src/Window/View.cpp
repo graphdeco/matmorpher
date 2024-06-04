@@ -23,11 +23,6 @@ GLsizei View::height() const {
     return static_cast<GLsizei>(h_ * window_->height());
 }
 
-void View::draw() {
-    glViewport(x(), y(), width(), height());
-    draw_();
-}
-
 float View::aspect() const {
     float w = (float)width();
     float h = (float)height();

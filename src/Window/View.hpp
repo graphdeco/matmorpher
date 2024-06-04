@@ -10,12 +10,14 @@ public:
 
     float aspect() const;
     bool is_in(double xpos, double ypos) const;
-    void draw();
+    virtual void draw() = 0;
 
     GLint x() const;
     GLint y() const;
     GLsizei width() const;
     GLsizei height() const;
+    void focused(bool state) { focused_ = state; }
+    bool focused() { return focused_; }
 
 protected:
     friend class Window;
@@ -28,8 +30,6 @@ protected:
     virtual void on_mouse_position(double xpos, double ypos) {}
     virtual void on_scroll(double xoffset, double yoffset) {}
     virtual void on_parent_window_resize() {}
-    
-    virtual void draw_() {}
 
 private:
     bool focused_ = false;

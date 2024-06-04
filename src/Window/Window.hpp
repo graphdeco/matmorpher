@@ -19,33 +19,18 @@ public:
     GLsizei height() const { return height_; }
     float aspect() const;
 
-    virtual void update();
+    virtual void update() = 0;
 
-    virtual void on_key(unsigned int codepoint);
-    virtual void on_mouse_button(int button, int action, int mods);
-    virtual void on_mouse_position(double xpos, double ypos);
-    virtual void on_scroll(double xoffset, double yoffset);
+    virtual void on_key(unsigned int codepoint) {}
+    virtual void on_mouse_button(int button, int action, int mods) {}
+    virtual void on_mouse_position(double xpos, double ypos) {}
+    virtual void on_scroll(double xoffset, double yoffset) {}
     virtual void on_window_resize(int width, int height);
-
-    void save_screenshot(
-        const std::filesystem::path& path,
-        GLint x,
-        GLint y,
-        GLsizei width,
-        GLsizei height
-    );
 
 protected:
     friend class View;
 
     GLFWwindow* handle_;
-    GLsizei width_, height_;
-    unsigned long long frame_count_;
-
-    std::vector<SPtr<View>> views_;
-
-    virtual void draw() {}
-    virtual void gui() {}
-
-    void apply_on_focused_view(std::function<void(View&)> fun);
+    GLsizei width_;
+    GLsizei height_;
 };

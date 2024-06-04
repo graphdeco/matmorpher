@@ -238,6 +238,8 @@ void Morpher::update(const Texture2D& mixmap) {
 }
 
 void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
+    glEnable(GL_DEPTH_TEST);
+
     GLint draw_fbo = 0, read_fbo = 0;
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read_fbo);
