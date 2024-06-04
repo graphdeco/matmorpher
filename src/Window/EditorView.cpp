@@ -14,13 +14,8 @@ EditorView::EditorView(Window* window, float x, float y, float w, float h, Morph
     mouse_relY_(0.f),
     mouse_pressed_(false),
     current_shown_(0),
-    morpher_(morpher),
-    material_render_("material_renderer")
+    morpher_(morpher)
 {
-
-}
-
-void EditorView::on_parent_window_resize() {
 
 }
 
@@ -41,7 +36,7 @@ void EditorView::on_scroll(double xoffset, double yoffset) {
 
 void EditorView::draw() {
     glViewport(x(), y(), width(), height());
-    
+
     morpher_.update(pencil_.texture());
     
     morpher_["showTexture"] = current_shown_;
