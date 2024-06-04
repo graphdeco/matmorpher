@@ -118,15 +118,15 @@ static void compute_inverse_CDF(std::vector<double>& cdf, std::vector<double>& i
     }
 }
 
-static const GLsizei histWidth = 256;
-static const GLsizei histHeight = 3;
-static const GLsizei cdfWidth = 4096;
+static const GLsizei hist_width = 256;
+static const GLsizei hist_height = 3;
+static const GLsizei cdf_width = 4096;
 
 std::pair<TexPtr, TexPtr> gaussianize(const Texture2D& image, bool ycbcr) {
     static ComputeShader compute_shader("../src/Shaders/gaussianize.comp");
     
-    Texture2D histogram(histWidth, histHeight, GL_R32I);
-    Texture2D cdf(cdfWidth, histHeight, GL_R32F);
+    Texture2D histogram(hist_width, hist_height, GL_R32I);
+    Texture2D cdf(cdf_width, hist_height, GL_R32F);
     auto gaussianized = std::make_shared<Texture2D>(image.width(), image.height(), GL_RGBA32F);
 
     glUseProgram(compute_shader.id());
@@ -152,36 +152,36 @@ std::pair<TexPtr, TexPtr> gaussianize(const Texture2D& image, bool ycbcr) {
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
     // recover histogram on CPU
-    GLsizei histSize = histWidth * histHeight;
-    std::vector<GLuint> histData(histSize);
-    glGetTextureImage(histogram.id(), 0, GL_RED_INTEGER, GL_UNSIGNED_INT, histSize * sizeof(GLuint), histData.data());
+    GLsizei hist_size = hist_width * hist_height;
+    std::vector<GLuint> hist_data(hist_size);
+    glGetTextureImage(histogram.id(), 0, GL_RED_INTEGER, GL_UNSIGNED_INT, hist_size * sizeof(GLuint), hist_data.data());
 
     // compute cdf
-    std::vector<double> cdfData(histSize, 0);
-    std::partial_sum(histData.begin(),			 histData.begin() + 256,	 cdfData.begin());
-    std::partial_sum(histData.begin() + 256,	 histData.begin() + 2 * 256, cdfData.begin() + 256);
-    std::partial_sum(histData.begin() + 2 * 256, histData.end(),			 cdfData.begin() + 2 * 256);
+    std::vector<double> cdf_data(hist_size, 0);
+    std::partial_sum(hist_data.begin(),			 hist_data.begin() + 256,	 cdf_data.begin());
+    std::partial_sum(hist_data.begin() + 256,	 hist_data.begin() + 2 * 256, cdf_data.begin() + 256);
+    std::partial_sum(hist_data.begin() + 2 * 256, hist_data.end(),			 cdf_data.begin() + 2 * 256);
 
-    std::vector<std::vector<double>> cdfDataPerChannel(3, std::vector<double>(histWidth, 0));
+    std::vector<std::vector<double>> cdf_data_per_channel(3, std::vector<double>(hist_width, 0));
 
     // normalize cdf
     double sum = static_cast<double>(image.width() * image.height());
-    for (unsigned int i = 0; i < histWidth; i++) {
+    for (unsigned int i = 0; i < hist_width; i++) {
         for (unsigned int k = 0; k < 3; k++) {
-            cdfData[i + k * size_t(histWidth)] /= sum;
-            cdfDataPerChannel[k][i] = cdfData[i + k * size_t(histWidth)];
+            cdf_data[i + k * size_t(hist_width)] /= sum;
+            cdf_data_per_channel[k][i] = cdf_data[i + k * size_t(hist_width)];
         }
     }
 
     // compute gaussianized inv cdf
-    std::vector<double> cdfDataResampled(cdfWidth * histHeight, 0);
+    std::vector<double> cdf_data_resampled(cdf_width * hist_height, 0);
     std::vector<float> inv_cdf_LUT;
 
     for (int k = 0; k < 3; k++) {
-        std::vector<double> resampled_cdf(cdfWidth, 0);
-        resample_CDF(cdfDataPerChannel[k], resampled_cdf);
-        for (size_t i = 0; i < cdfWidth; i++)
-            cdfDataResampled[i + k * cdfWidth] = invCDF_truncated(static_cast<float>(resampled_cdf[i]), 0.5f, 1.0f / 6.0f);
+        std::vector<double> resampled_cdf(cdf_width, 0);
+        resample_CDF(cdf_data_per_channel[k], resampled_cdf);
+        for (size_t i = 0; i < cdf_width; i++)
+            cdf_data_resampled[i + k * cdf_width] = invCDF_truncated(static_cast<float>(resampled_cdf[i]), 0.5f, 1.0f / 6.0f);
 
         std::vector<double> inv_cdf_64(resampled_cdf.size(), 0);
         compute_inverse_CDF(resampled_cdf, inv_cdf_64);
@@ -192,12 +192,12 @@ std::pair<TexPtr, TexPtr> gaussianize(const Texture2D& image, bool ycbcr) {
         inv_cdf_LUT.insert(inv_cdf_LUT.end(), inv_cdf.begin(), inv_cdf.end());
     }
 
-    std::vector<GLfloat> cdfGPU(cdfDataResampled.size());
-    for (unsigned int i = 0; i < cdfDataResampled.size(); i++)
-        cdfGPU[i] = static_cast<GLfloat>(cdfDataResampled[i]);
+    std::vector<GLfloat> cdf_GPU(cdf_data_resampled.size());
+    for (unsigned int i = 0; i < cdf_data_resampled.size(); i++)
+        cdf_GPU[i] = static_cast<GLfloat>(cdf_data_resampled[i]);
 
-    glTextureSubImage2D(cdf.id(), 0, 0, 0, cdfWidth, histHeight, GL_RED, GL_FLOAT, cdfGPU.data());
-    compute_shader["cdf_size"] = cdfWidth;
+    glTextureSubImage2D(cdf.id(), 0, 0, 0, cdf_width, hist_height, GL_RED, GL_FLOAT, cdf_GPU.data());
+    compute_shader["cdf_size"] = cdf_width;
 
     // gaussianize
     compute_shader["uStep"] = 2;
@@ -205,8 +205,8 @@ std::pair<TexPtr, TexPtr> gaussianize(const Texture2D& image, bool ycbcr) {
     glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
     // Create the inverse CDF LUT texture
-    auto inv_cdf_tex = std::make_shared<Texture2D>(cdfWidth, histHeight, GL_R32F);
-    glTextureSubImage2D(inv_cdf_tex->id(), 0, 0, 0, cdfWidth, histHeight, GL_RED, GL_FLOAT, inv_cdf_LUT.data());
+    auto inv_cdf_tex = std::make_shared<Texture2D>(cdf_width, hist_height, GL_R32F);
+    glTextureSubImage2D(inv_cdf_tex->id(), 0, 0, 0, cdf_width, hist_height, GL_RED, GL_FLOAT, inv_cdf_LUT.data());
 
     glUseProgram(0);
 
