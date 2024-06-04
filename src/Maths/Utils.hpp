@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <set>
 
 template<typename T>
 T clamp(T val, T min, T max) {
@@ -6,3 +7,4 @@ T clamp(T val, T min, T max) {
 }
 
 int isqrt(int x);
+std::set<int> divisors(int n);

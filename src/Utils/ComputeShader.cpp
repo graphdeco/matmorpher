@@ -44,24 +44,12 @@ ComputeShader::ComputeShader(const std::string path)
     }
 }
 
-
-static void get_divisors(int n, std::set<int>& divs){
-    int r = isqrt(n) + 1;
-    for(int i = 1; i < r; i++){
-        if(n % i == 0) {
-            divs.insert(i);
-            divs.insert(n/i);
-        }
-    }
-}
-
 void ComputeShader::configure(int sizeX, int sizeY, int sizeZ){
     // Compute optimal size of workgroups
 
-    std::set<int> localsX, localsY, localsZ;
-    get_divisors(sizeX, localsX);
-    get_divisors(sizeY, localsY);
-    get_divisors(sizeZ, localsZ);
+    std::set<int> localsX = divisors(sizeX);
+    std::set<int> localsY = divisors(sizeY);
+    std::set<int> localsZ = divisors(sizeZ);
 
     const auto& is_valid_local_size = [&](int x, int y, int z){
         int invocs = x * y * z;
