@@ -32,6 +32,8 @@ uniform bool useLinear;
 
 uniform int numMaterials;
 
+uniform bool wireframe;
+
 const int histogramSize = 4096;
 const float sigmaGauss = 1.0 / 6.0;
 
@@ -462,6 +464,13 @@ vec3 getNormal(){
 
 
 void main() {
+    if(wireframe) {
+        outWorldPos = worldPos;
+        outTexCoords = texCoords;
+        outColor = vec3(1.);
+        return;
+    }
+
     vec4 mixVals = texture(mixmap, texCoords);
     for(int i = 0; i < numMaterials; i++){
         weights[i] = getComponent(mixVals, i);

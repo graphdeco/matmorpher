@@ -55,8 +55,6 @@ MainWindow::MainWindow(
 {
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_CULL_FACE);
-
-    morpher_["backgroundColor"] = sky_color;
     
     auto editor = std::make_shared<EditorView>(
         this,
@@ -87,10 +85,12 @@ MainWindow::MainWindow(
 
     interp_values_[0] = 1.f;
     editor->pencil().set_global_value(interp_values_);
+
+    render->renderer()["backgroundColor"] = sky_color;
 }
 
 void MainWindow::draw() {
-    glClearColor(sky_color.r, sky_color.g, sky_color.b, sky_color.a);
+    glClearColor(0.f, 0.f, 0.f, 0.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
@@ -228,13 +228,13 @@ void MainWindow::gui() {
     morpher_["heightFactorScale"] = hf_scale;
 
     ImGui::Text("Background:");
-    static int bg_color = 0;
-    if(ImGui::RadioButton("Sky", &bg_color, 0)) {
-        morpher_["backgroundColor"] = sky_color;
+    static int bg_color_idx = 0;
+    if(ImGui::RadioButton("Sky", &bg_color_idx, 0)) {
+        render_view().renderer()["backgroundColor"] = sky_color;
     }
     ImGui::SameLine();
-    if(ImGui::RadioButton("Transparent", &bg_color, 1)) {
-        morpher_["backgroundColor"] = glm::vec4(0.f);
+    if(ImGui::RadioButton("Transparent", &bg_color_idx, 1)) {
+        render_view().renderer()["backgroundColor"] = glm::vec4(0.f);
     }
 
     ImGui::Text("Display texture:");

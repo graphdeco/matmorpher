@@ -42,27 +42,6 @@ public:
 };
 
 
-class SharedUniform
-{
-public:
-    SharedUniform(Uniform& u1, Uniform& u2);
-    SharedUniform(Uniform& u1);
-
-    template<typename T>
-    SharedUniform& operator=(T&& value) {
-        (*u1_) = value;
-        if(u2_.has_value()) {
-            (*u2_.value()) = value;
-        }
-        return *this;
-    }
-
-private:
-    Uniform* u1_;
-    std::optional<Uniform*> u2_;
-};
-
-
 class Morpher {
 public:
     Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsizei height);
@@ -70,10 +49,11 @@ public:
     void draw(const PatchedMesh& mesh, const Texture2D& mixmap) const;
     size_t num_materials() const { return mat_names_.size(); }
     const std::string& material(int i) const { return mat_names_.at(i); }
+    const FBO& gbuffer() const { return gbuffer_fbo_; }
     void resize(GLsizei width, GLsizei height);
     void reload_shaders();
 
-    SharedUniform operator[](const std::string& name);
+    Uniform& operator[](const std::string& uniform) { return renderer_gbuffer_[uniform]; }
 
     static const size_t max_num_materials;
 
@@ -89,7 +69,6 @@ private:
     std::vector<float> height_factors_;
 
     Program renderer_gbuffer_;
-    Program renderer_shading_;
     FBO gbuffer_fbo_;
 
     std::map<Pair, WarpgridTexture> warpmaps_;

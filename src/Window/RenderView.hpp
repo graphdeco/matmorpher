@@ -18,9 +18,11 @@ public:
     void show_wireframe(bool show);
     void select_mesh(Meshes mesh);
     Camera& camera() { return camera_; }
+    Program& renderer() { return renderer_; }
 
 private:
     Morpher& morpher_;
+    Program renderer_;
 
     bool mouse_pressed_;
     int mouse_button_;

@@ -19,24 +19,10 @@ in vec2 texCoords;
 
 out vec4 fragColor;
 
-uniform bool ycbcr;
-uniform bool wireframe;
+uniform bool colorOnly;
 uniform vec3 camPos;
 
-uniform int showTexture;
-uniform int warpMethod;
-
-uniform bool useLinear;
-
 uniform vec4 backgroundColor;
-
-uniform int numMaterials;
-
-const int histogramSize = 4096;
-const float sigmaGauss = 1.0 / 6.0;
-
-vec2 UVs[MAX_MATERIALS];
-float weights[MAX_MATERIALS];
 
 vec3 worldPos;
 vec2 worldTexCoords;
@@ -140,13 +126,8 @@ void main() {
         return;
     }
 
-    if(showTexture >= 0){
+    if(colorOnly){
         fragColor = vec4(texture(gColor, texCoords).rgb, 1.);
-        return;
-    }
-
-    if(wireframe) {
-        fragColor = vec4(1., 1., 1., 1.);
         return;
     }
 
