@@ -37,81 +37,11 @@ static void get_compute_capabilites() {
 static bool displayed_capabilities = false;
 
 ComputeShader::ComputeShader(const std::string path)
-: Program({Shader::comp(path)}), configured_(false) {
+: Program({Shader::comp(path)}) {
     if(!displayed_capabilities) {
         get_compute_capabilites();
         displayed_capabilities = true;
     }
-}
-
-void ComputeShader::configure(int sizeX, int sizeY, int sizeZ){
-    // Compute optimal size of workgroups
-
-    std::set<int> localsX = divisors(sizeX);
-    std::set<int> localsY = divisors(sizeY);
-    std::set<int> localsZ = divisors(sizeZ);
-
-    const auto& is_valid_local_size = [&](int x, int y, int z){
-        int invocs = x * y * z;
-        bool valid = invocs <= workgroup_invocations;
-        valid = valid && sizeX/x < workgroup_count[0];
-        valid = valid && sizeY/y < workgroup_count[1];
-        valid = valid && sizeZ/z < workgroup_count[2];
-        return valid;
-    };
-
-    const auto& sparsity = [](int x, int y, int z) {
-        return std::abs(x-y) + std::abs(x-z) + std::abs(y-z);
-    };
-
-    localX_ = 0;
-    localY_ = 0;
-    localZ_ = 0;
-    for(int x : localsX) {
-        for(int y : localsY) {
-            for(int z : localsZ) {
-                if(is_valid_local_size(x, y, z)) {
-                    int invocs = x*y*z;
-                    int curInvocs =  localX_*localY_*localZ_;
-                    int sparse = sparsity(x, y, z);
-                    int curSparse = sparsity(localX_, localY_, localZ_);
-                    if(invocs > curInvocs || (invocs == curInvocs && sparse < curSparse)) {
-                        localX_ = x;
-                        localY_ = y;
-                        localZ_ = z;
-                    }
-                }
-            }
-        }
-    }
-
-    if(localX_ == 0 || localY_ == 0 || localZ_ == 0) {
-        ERROR("Failed to compute local compute group sizes");
-    }
-
-    workgroupsX_ = sizeX/localX_;
-    workgroupsY_ = sizeY/localY_;
-    workgroupsZ_ = sizeZ/localZ_;
-
-    std::cout << "Configured compute shader for program " << id() << std::endl
-              << "| Workgroups: "
-              << workgroupsX_ << "x" << workgroupsY_ << "x" << workgroupsZ_
-              << " = " << workgroupsX_*workgroupsY_*workgroupsZ_ << std::endl
-              << "| Local size: "
-              << localX_ << "x" << localY_ << "x" << localZ_
-              << " = " << localX_*localY_*localZ_ << std::endl;
-
-    configured_ = true;
-}
-
-void ComputeShader::dispatch() const {
-    if(!configured_) {
-        std::cerr << "Compute shader not configured for automatic dispatch" << std::endl;
-        return;
-    }
-    glUseProgram(id());
-    glDispatchComputeGroupSizeARB(workgroupsX_, workgroupsY_, workgroupsZ_, localX_, localY_, localZ_);
-    glUseProgram(0);
 }
 
 void ComputeShader::dispatch(int workgroupX, int workgroupY, int workgroupZ) const {
