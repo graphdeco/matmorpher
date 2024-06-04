@@ -101,7 +101,7 @@ void RenderView::draw() {
 
     const FBO& gbuf = morpher.gbuffer();
     if(ssao_enabled || show_ssao) {
-        ssao.update(t2d(gbuf.color(0)), t2d(gbuf.color(5)), projection, view);
+        ssao.update(gbuf.color(6), gbuf.color(7), projection, view);
     }
 
     renderer["camPos"] = camera.position();

@@ -19,8 +19,8 @@ public:
     
     SSAO(GLsizei width, GLsizei height);
     void update(
-        const Texture2D& positions,
-        const Texture2D& normals,
+        const Texture& positions,
+        const Texture& normals,
         const glm::mat4& projection,
         const glm::mat4& view
     );

@@ -9,6 +9,8 @@
 
 in vec2 texCoords;
 in vec3 worldPos;
+in vec3 viewPos;
+in vec3 viewNormal;
 
 layout (location = 0) out vec3 outWorldPos;
 layout (location = 1) out vec2 outTexCoords;
@@ -16,6 +18,8 @@ layout (location = 2) out vec3 outColor;
 layout (location = 3) out float outMetallic;
 layout (location = 4) out float outRoughness;
 layout (location = 5) out vec3 outNormal;
+layout (location = 6) out vec3 outViewPos;
+layout (location = 7) out vec3 outViewNormal;
 
 layout (binding = 3) uniform sampler2D mixmap;
 layout (binding = 4) uniform sampler2DArray inverses;
@@ -467,6 +471,8 @@ void main() {
     if(wireframe) {
         outWorldPos = worldPos;
         outTexCoords = texCoords;
+        outViewPos = viewPos;
+        outViewNormal = viewNormal;
         outColor = vec3(1.);
         return;
     }
@@ -507,6 +513,8 @@ void main() {
 
     outWorldPos = worldPos;
     outTexCoords = texCoords;
+    outViewPos = viewPos;
+    outViewNormal = viewNormal;
     outMetallic = getMetallic();
     outRoughness = getRoughness();
     outNormal = getNormal();

@@ -270,8 +270,8 @@ void MainWindow::gui() {
     ImGui::SeparatorText("SSAO");
     ImGui::Checkbox("Enable SSAO", &render_view_->ssao_enabled);
     SSAO& ssao = render_view_->ssao;
-    ImGui::SliderFloat("radius", &ssao.radius, 0.0f, 200.0f, "%.2f");
-    ImGui::SliderFloat("bias", &ssao.bias, 0.0f, 10.0f, "%.2f");
+    ImGui::SliderFloat("radius", &ssao.radius, 0.0f, 1.0f, "%.3f");
+    ImGui::SliderFloat("bias", &ssao.bias, 0.0f, 0.1f, "%.5f");
     ImGui::SliderFloat("power", &ssao.power, 0.0f, 10.0f, "%.1f");
 
 

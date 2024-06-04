@@ -191,6 +191,8 @@ void Morpher::setup_gbuffer() {
     gbuffer_fbo_.add_color(3, width_, height_, GL_RGBA32F);
     gbuffer_fbo_.add_color(4, width_, height_, GL_RGBA32F);
     gbuffer_fbo_.add_color(5, width_, height_, GL_RGBA32F);
+    gbuffer_fbo_.add_color(6, width_, height_, GL_RGBA32F);
+    gbuffer_fbo_.add_color(7, width_, height_, GL_RGBA32F);
     gbuffer_fbo_.add_depth(width_, height_, GL_DEPTH_COMPONENT32F);
 
     for(int i = 0; i <= 5; i++) {
@@ -207,9 +209,11 @@ void Morpher::setup_gbuffer() {
         GL_COLOR_ATTACHMENT2,
         GL_COLOR_ATTACHMENT3,
         GL_COLOR_ATTACHMENT4,
-        GL_COLOR_ATTACHMENT5
+        GL_COLOR_ATTACHMENT5,
+        GL_COLOR_ATTACHMENT6,
+        GL_COLOR_ATTACHMENT7
     };
-    glNamedFramebufferDrawBuffers(gbuffer_fbo_.id(), 6, bufs);
+    glNamedFramebufferDrawBuffers(gbuffer_fbo_.id(), 8, bufs);
 }
 
 void Morpher::update(const Texture2D& mixmap) {

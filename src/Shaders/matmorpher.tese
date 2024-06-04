@@ -13,8 +13,9 @@ in vec3 patchTangent[];
 in vec3 patchBitangent[];
 
 out vec2 texCoords;
-// out mat3 TBN;
 out vec3 worldPos;
+out vec3 viewPos;
+out vec3 viewNormal;
 
 layout (binding = 3) uniform sampler2D mixmap;
 layout (binding = 4) uniform sampler2DArray inverses;
@@ -142,7 +143,14 @@ void main(){
     position.xyz = position.xyz + normal * h * 2. * heightFactorScale;
     position.w = 1.;
 
-    worldPos = (model * position).xyz;
+    vec4 hWorldPos = model * position;
+    vec4 hViewPos = view * hWorldPos;
 
-    gl_Position = projection * view * model * position;
+    worldPos = hWorldPos.xyz;
+    viewPos = hViewPos.xyz;
+
+    mat3 normalMatrix = transpose(inverse(mat3(view * model)));
+    viewNormal = normalMatrix * normal;
+
+    gl_Position = projection * hViewPos;
 }
