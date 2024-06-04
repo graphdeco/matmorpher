@@ -32,9 +32,9 @@ MorphableMaterial::MorphableMaterial(const std::string name)
 
     std::cout << "Gaussianizing " << name << std::endl;
     start_recording();
-    auto res = gaussianize(*color_);
-    gcolor_ = res.first;
-    invCDF_ = res.second;
+    auto gauss_res = gaussianize(*color_);
+    gauss_color_ = gauss_res.first;
+    inverse_CDF_ = gauss_res.second;
     stop_recording();
     std::cout << "Gaussianizing: " << duration << " ms" << std::endl;
 
@@ -121,23 +121,16 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
         Shader::frag("../src/Shaders/matmorpher_shading.frag")
     }),
     gbuffer_fbo_(width, height),
-    plane128_(128),
-    inverter_fbo_(inverse_map_size, inverse_map_size),
-    warp_inverses_(new ArrayTexture2D(
-        inverse_map_size,
-        inverse_map_size,
-        mat_names.size()*mat_names.size(),
-        GL_RGBA32F
-    )),
     warp_inverter_({
         Shader::vert("../src/Shaders/inverse.vert"),
         Shader::frag("../src/Shaders/inverse.frag")
-    })
+    }),
+    inverter_fbo_(inverse_map_size, inverse_map_size)
 {
-    if(mat_names.size() > max_num_materials) {
+    if(num_materials() > max_num_materials) {
         ERROR("Cannot handle more than " + std::to_string(max_num_materials) + " materials");
     }
-    if(mat_names.size() < 2) {
+    if(num_materials() < 2) {
         ERROR("Morphing requires at least two materials");
     }
 
@@ -146,39 +139,38 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
         materials.emplace_back(name);
     }
 
-    Texture2D& gcol_sample = materials.at(0).gcolor();
+    Texture2D& gcol_sample = materials.at(0).gauss_color();
     gauss_colors_ = std::make_shared<ArrayTexture2D>(
         gcol_sample.width(), gcol_sample.height(),
-        mat_names.size(), gcol_sample.internalformat());
-    Texture2D& invCDF_sample = materials.at(0).invCDF();
-    invCDFs_ = std::make_shared<ArrayTexture2D>(
+        num_materials(), gcol_sample.internalformat());
+    Texture2D& invCDF_sample = materials.at(0).inverse_CDF();
+    inverse_CDFs_ = std::make_shared<ArrayTexture2D>(
         invCDF_sample.width(), invCDF_sample.height(),
-        mat_names.size(), invCDF_sample.internalformat()
+        num_materials(), invCDF_sample.internalformat()
     );
     Texture2D& hmr_sample = materials.at(0).hmr();
     hmrs_ = std::make_shared<ArrayTexture2D>(
         hmr_sample.width(), hmr_sample.height(),
-        mat_names.size(), hmr_sample.internalformat());
+        num_materials(), hmr_sample.internalformat());
     Texture2D& detnorm_sample = materials.at(0).detail_normal();
     detail_normals_ = std::make_shared<ArrayTexture2D>(
         detnorm_sample.width(), detnorm_sample.height(),
-        mat_names.size(), detnorm_sample.internalformat()
+        num_materials(), detnorm_sample.internalformat()
     );
 
-    height_factors_.reserve(mat_names.size());
+    height_factors_.reserve(num_materials());
 
-    for(int i = 0; i < mat_names.size(); i++) {
-        gauss_colors_->copy(  materials.at(i).gcolor(),        i);
-        invCDFs_->copy(       materials.at(i).invCDF(),        i);
+    for(int i = 0; i < num_materials(); i++) {
+        gauss_colors_->copy(  materials.at(i).gauss_color(),   i);
+        inverse_CDFs_->copy(  materials.at(i).inverse_CDF(),   i);
         hmrs_->copy(          materials.at(i).hmr(),           i);
         detail_normals_->copy(materials.at(i).detail_normal(), i);
 
         height_factors_.push_back(materials.at(i).height_factor());
     }
-    
 
-    for(int i = 0; i < mat_names.size()-1; i++){
-        for(int j = i+1; j < mat_names.size(); j++){
+    for(int i = 0; i < num_materials()-1; i++){
+        for(int j = i+1; j < num_materials(); j++){
             const auto& ni = mat_names[i];
             const auto& nj = mat_names[j];
             fs::path path = Material::materials_base_path / ("warp_" + ni + "_" + nj + ".txt");
@@ -186,13 +178,19 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
         }
     }
 
+    warp_inverses_ = std::make_shared<ArrayTexture2D>(
+        inverse_map_size, inverse_map_size,
+        num_materials() * num_materials(),
+        GL_RGBA32F
+    );
+
     GLint layer = 0;
-    for(int i = 0; i < mat_names.size(); i++){
-        for(int j = 0; j < mat_names.size(); j++){
+    for(int i = 0; i < num_materials(); i++){
+        for(int j = 0; j < num_materials(); j++){
             if(i == j) continue;
 
             inverter_fbo_.attach_color(layer, warp_inverses_, layer);
-            inverse_attach_.emplace(P(i, j), GL_COLOR_ATTACHMENT0 + layer);
+            inv_attachmts_.emplace(P(i, j), GL_COLOR_ATTACHMENT0 + layer);
             layer++;
         }
     }
@@ -205,8 +203,9 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
 }
 
 void Morpher::update(const Texture2D& mixmap) {
-    set_viewport(0, 0, inverse_map_size, inverse_map_size);
+    static Plane plane128(128);
 
+    set_viewport(0, 0, inverse_map_size, inverse_map_size);
     glUseProgram(warp_inverter_.id());
     glBindTextureUnit(0, mixmap.id());
     glBindFramebuffer(GL_FRAMEBUFFER, inverter_fbo_.id());
@@ -219,15 +218,14 @@ void Morpher::update(const Texture2D& mixmap) {
             warp_inverter_["channel"] = j;
             warp_inverter_["reverse"] = i > j;
             glBindTextureUnit(1, warpmap.id());
-            glNamedFramebufferDrawBuffer(inverter_fbo_.id(), inverse_attach_.at(P(i, j)));
-            plane128_.draw();
+            glNamedFramebufferDrawBuffer(inverter_fbo_.id(), inv_attachmts_.at(P(i, j)));
+            plane128.draw();
         }
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glBindTextureUnit(0, 0);
     glBindTextureUnit(1, 0);
     glUseProgram(0);
-
     restore_viewport();
 }
 
@@ -236,8 +234,11 @@ void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read_fbo);
 
-    set_viewport(0, 0, gbuffer_fbo_.width(), gbuffer_fbo_.height());
-    GLenum bufs[] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
+    set_viewport(gbuffer_fbo_);
+    GLenum bufs[] = {
+        GL_COLOR_ATTACHMENT0,
+        GL_COLOR_ATTACHMENT1
+    };
     glNamedFramebufferDrawBuffers(gbuffer_fbo_.id(), 2, bufs);
     glBindFramebuffer(GL_FRAMEBUFFER, gbuffer_fbo_.id());
     glClearColor(0.f, 0.f, 0.f, 0.f);
@@ -246,7 +247,7 @@ void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
     glBindTextureUnit(3, mixmap.id());
     glBindTextureUnit(4, warp_inverses_->id());
     glBindTextureUnit(5, gauss_colors_->id());
-    glBindTextureUnit(6, invCDFs_->id());
+    glBindTextureUnit(6, inverse_CDFs_->id());
     glBindTextureUnit(7, hmrs_->id());
     glBindTextureUnit(8, detail_normals_->id());
 

@@ -2,6 +2,7 @@
 #include <stack>
 
 #include "Error.hpp"
+#include "Rendering/FBO.hpp"
 
 struct Viewport {
     GLint x;
@@ -17,6 +18,14 @@ void set_viewport(GLint x, GLint y, GLsizei width, GLsizei height) {
     glGetIntegerv(GL_VIEWPORT, (GLint*)&current);
     viewports_stack.push(current);
     glViewport(x, y, width, height);
+}
+
+void set_viewport(GLsizei width, GLsizei height) {
+    set_viewport(0, 0, width, height);
+}
+
+void set_viewport(const FBO& fbo) {
+    set_viewport(0, 0, fbo.width(), fbo.height());
 }
 
 void restore_viewport() {

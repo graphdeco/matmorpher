@@ -25,14 +25,14 @@ using Pair = std::pair<int, int>;
 class MorphableMaterial : public Material {
 public:
     MorphableMaterial(const std::string name);
-    Texture2D& gcolor() const { return *gcolor_; }
-    Texture2D& invCDF() const { return *invCDF_; }
+    Texture2D& gauss_color() const { return *gauss_color_; }
+    Texture2D& inverse_CDF() const { return *inverse_CDF_; }
     Texture2D& detail_normal() const { return *detail_normal_; }
     float height_factor() const { return height_factor_; }
 
 private:
-    SPtr<Texture2D> gcolor_;
-    SPtr<Texture2D> invCDF_;
+    SPtr<Texture2D> gauss_color_;
+    SPtr<Texture2D> inverse_CDF_;
     SPtr<Texture2D> detail_normal_;
     float height_factor_;
 };
@@ -73,10 +73,9 @@ public:
     size_t num_materials() const { return mat_names_.size(); }
     const std::string& material(int i) const { return mat_names_.at(i); }
     void resize(GLsizei width, GLsizei height);
+    void reload_shaders();
 
     SharedUniform operator[](const std::string& name);
-
-    void reload_shaders();
 
     static const size_t max_num_materials;
 
@@ -86,7 +85,7 @@ private:
     std::vector<std::string> mat_names_;
 
     SPtr<ArrayTexture2D> gauss_colors_;
-    SPtr<ArrayTexture2D> invCDFs_;
+    SPtr<ArrayTexture2D> inverse_CDFs_;
     SPtr<ArrayTexture2D> hmrs_;
     SPtr<ArrayTexture2D> detail_normals_;
     std::vector<float> height_factors_;
@@ -95,13 +94,12 @@ private:
     Program renderer_shading_;
     FBO gbuffer_fbo_;
 
-    Plane plane128_;
-    FBO inverter_fbo_;
-    SPtr<ArrayTexture2D> warp_inverses_;
-    std::map<Pair, GLenum> inverse_attach_;
-    Program warp_inverter_;
-
     std::map<Pair, WarpgridTexture> warpmaps_;
+    SPtr<ArrayTexture2D> warp_inverses_;
+    std::map<Pair, GLenum> inv_attachmts_;
+    
+    Program warp_inverter_;
+    FBO inverter_fbo_;
 
     void init_shaders();
 };

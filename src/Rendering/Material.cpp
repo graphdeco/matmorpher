@@ -3,7 +3,7 @@
 
 const fs::path Material::materials_base_path = fs::path(".\\materials");
 
-Material::Material(const std::string name)
+Material::Material(const std::string& name)
 : name_(name), path_(materials_base_path / name) {
     std::cout << "Loading material " << name_ << " from " << path_ << std::endl;
     color_ = std::make_shared<ColorMap>(path_ / "color.png");
