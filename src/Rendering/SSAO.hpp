@@ -19,13 +19,15 @@ public:
         const Texture2D& normals,
         const glm::mat4& projection
     );
-    Texture2D& texture() { return *dynamic_cast<Texture2D*>(&ssao_fbo_.color(0)); }
+    Texture2D& texture() { return *dynamic_cast<Texture2D*>(&blur_fbo_.color(0)); }
     void resize(GLsizei width, GLsizei height);
     void reload_shaders();
 
 private:
     Program ssao_renderer_;
+    Program ssao_blurer_;
     FBO ssao_fbo_;
+    FBO blur_fbo_;
 
     glm::vec2 noise_scale_;
 

@@ -14,7 +14,12 @@ SSAO::SSAO(GLsizei width, GLsizei height)
         Shader::vert("../src/Shaders/simple.vert"),
         Shader::frag("../src/Shaders/ssao.frag")
     }),
+    ssao_blurer_({
+        Shader::vert("../src/Shaders/simple.vert"),
+        Shader::frag("../src/Shaders/blur.frag")
+    }),
     ssao_fbo_("ssao"),
+    blur_fbo_("blur"),
     noise_texture_(4, 4, GL_RGBA32F)
 {
     // random floats between [0.0, 1.0]
@@ -62,6 +67,7 @@ SSAO::SSAO(GLsizei width, GLsizei height)
     ssao_renderer_["samples"] = ssao_kernel_;
 
     ssao_fbo_.add_color(0, width, height, GL_RGBA32F);
+    blur_fbo_.add_color(0, width, height, GL_RGBA32F);
 
     std::cout << "Created SSAO of size " << width << "x" << height << std::endl;
 }
@@ -80,16 +86,24 @@ void SSAO::update(
     glBindFramebuffer(GL_FRAMEBUFFER, ssao_fbo_.id());
     glUseProgram(ssao_renderer_.id());
     Plane::quad().draw();
+
+    glBindTextureUnit(0, ssao_fbo_.color(0).id());
+    glBindFramebuffer(GL_FRAMEBUFFER, blur_fbo_.id());
+    glUseProgram(ssao_blurer_.id());
+    Plane::quad().draw();
+
     glUseProgram(0);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
 void SSAO::resize(GLsizei width, GLsizei height) {
     ssao_fbo_.add_color(0, width, height, GL_RGBA32F);
+    blur_fbo_.add_color(0, width, height, GL_RGBA32F);
 }
 
 void SSAO::reload_shaders() {
     ssao_renderer_.reload();
+    ssao_blurer_.reload();
 
     ssao_renderer_["noiseScale"] = noise_scale_;
     ssao_renderer_["samples"] = ssao_kernel_;
