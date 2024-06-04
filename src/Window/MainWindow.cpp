@@ -62,11 +62,17 @@ MainWindow::MainWindow(
     morpher_["tessLevel"] = tess_level_;
     Program& renderer = render_view_->renderer();
     renderer["backgroundColor"] = sky_color;
+    morpher_["heightFactorScale"] = hf_scale_;
+    morpher_["useLinear"] = use_linear_;
 
     interp_values_[0] = 1.f;
     pencil.set_global_value(interp_values_);
+    pencil.select_material(pencil_mat_);
+    pencil.set_wrap(wrap_pencil_);
+    pencil.set_increment(pencil_incr_);
 
     editor_view_->show_pencil_radius(show_circle_);
+    editor_view_->set_texture_shown(texture_shown_);
 }
 
 void MainWindow::update() {
@@ -296,7 +302,5 @@ void MainWindow::gui() {
 
 
     ImGui::End();
-
-    ImGui::Render();
 }
 

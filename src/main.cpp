@@ -149,6 +149,7 @@ int main(int argc, char **argv)
         ImGui::NewFrame();
 
         main_window.update();
+        ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
         glfwSwapBuffers(handle);
