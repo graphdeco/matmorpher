@@ -43,7 +43,6 @@ set(SRCS
 	Rendering/Texture.cpp
 	Rendering/Material.cpp
 	Rendering/FBO.cpp
-	Rendering/Viewport.cpp
 	Rendering/SSAO.cpp
 
 	Window/Window.cpp

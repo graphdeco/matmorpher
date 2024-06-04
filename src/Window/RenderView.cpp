@@ -134,7 +134,6 @@ void RenderView::draw() {
     
     renderer.use();
     Plane::quad().draw();
-    glUseProgram(0);
 }
 
 void RenderView::reload_shaders() {
