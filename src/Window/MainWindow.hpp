@@ -33,9 +33,6 @@ public:
 
     void on_key(unsigned int codepoint) override;
 
-    static const float gui_init_width;
-    static const float view_width;
-
 protected:
     void gui() override;
 

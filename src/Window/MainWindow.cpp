@@ -43,9 +43,6 @@ static const GLint default_tess_level = 16;
 
 static const glm::vec4 sky_color(0.55f, 0.62f, 0.72f, 1.f);
 
-const float MainWindow::gui_init_width = 0.25f;
-const float MainWindow::view_width = (1.f - MainWindow::gui_init_width)/2.f;
-
 MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
 : Window(handle),
     morpher_(morpher),
@@ -60,12 +57,12 @@ MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
     
     auto editor = std::make_shared<EditorView>(
         this,
-        view_width, 0.f, view_width, 1.f,
+        0.5f, 0.f, 0.5f, 1.f,
         morpher_
     );
     auto render = std::make_shared<RenderView>(
         this,
-        0.f, 0.f, view_width, 1.f,
+        0.f, 0.f, 0.5f, 1.f,
         morpher_,
         editor->pencil()
     );
@@ -167,15 +164,15 @@ void MainWindow::on_key(unsigned int codepoint) {
 void MainWindow::gui() {
     if(!toggled("gui")) return;
 
-    static bool set_gui_once = true;
-    if(set_gui_once){
-        float win_width = (float)width();
-        float gui_x = (1.f - gui_init_width) * win_width;
-        float gui_width = gui_init_width * win_width;
-        ImGui::SetNextWindowPos(ImVec2(gui_x, 0), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(gui_width, height()), ImGuiCond_Always);
-        set_gui_once = false;
-    }
+    // static bool set_gui_once = true;
+    // if(set_gui_once){
+    //     float win_width = (float)width();
+    //     float gui_x = (1.f - gui_init_width) * win_width;
+    //     float gui_width = gui_init_width * win_width;
+    //     ImGui::SetNextWindowPos(ImVec2(gui_x, 0), ImGuiCond_Always);
+    //     ImGui::SetNextWindowSize(ImVec2(gui_width, height()), ImGuiCond_Always);
+    //     set_gui_once = false;
+    // }
 
     ImGui::Begin("Morpher");
     
