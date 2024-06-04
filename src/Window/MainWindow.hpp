@@ -29,7 +29,12 @@ private:
 
 class MainWindow : public Window {
 public:
-    MainWindow(GLFWwindow* handle, Morpher& morpher);
+    MainWindow(
+        GLFWwindow* handle,
+        GLsizei morpher_width,
+        GLsizei morpher_height,
+        const std::vector<std::string>& materials
+    );
 
     void on_key(unsigned int codepoint) override;
 
@@ -37,7 +42,8 @@ protected:
     void gui() override;
 
 private:
-    Morpher& morpher_;
+    Morpher morpher_;
+
     std::map<std::string, Toggle> toggles_;
     std::vector<float> interp_values_;
 

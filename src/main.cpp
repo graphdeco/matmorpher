@@ -13,7 +13,6 @@
 #include "Rendering/Debug.hpp"
 #include "Window/Window.hpp"
 #include "Window/MainWindow.hpp"
-#include "Utils/Morpher.hpp"
 #include "Rendering/Material.hpp"
 #include "Utils/Error.hpp"
 
@@ -134,8 +133,7 @@ int main(int argc, char **argv)
     ImGui::StyleColorsDark();
 
     glEnable(GL_MULTISAMPLE);
-    Morpher morpher(materials, height, height);
-    MainWindow main_window(handle, morpher);
+    MainWindow main_window(handle, height, height, materials);
 
     glfwSetWindowUserPointer(handle, &main_window);
     glfwSetFramebufferSizeCallback(handle, framebuffer_size_callback);

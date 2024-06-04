@@ -43,10 +43,14 @@ static const GLint default_tess_level = 16;
 
 static const glm::vec4 sky_color(0.55f, 0.62f, 0.72f, 1.f);
 
-MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
-: Window(handle),
-    morpher_(morpher),
-    interp_values_(morpher.num_materials(), 0.f),
+MainWindow::MainWindow(
+    GLFWwindow* handle,
+    GLsizei morpher_width,
+    GLsizei morpher_height,
+    const std::vector<std::string>& materials
+) : Window(handle),
+    morpher_(materials, morpher_width, morpher_height),
+    interp_values_(materials.size(), 0.f),
     screenshot_mode_(full)
 {
     glEnable(GL_DEPTH_TEST);
