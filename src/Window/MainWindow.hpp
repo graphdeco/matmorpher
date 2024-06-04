@@ -12,10 +12,23 @@
 
 class MainWindow : public Window {
 public:
+    bool use_linear;
+    int pencil_mat;
+    float pencil_incr;
+    bool wrap_pencil;
+    int tess_level;
+    bool gui_on;
+
+    enum Screenshot { 
+        full, render, texture
+    } screenshot_mode;
+
+    std::vector<float> interps;
+    
     MainWindow(
         GLFWwindow* handle,
-        GLsizei morpher_width,
-        GLsizei morpher_height,
+        GLsizei m_width,
+        GLsizei m_height,
         const std::vector<std::string>& materials
     );
 
@@ -31,28 +44,6 @@ protected:
 private:
     Morpher morpher_;
 
-    std::vector<float> interp_values_;
-
-    enum Screenshot { 
-        full, render, texture
-    } screenshot_mode_;
-
-    bool use_linear_;
-    int pencil_mat_;
-    float pencil_incr_;
-    bool wrap_pencil_;
-    int rendered_mesh_;
-    int tess_level_;
-    float hf_scale_;
-    int background_;
-    int texture_shown_;
-    bool gui_on_;
-    bool show_circle_;
-    bool wireframe_;
-    bool show_ssao_;
-
     SPtr<RenderView> render_view_;
     SPtr<EditorView> editor_view_;
-
-    void init_shaders();
 };

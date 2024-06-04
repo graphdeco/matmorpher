@@ -12,8 +12,21 @@
 
 class RenderView : public View {
 public:
-    enum Meshes { plane, sphere };
-    enum Background { sky, transparent };
+    enum Meshes {
+        plane, sphere
+    } current_mesh;
+
+    enum Background {
+        sky, transparent
+    } bg_selection;
+
+    bool show_wireframe;
+    bool show_ssao;
+    float hf_scale;
+
+    Program renderer;
+    SSAO ssao;
+    Camera camera;
 
     RenderView(
         Window* window,
@@ -25,37 +38,19 @@ public:
         Pencil& pencil
     );
 
-    void show_wireframe(bool show);
-    void select_mesh(Meshes mesh);
-    void set_background(Background bg);
-    void show_ssao(bool show);
-    Camera& camera() { return camera_; }
-    Program& renderer() { return renderer_; }
-    SSAO& ssao() { return ssao_; }
     void reload_shaders();
-    
     void draw() override;
 
 private:
     friend class MainWindow;
-    
+
     Morpher& morpher_;
-    Program renderer_;
-    SSAO ssao_;
 
     bool mouse_pressed_;
     int mouse_button_;
-    Camera camera_;
 
     std::map<Meshes, SPtr<PatchedMesh>> meshes_;
-    Meshes current_mesh_;
-
-    bool show_wireframe_;
     Pencil& pencil_;
-
-    glm::vec4 bg_color_;
-
-    bool show_ssao_;
 
     void on_mouse_button(int button, int action, int mods) override;
     void on_mouse_position(double xpos, double ypos) override;

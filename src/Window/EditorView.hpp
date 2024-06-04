@@ -9,13 +9,15 @@
 
 class EditorView : public View {
 public:
+    Program editor;
+    Pencil pencil;
+
+    int current_shown;
+    bool pencil_shown;
+
     EditorView(Window* window, float x, float y, float w, float h, Morpher& morpher);
 
-    void set_texture_shown(int what);
-    void show_pencil_radius(bool show);
-    Pencil& pencil() { return pencil_; }
-    void reload_shaders();
-    
+    void reload_shaders();    
     void draw() override;
 
 protected:
@@ -25,15 +27,10 @@ protected:
 
 private:
     friend class MainWindow;
-
-    Program editor_;
-    PatchedPlane patched_plane_;
-
-    Pencil pencil_;
-    float mouse_relX_, mouse_relY_;
-    bool mouse_pressed_;
-    int current_shown_;
-    bool pencil_shown_;
-
+    
     Morpher& morpher_;
+
+    float mouse_relX_;
+    float mouse_relY_;
+    bool mouse_pressed_;
 };

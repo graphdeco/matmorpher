@@ -4,18 +4,17 @@
 
 EditorView::EditorView(Window* window, float x, float y, float w, float h, Morpher& morpher)
 : View(window, x, y, w, h),
-    editor_({
+    morpher_(morpher),
+    editor({
         Shader::vert("../src/Shaders/material.vert"),
         Shader::frag("../src/Shaders/material.frag")
     }),
-    patched_plane_(32),
-    pencil_(1024, 1024),
+    pencil(1024, 1024),
     mouse_relX_(0.f),
     mouse_relY_(0.f),
     mouse_pressed_(false),
-    current_shown_(0),
-    pencil_shown_(true),
-    morpher_(morpher)
+    current_shown(0),
+    pencil_shown(true)
 {
 
 }
@@ -32,48 +31,39 @@ void EditorView::on_mouse_position(double xpos, double ypos) {
 }
 
 void EditorView::on_scroll(double xoffset, double yoffset) {
-    pencil_.set_radius(pencil_.radius() + 0.01f*yoffset);
+    pencil.set_radius(pencil.radius() + 0.01f*yoffset);
 }
 
 void EditorView::draw() {
+    static const PatchedPlane plane(32);
+
     glViewport(x(), y(), width(), height());
 
-    morpher_.update(pencil_.texture());
+    morpher_.update(pencil.texture());
     
-    morpher_["showTexture"] = current_shown_;
+    morpher_["showTexture"] = current_shown;
     morpher_["wireframe"] = false;
-    morpher_.draw(patched_plane_, pencil_.texture());
+    morpher_.draw(plane, pencil.texture());
 
-    glBindTextureUnit(0, pencil_.texture().id());
+    glBindTextureUnit(0, pencil.texture().id());
     glBindTextureUnit(1, morpher_.gbuffer().color(2).id());
-    editor_["pencilRadius"] = pencil_.radius();
-    editor_["showTexture"] = current_shown_;
-    editor_["mousePos"] = glm::vec2(mouse_relX_, mouse_relY_);
-    glUseProgram(editor_.id());
+    editor["pencilRadius"] = pencil.radius();
+    editor["showTexture"] = current_shown;
+    editor["mousePos"] = glm::vec2(mouse_relX_, mouse_relY_);
+    editor["showTexture"] = current_shown;
+    editor["showPencilRadius"] = pencil_shown;
+    glUseProgram(editor.id());
     Plane::quad().draw();
     glUseProgram(0);
     glBindTextureUnit(0, 0);
     glBindTextureUnit(1, 0);
 
     if(mouse_pressed_) {
-        pencil_.update(mouse_relX_, mouse_relY_);
+        pencil.update(mouse_relX_, mouse_relY_);
     }
 }
 
-void EditorView::set_texture_shown(int what) {
-    current_shown_ = what;
-    editor_["showTexture"] = what;
-}
-
-void EditorView::show_pencil_radius(bool show) {
-    pencil_shown_ = show;
-    editor_["showPencilRadius"] = show;
-}
-
 void EditorView::reload_shaders() {
-    editor_.reload();
-    pencil_.reload_shaders();
-
-    editor_["showPencilRadius"] = pencil_shown_;
-    editor_["showTexture"] = current_shown_;
+    editor.reload();
+    pencil.reload_shaders();
 }
