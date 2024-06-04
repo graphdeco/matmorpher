@@ -16,15 +16,13 @@ class Toggle
 using OptFn = std::optional<std::function<void(bool)>>;
 
 public:
-    Toggle(unsigned int key, bool default_state, OptFn callback_fn);
-    Toggle(unsigned int key, bool default_state);
+    Toggle(bool default_state, OptFn callback_fn);
+    Toggle(bool default_state);
     void operator()();
     bool toggled() const { return toggled_; }
-    unsigned int key() const { return key_; }
     void callback();
 
 private:
-    unsigned int key_;
     bool toggled_;
     OptFn on_change_;
 };

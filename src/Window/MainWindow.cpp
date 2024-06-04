@@ -16,13 +16,13 @@
 #include "EditorView.hpp"
 
 
-Toggle::Toggle(unsigned int key, bool default_state, OptFn callback_fn)
-: key_(key), toggled_(default_state), on_change_(callback_fn)  {
+Toggle::Toggle(bool default_state, OptFn callback_fn)
+: toggled_(default_state), on_change_(callback_fn)  {
 
 }
 
-Toggle::Toggle(unsigned int key, bool default_state)
-: Toggle(key, default_state, std::nullopt) {
+Toggle::Toggle(bool default_state)
+: Toggle(default_state, std::nullopt) {
 
 }
 
@@ -72,12 +72,12 @@ MainWindow::MainWindow(GLFWwindow* handle, Morpher& morpher)
     views_.push_back(editor);
     views_.push_back(render);
 
-    toggles_.emplace("wireframe", Toggle('w', false,
+    toggles_.emplace("wireframe", Toggle(false,
     [this](bool toggled) {
         render_view().show_wireframe(toggled);
     }));
-    toggles_.emplace("gui", Toggle('g', true));
-    toggles_.emplace("circle", Toggle('c', true,
+    toggles_.emplace("gui", Toggle(true));
+    toggles_.emplace("circle", Toggle(true,
     [this](bool toggled) {
         editor_view().show_pencil_radius(toggled);
     }));
@@ -125,7 +125,7 @@ void MainWindow::on_key(unsigned int codepoint) {
         editor_view().reload_shaders();
         toggles_.at("circle").callback();
         return;
-    case 's':
+    case 's': {
         const fs::path path(next_screenshot_filename());
         GLint x = 0, y = 0;
         GLsizei width = width_, height = height_;
@@ -149,12 +149,15 @@ void MainWindow::on_key(unsigned int codepoint) {
         save_screenshot(path, x, y, width, height);
         return;
     }
-
-    for(auto &[_, toggle] : toggles_) {
-        if(toggle.key() == codepoint) {
-            toggle();
-            break;
-        }
+    case 'w':
+        toggles_.at("wireframe")();
+        return;
+    case 'g':
+        toggles_.at("gui")();
+        return;
+    case 'c':
+        toggles_.at("circle")();
+        return;
     }
 
     Window::on_key(codepoint);
