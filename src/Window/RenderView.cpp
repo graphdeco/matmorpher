@@ -41,10 +41,10 @@ void RenderView::on_mouse_position(double xpos, double ypos) {
 
     switch(mouse_button_){
     case GLFW_MOUSE_BUTTON_LEFT:
-        camera_.update(x, y, Camera::Mode::RotateAround);
+        camera_.update(x, y, Camera::Mode::rotate_around);
         break;
     case GLFW_MOUSE_BUTTON_MIDDLE:
-        camera_.update(x, y, Camera::Mode::DragCenter);
+        camera_.update(x, y, Camera::Mode::drag_center);
         break;
     }
 }

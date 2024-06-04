@@ -4,7 +4,7 @@
 
 class Camera {
 public:
-    enum Mode { RotateAround, DragCenter };
+    enum Mode { rotate_around, drag_center };
 
     Camera() = default;
     Camera(float distance, float min_dist, float sensitivity, float zoom_speed);

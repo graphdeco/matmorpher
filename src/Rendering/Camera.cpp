@@ -45,20 +45,25 @@ void Camera::update(float mouseX, float mouseY, Mode mode) {
 
     glm::vec2 delta = mouse_pos - prev_mouse_pos_;
 
-    if(mode == RotateAround) {
+    switch(mode){
+    case rotate_around:
+    {
         angle_.y -= delta.x * sensitivity_;
         angle_.x += delta.y * sensitivity_;
-
         float hpi = glm::pi<float>() * 0.5f;
         angle_.x = clamp(angle_.x, -hpi*0.9999f, hpi*0.9999f);
-
-    } else {
+        break;
+    }
+    case drag_center:
+    {
         // Retrieve local-to-world transformation
         glm::mat3 orient = glm::mat3(glm::inverse(view_matrix()));
         glm::vec3 offset = orient * glm::vec3(-delta.x, 0.f, 0.f);
         offset.y += delta.y;
         offset *= sensitivity_;
         center_ += offset;
+        break;
+    }
     }
 
     prev_mouse_pos_ = mouse_pos;
