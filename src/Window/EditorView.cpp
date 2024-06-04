@@ -8,7 +8,6 @@ EditorView::EditorView(Window* window, float x, float y, float w, float h, Morph
         Shader::vert("../src/Shaders/material.vert"),
         Shader::frag("../src/Shaders/material.frag")
     }),
-    plane_(0),
     patched_plane_(32),
     pencil_(1024, 1024),
     mouse_relX_(0.f),
@@ -51,7 +50,7 @@ void EditorView::draw_view() {
     editor_["pencilRadius"] = pencil_.radius();
     editor_["mousePos"] = glm::vec2(mouse_relX_, mouse_relY_);
     glUseProgram(editor_.id());
-    plane_.draw();
+    Plane::quad().draw();
     glUseProgram(0);
     glBindTextureUnit(0, 0);
     glBindTextureUnit(1, 0);

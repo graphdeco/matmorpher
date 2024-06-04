@@ -26,7 +26,6 @@ protected:
 
 private:
     Program editor_;
-    Plane plane_;
     PatchedPlane patched_plane_;
 
     Pencil pencil_;

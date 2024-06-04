@@ -36,7 +36,6 @@ private:
 
     std::unique_ptr<FBO> front_buffer_;
     std::unique_ptr<FBO> back_buffer_;
-    Plane drawing_plane_;
 
     float radius_;
     float increment_;

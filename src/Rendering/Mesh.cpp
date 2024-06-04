@@ -155,6 +155,11 @@ Plane::Plane(int subdivisions) : Mesh() {
     setup();
 }
 
+Plane& Plane::quad() {
+    static Plane plane(0);
+    return plane;
+}
+
 PatchedPlane::PatchedPlane(int subdivisions) : PatchedMesh(4) {
     const auto& vert = [&](float x, float y, float z) {
         float u = clamp((x+1.f)/2.f, 0.f, 1.f);

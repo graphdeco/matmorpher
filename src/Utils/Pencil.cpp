@@ -12,7 +12,6 @@ Pencil::Pencil(int width, int height)
     }),
     front_buffer_(new FBO(width, height)),
     back_buffer_(new FBO(width, height)),
-    drawing_plane_(0),
     radius_(0.1f),
     increment_(0.1f),
     material_index_(1)
@@ -30,7 +29,7 @@ void Pencil::draw() {
     set_viewport(0, 0, back_buffer_->width(), back_buffer_->height());
     glBindTextureUnit(0, front_buffer_->color(0).id());
     glUseProgram(pencil_program_.id());
-    drawing_plane_.draw();
+    Plane::quad().draw();
     glUseProgram(0);
     glBindTextureUnit(0, 0);
     restore_viewport();

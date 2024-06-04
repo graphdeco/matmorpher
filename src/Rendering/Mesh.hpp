@@ -54,6 +54,8 @@ public:
 class Plane : public Mesh {
 public:
     Plane(int subdivisions=0);
+
+    static Plane& quad();
 };
 
 class PatchedPlane : public PatchedMesh {
