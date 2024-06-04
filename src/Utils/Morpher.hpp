@@ -61,7 +61,9 @@ private:
     std::vector<MorphableMaterial> materials_;
     Program renderer_;
     Plane plane128_;
-    std::map<Pair, SPtr<FBO>> warp_inverses_;
+    FBO inverter_fbo_;
+    SPtr<ArrayTexture2D> warp_inverses_;
+    std::map<Pair, GLenum> inverse_attach_;
     Program warp_inverter_;
     std::map<Pair, WarpgridTexture> warpmaps_;
 

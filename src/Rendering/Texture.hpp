@@ -50,3 +50,17 @@ protected:
 public:
     Texture16(const fs::path path, GLenum format, bool flip=false);
 };
+
+class ArrayTexture2D : public Texture
+{
+public:
+    ArrayTexture2D(GLsizei width, GLsizei height, GLsizei layers, GLenum internalformat);
+    GLsizei width() const { return width_; }
+    GLsizei height() const { return height_; }
+    GLsizei layers() const { return layers_; }
+    GLenum internalformat() const { return internalformat_; }
+
+private:
+    GLsizei width_, height_, layers_;
+    GLenum internalformat_;
+};

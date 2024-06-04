@@ -3,9 +3,8 @@
 #extension GL_ARB_enhanced_layouts : enable
 
 #define MAX_MATERIALS 4
-#define N_INVERSES (MAX_MATERIALS-1)*MAX_MATERIALS
 
-#define GCOLORS N_INVERSES+1
+#define GCOLORS 2
 #define INV_CDFS GCOLORS+MAX_MATERIALS
 #define HMR_MAPS INV_CDFS+MAX_MATERIALS
 #define NORMAL_DETAILS HMR_MAPS+MAX_MATERIALS
@@ -13,7 +12,7 @@
 layout (quads, equal_spacing , ccw) in;
 
 layout (binding = 0)              uniform sampler2D mixmap;
-layout (binding = 1)              uniform sampler2D inverses[N_INVERSES];
+layout (binding = 1)              uniform sampler2DArray inverses;
 layout (binding = GCOLORS)        uniform sampler2D gcolors[MAX_MATERIALS];
 layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
 layout (binding = HMR_MAPS)       uniform sampler2D hmrs[MAX_MATERIALS];
@@ -76,7 +75,7 @@ void main(){
     vec2 t0 = (t01 - t00) * u + t00;
     vec2 t1 = (t11 - t10) * u + t10;
     texCoords = (t1 - t0) * v + t0;
-    vec2 inverseSize = 1./vec2(textureSize(inverses[0], 0)); // fix (?) wrong texture borders
+    vec2 inverseSize = 1./vec2(textureSize(inverses, 0)); // fix (?) wrong texture borders
     texCoords = texCoords*(1.-inverseSize) + 0.5*inverseSize;
 
     // compute interpolated vertex position
@@ -133,10 +132,11 @@ void main(){
         UVs[i] = texCoords;
     }
     if(!useLinear){
+        int layer = 0;
         for(int i = 0; i < numMaterials; i++){
             for(int j = 0; j < numMaterials-1; j++){
-                int k = i*(numMaterials-1) + j;
-                UVs[i] += texture(inverses[k], texCoords).xy;
+                UVs[i] += texture(inverses, vec3(texCoords, float(layer))).xy;
+                layer++;
             }
         }
     }

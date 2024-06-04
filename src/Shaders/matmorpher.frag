@@ -5,15 +5,14 @@
 #define M_PI 3.14159265
 
 #define MAX_MATERIALS 4
-#define N_INVERSES (MAX_MATERIALS-1)*MAX_MATERIALS
 
-#define GCOLORS N_INVERSES+1
+#define GCOLORS 2
 #define INV_CDFS GCOLORS+MAX_MATERIALS
 #define HMR_MAPS INV_CDFS+MAX_MATERIALS
 #define NORMAL_DETAILS HMR_MAPS+MAX_MATERIALS
 
 layout (binding = 0)              uniform sampler2D mixmap;
-layout (binding = 1)              uniform sampler2D inverses[N_INVERSES];
+layout (binding = 1)              uniform sampler2DArray inverses;
 layout (binding = GCOLORS)        uniform sampler2D gcolors[MAX_MATERIALS];
 layout (binding = INV_CDFS)       uniform sampler2D invCDFs[MAX_MATERIALS];
 layout (binding = HMR_MAPS)       uniform sampler2D hmrs[MAX_MATERIALS];
@@ -562,10 +561,11 @@ void main() {
         UVs[i] = texCoords;
     }
     if(!useLinear){
+        int layer = 0;
         for(int i = 0; i < numMaterials; i++){
             for(int j = 0; j < numMaterials-1; j++){
-                int k = i*(numMaterials-1) + j;
-                UVs[i] += texture(inverses[k], texCoords).xy;
+                UVs[i] += texture(inverses, vec3(texCoords, float(layer))).xy;
+                layer++;
             }
         }
     }

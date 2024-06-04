@@ -104,6 +104,15 @@ Morpher::Morpher(const std::vector<std::string>& mat_names)
         Shader::frag("../src/Shaders/matmorpher.frag")
     }),
     plane128_(128),
+    inverter_fbo_(inverse_map_size, inverse_map_size),
+    warp_inverses_(
+        new ArrayTexture2D(
+            inverse_map_size,
+            inverse_map_size,
+            mat_names.size()*mat_names.size(),
+            GL_RGBA32F
+        )
+    ),
     warp_inverter_({
         Shader::vert("../src/Shaders/inverse.vert"),
         Shader::frag("../src/Shaders/inverse.frag")
@@ -129,13 +138,14 @@ Morpher::Morpher(const std::vector<std::string>& mat_names)
         }
     }
 
+    GLint layer = 0;
     for(int i = 0; i < mat_names.size(); i++){
         for(int j = 0; j < mat_names.size(); j++){
             if(i == j) continue;
 
-            auto warp_inverse = std::make_shared<FBO>(inverse_map_size, inverse_map_size);
-            warp_inverse->add_color(0, GL_RGBA32F);
-            warp_inverses_.emplace(P(i, j), warp_inverse);
+            inverter_fbo_.attach_color(layer, warp_inverses_, layer);
+            inverse_attach_.emplace(P(i, j), GL_COLOR_ATTACHMENT0 + layer);
+            layer++;
         }
     }
 
@@ -150,17 +160,17 @@ void Morpher::update(const Texture2D& mixmap) {
 
     glBindTextureUnit(0, mixmap.id());
 
+    glBindFramebuffer(GL_FRAMEBUFFER, inverter_fbo_.id());
     for(int i = 0; i < materials_.size(); i++){
         for(int j = 0; j < materials_.size(); j++){
             if(i == j) continue;
             
-            auto& warp_inverse = *warp_inverses_.at(P(i, j));
             auto& warpmap = warpmaps_.at(i < j ? P(i, j) : P(j, i));
 
-            glBindTextureUnit(1, warpmap.id());
             warp_inverter_["channel"] = j;
             warp_inverter_["reverse"] = i > j;
-            glBindFramebuffer(GL_FRAMEBUFFER, warp_inverse.id());
+            glBindTextureUnit(1, warpmap.id());
+            glNamedFramebufferDrawBuffer(inverter_fbo_.id(), inverse_attach_.at(P(i, j)));
             plane128_.draw();
         }
     }
@@ -174,19 +184,11 @@ void Morpher::update(const Texture2D& mixmap) {
 }
 
 void Morpher::draw(const PatchedMesh& mesh, const Texture2D& mixmap) const {
-    glBindTextureUnit(0,  mixmap.id());
-
-    GLuint unit = 1;
-    for(int i = 0; i < materials_.size(); i++){
-        for(int j = 0; j < materials_.size(); j++){
-            if(i == j) continue;
-            glBindTextureUnit(unit, warp_inverses_.at(P(i, j))->color(0).id());
-            unit++;
-        }
-    }
+    glBindTextureUnit(0, mixmap.id());
+    glBindTextureUnit(1, warp_inverses_->id());
     
     int n = max_num_materials;
-    GLuint start = n*(n-1)+1;
+    GLuint start = 2;
     for(int i = 0; i < materials_.size(); i++){
         const auto& mat = materials_[i];
         glBindTextureUnit(start + n*0 + i, mat.gcolor().id());

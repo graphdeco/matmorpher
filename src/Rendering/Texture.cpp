@@ -141,3 +141,14 @@ Texture16::Texture16(const fs::path path, GLenum format, bool flip)
     stbi_image_free(data);
     stbi_set_flip_vertically_on_load(false);
 }
+
+
+ArrayTexture2D::ArrayTexture2D(GLsizei width, GLsizei height, GLsizei layers, GLenum internalformat)
+: Texture(GL_TEXTURE_2D_ARRAY),
+    width_(width),
+    height_(height),
+    layers_(layers),
+    internalformat_(internalformat)
+{
+    glTextureStorage3D(id_, 1, internalformat_, width_, height_, layers_);
+}
