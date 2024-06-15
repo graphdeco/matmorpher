@@ -18,22 +18,33 @@
 namespace fs = std::filesystem;
 
 
+/// Loads and compiles a shader; frees it on destruction.
 class Shader
 {
 public:
+    /// Loads and creates a shader of the given type from the given file.
     Shader(const fs::path& path, GLenum type);
     ~Shader();
+    /// OpenGL shader type
     GLenum type() const { return type_; }
+    /// Path where this shader was loaded from.
     fs::path path() const { return path_; }
+    /// its OpenGL object id.
     GLuint id() const { return shader_id_; }
-
+    /// Prints the last info log from this shader
     std::string info_log() const;
 
+    /// Loads a vertex shader
     static SPtr<Shader> vert(const fs::path& path);
+    /// Loads a fragment shader
     static SPtr<Shader> frag(const fs::path& path);
+    /// Loads a tesselation evaluation shader
     static SPtr<Shader> tese(const fs::path& path);
+    /// Loads a tesselation control shader
     static SPtr<Shader> tesc(const fs::path& path);
+    /// Loads a geometry shader
     static SPtr<Shader> geom(const fs::path& path);
+    /// Loads a compute shader
     static SPtr<Shader> comp(const fs::path& path);
 
 private:
@@ -46,16 +57,24 @@ private:
 class Program;
 class Texture2D;
 
+/// Represents an active uniform from an active program.
 class Uniform
 {
 public:
     Uniform(Program& program, GLuint index);
+    /// The program/pipeline to which this uniform belongs.
     Program& program() const { return program_; }
+    /// The number of elements for array uniforms (1 if not an array)
     GLint size() const { return size_; }
+    /// OpenGL data type
     GLenum type() const { return type_; }
+    /// Name of the uniform variable in the shader
     std::string name() const { return name_; }
+    /// Location of the uniform, for setting/getting a value from/to the host.
     GLuint location() const { return location_; }
 
+    /// Automatically tries to set the uniform's value to the passed one,
+    /// if the uniform's type and size are compatible.
     template<typename T>
     Uniform& operator=(T&& value) {
         set_to(value);
@@ -121,27 +140,43 @@ private:
 };
 
 
+/// Wraps an OpenGL program/shader pipeline.
 class Program
 {
 public:
     using Callback = std::function<void(void)>;
     using CallbackRef = std::vector<Callback>::iterator;
 
+    /// Creates a program with the given shaders.
     Program(const std::vector<SPtr<Shader>>& shaders);
     ~Program();
+    /// OpenGL object id.
     GLuint id() const { return program_id_; }
 
+    /// The uniform with the given name
     Uniform& operator[](const std::string& name) const;
+    /// The attribute with the given name
     Attribute& attribute(const std::string& name) const;
+    /// Returns true if the program has a uniform with the given name
     bool has_uniform(const std::string& name) const;
 
+    /// Prints the last info log from this program
     std::string info_log() const;
+    /// Reloads the shaders from their original file and creates a new program.
     void reload();
+    /// @brief Add a callback to be called right after the program is reloaded.
+    /// @param fn Callback function
+    /// @return A pointer to this function that can be used to remove the callback.
     CallbackRef reload_callback(const Callback& fn);
+    /// @brief Removes the callback associated with the given pointer
+    /// @param cb_ref A pointer to a callback returned by `reload_callback`
     void remove_callback(const CallbackRef& cb_ref);
+    /// Calls all the currently bound callbacks
     void on_reload();
+    /// Sets this pipeline as being the one currently used for rendering (glUseProgram)
     void use() const;
 
+    /// Reloads all existing active programs.
     static void reload_active_programs();
 
 private:

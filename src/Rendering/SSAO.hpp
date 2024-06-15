@@ -16,16 +16,19 @@ public:
     float radius;
     float bias;
     float power;
-    
+
+    /// Creates an SSAO filtered/buffer, with the given texture size
     SSAO(GLsizei width, GLsizei height);
     void update(
         const Texture& positions,
         const Texture& normals,
         const glm::mat4& projection
     );
+    /// Returns the 2D grayscale texture of the AO strength
     Texture2D& texture() {
         return *static_cast<Texture2D*>(&blur_fbo_.color(0));
     }
+    /// Resizes the AO texture
     void resize(GLsizei width, GLsizei height);
 
 private:

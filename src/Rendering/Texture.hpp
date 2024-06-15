@@ -11,16 +11,24 @@
 
 namespace fs = std::filesystem;
 
+/// Generic OpenGL texture wrapper, created on construction, freed on destruction
 class Texture {
 public:
     virtual ~Texture();
 
+    /// OpenGL texture id
     GLuint id() const { return id_; }
+    /// OpenGL texture target
     GLenum target() const { return target_; }
+    /// OpenGL internal format
     virtual GLenum internal_format() const = 0;
+    /// Width (x) of the texture
     virtual GLsizei width() const = 0;
+    /// Height (y) of the texture
     virtual GLsizei height() const = 0;
+    /// Depth (z) of the texture
     virtual GLsizei depth() const = 0;
+    /// True if the texture dimensions are powers of two
     virtual bool is_size_pow2() const = 0;
 
 protected:
@@ -67,9 +75,13 @@ public:
     ArrayTexture2D(GLsizei width, GLsizei height, GLsizei layers, GLenum internal_format);
     GLsizei width() const override { return width_; }
     GLsizei height() const override { return height_; }
+    /// Alias for the number of layers, in that case
     GLsizei depth() const override { return layers_; }
+    /// Number of layers in the array texture
     GLsizei layers() const { return layers_; }
     GLenum internal_format() const override { return internal_format_; }
+    /// @brief Copies a 2D texture into the designated layer, if size and
+    /// types are compatibles
     void copy(const Texture2D& src_tex, GLuint dest_layer);
     bool is_size_pow2() const override { return is_pow2(width_) && is_pow2(height_); };
 

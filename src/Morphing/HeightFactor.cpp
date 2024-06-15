@@ -15,7 +15,7 @@ static const GLsizei depth = 128;
 static const float height_factor_max_radius = 0.2f;
 
 
-static float hf_from_table(
+static float height_factor_from_table(
     std::vector<float>& input, 
     float depth,
     float max_radius)
@@ -62,7 +62,7 @@ static void process_diff_table(
 }
 
 
-float compute_height_factor(const Material& mat) {
+float compute_height_factor(const Texture2D& normal, const Texture2D& hmr) {
     static ComputeShader compute_shader("../src/Shaders/heightfactor.comp");
 
     Texture2D grads(compute_table_width, compute_table_height, GL_RGBA32F);
@@ -76,8 +76,8 @@ float compute_height_factor(const Material& mat) {
     glBindImageTexture(0, grads.id(),   0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
     glBindImageTexture(1, normals.id(), 0, GL_TRUE, 0, GL_READ_WRITE, GL_RGBA32F);
     glBindImageTexture(2, diff.id(),    0, GL_TRUE, 0, GL_WRITE_ONLY, GL_R32F);
-    glBindTextureUnit(3, mat.hmr().id());
-    glBindTextureUnit(4, mat.normal().id());
+    glBindTextureUnit(3, hmr.id());
+    glBindTextureUnit(4, normal.id());
 
     // Step 0: compute gradients
     compute_shader["step_"] = 0;
@@ -100,7 +100,6 @@ float compute_height_factor(const Material& mat) {
     std::vector<float> vec_norms(depth, 0);
     process_diff_table(diff_table, vec_norms, compute_table_width,
                         compute_table_height, depth);
-    float hf = hf_from_table(vec_norms, depth, height_factor_max_radius);
 
-    return hf;
+    return height_factor_from_table(vec_norms, depth, height_factor_max_radius);
 }
