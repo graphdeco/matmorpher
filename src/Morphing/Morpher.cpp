@@ -229,8 +229,8 @@ void Morpher::setup_gbuffer() {
 void Morpher::update(const Texture& mixmap) {
     static Plane plane128(128);
 
-    Viewport prev_vp;
-    glGetIntegerv(GL_VIEWPORT, (GLint*)&prev_vp);
+    Viewport vp;
+    glGetIntegerv(GL_VIEWPORT, (GLint*)&vp);
     glViewport(0, 0, inverse_map_size, inverse_map_size);
     warp_inverter_.use();
     glBindTextureUnit(0, mixmap.id());
@@ -249,7 +249,7 @@ void Morpher::update(const Texture& mixmap) {
         }
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(prev_vp.x, prev_vp.y, prev_vp.width, prev_vp.height);
+    glViewport(vp.x, vp.y, vp.width, vp.height);
 }
 
 void Morpher::draw(const PatchedMesh& mesh, const Texture& mixmap) const {
@@ -259,8 +259,8 @@ void Morpher::draw(const PatchedMesh& mesh, const Texture& mixmap) const {
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw_fbo);
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read_fbo);
 
-    Viewport prev_vp;
-    glGetIntegerv(GL_VIEWPORT, (GLint*)&prev_vp);
+    Viewport vp;
+    glGetIntegerv(GL_VIEWPORT, (GLint*)&vp);
 
     glBindFramebuffer(GL_FRAMEBUFFER, gbuffer_fbo_.id());
     glViewport(0, 0, width_, height_);
@@ -281,7 +281,7 @@ void Morpher::draw(const PatchedMesh& mesh, const Texture& mixmap) const {
     
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw_fbo);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, read_fbo);
-    glViewport(prev_vp.x, prev_vp.y, prev_vp.width, prev_vp.height);
+    glViewport(vp.x, vp.y, vp.width, vp.height);
 }
 
 void Morpher::resize(GLsizei width, GLsizei height) {

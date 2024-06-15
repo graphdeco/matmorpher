@@ -44,15 +44,15 @@ Texture& Pencil::texture() const {
 }
 
 void Pencil::draw() {
-    Viewport prev_vp;
-    glGetIntegerv(GL_VIEWPORT, (GLint*)&prev_vp);
+    Viewport vp;
+    glGetIntegerv(GL_VIEWPORT, (GLint*)&vp);
     glViewport(0, 0, width_, height_);
     glBindFramebuffer(GL_FRAMEBUFFER, back_buffer_->id());
     glBindTextureUnit(0, front_buffer_->color(0).id());
     pencil_program_.use();
     Plane::quad().draw();
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    glViewport(prev_vp.x, prev_vp.y, prev_vp.width, prev_vp.height);
+    glViewport(vp.x, vp.y, vp.width, vp.height);
 
     back_buffer_.swap(front_buffer_);
 }
