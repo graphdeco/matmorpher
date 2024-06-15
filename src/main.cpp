@@ -124,7 +124,7 @@ int main(int argc, char **argv)
         return -1;
     }
 
-    enableGlDebug();
+    enable_gl_debug();
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -134,6 +134,7 @@ int main(int argc, char **argv)
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
 
+    { // ensure we destroy all GL related object before its terminated
     auto morpher = std::make_shared<Morpher>(materials, height, height);
     MainWindow main_window(handle, morpher);
 
@@ -163,6 +164,7 @@ int main(int argc, char **argv)
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
+    }
 
     glfwDestroyWindow(handle);
     glfwTerminate();
