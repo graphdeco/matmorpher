@@ -51,7 +51,6 @@ public:
     const std::string& material_name(int i) const { return mat_names_.at(i); }
     const FBO& gbuffer() const { return gbuffer_fbo_; }
     void resize(GLsizei width, GLsizei height);
-    void reload_shaders();
 
     Uniform& operator[](const std::string& uniform) { return renderer_gbuffer_[uniform]; }
 

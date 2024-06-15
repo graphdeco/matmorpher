@@ -181,7 +181,17 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
     }
 
     setup_gbuffer();
-    init_shaders();
+    
+    auto& gbuf_init = *renderer_gbuffer_.reload_callback([this](){
+        renderer_gbuffer_["hfs"] = height_factors_;
+        renderer_gbuffer_["numMaterials"] = (GLint)num_materials();
+    });
+    gbuf_init();
+
+    auto& invert_init = *warp_inverter_.reload_callback([this](){
+        warp_inverter_["resolution"] = glm::vec2((float)inverse_map_size);
+    });
+    invert_init();
 }
 
 void Morpher::setup_gbuffer() {
@@ -272,18 +282,6 @@ void Morpher::draw(const PatchedMesh& mesh, const Texture& mixmap) const {
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw_fbo);
     glBindFramebuffer(GL_READ_FRAMEBUFFER, read_fbo);
     glViewport(prev_vp.x, prev_vp.y, prev_vp.width, prev_vp.height);
-}
-
-void Morpher::reload_shaders() {
-    renderer_gbuffer_.reload();
-    warp_inverter_.reload();
-    init_shaders();
-}
-
-void Morpher::init_shaders() {
-    renderer_gbuffer_["hfs"] = height_factors_;
-    renderer_gbuffer_["numMaterials"] = (GLint)num_materials();
-    warp_inverter_["resolution"] = glm::vec2((float)inverse_map_size);
 }
 
 void Morpher::resize(GLsizei width, GLsizei height) {

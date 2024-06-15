@@ -40,7 +40,6 @@ public:
         SPtr<Pencil> pencil
     );
 
-    void reload_shaders();
     void draw() override;
 
 private:

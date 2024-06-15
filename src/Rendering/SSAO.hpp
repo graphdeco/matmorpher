@@ -27,7 +27,6 @@ public:
         return *static_cast<Texture2D*>(&blur_fbo_.color(0));
     }
     void resize(GLsizei width, GLsizei height);
-    void reload_shaders();
 
 private:
     Program ssao_renderer_;

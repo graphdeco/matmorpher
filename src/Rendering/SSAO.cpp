@@ -66,8 +66,11 @@ SSAO::SSAO(GLsizei width, GLsizei height)
     ssao_fbo_.add_color(0, width, height, GL_RGBA32F);
     blur_fbo_.add_color(0, width, height, GL_RGBA32F);
 
-    ssao_renderer_["samples"] = ssao_kernel_;
-    set_noise_scale();
+    auto& renderer_init = *ssao_renderer_.reload_callback([this](){
+        ssao_renderer_["samples"] = ssao_kernel_;
+        set_noise_scale();
+    });
+    renderer_init();
 
     std::cout << "Created SSAO of size " << width << "x" << height << std::endl;
 }
@@ -101,14 +104,6 @@ void SSAO::update(
 void SSAO::resize(GLsizei width, GLsizei height) {
     ssao_fbo_.add_color(0, width, height, GL_RGBA32F);
     blur_fbo_.add_color(0, width, height, GL_RGBA32F);
-    set_noise_scale();
-}
-
-void SSAO::reload_shaders() {
-    ssao_renderer_.reload();
-    ssao_blurer_.reload();
-
-    ssao_renderer_["samples"] = ssao_kernel_;
     set_noise_scale();
 }
 

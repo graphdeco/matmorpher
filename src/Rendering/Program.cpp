@@ -5,11 +5,11 @@
 #include <map>
 #include <iostream>
 #include <memory>
-#include <initializer_list>
 #include <fstream>
 #include <sstream>
 #include <vector>
-#include <list>
+#include <optional>
+#include <functional>
 
 #include "Program.hpp"
 #include "Mesh.hpp"
@@ -90,7 +90,12 @@ SPtr<Shader> Shader::comp(const fs::path& path) {
 }
 
 
-Program::Program(const std::initializer_list<SPtr<Shader>>& shaders) {
+
+
+std::map<GLuint, Program*> Program::active_programs_;
+
+
+Program::Program(const std::vector<SPtr<Shader>>& shaders) {
     program_id_ = glCreateProgram();
     std::cout << "Created program " << program_id_ << std::endl;
 
@@ -100,13 +105,15 @@ Program::Program(const std::initializer_list<SPtr<Shader>>& shaders) {
     }
 
     link(shaders);
+
+    Program::active_programs_[program_id_] = this;
 }
 
 void Program::use() const {
     glUseProgram(program_id_);
 }
 
-void Program::link(const std::list<SPtr<Shader>>& shaders) {
+void Program::link(const std::vector<SPtr<Shader>>& shaders) {
     for(const SPtr<Shader>& shader : shaders) {
         glAttachShader(program_id_, shader->id());
     }
@@ -149,16 +156,41 @@ void Program::reload() {
 
     program_id_ = glCreateProgram();
 
-    std::list<SPtr<Shader>> shaders;
+    std::vector<SPtr<Shader>> shaders;
     for(const auto& [path, type] : shaders_info_) {
         SPtr<Shader> shader = std::make_shared<Shader>(path, type);
         shaders.push_back(shader);
     }
 
     link(shaders);
+
+    on_reload();
+}
+
+Program::CallbackRef Program::reload_callback(const Program::Callback& fn) {
+    on_reload_.push_back(fn);
+    auto end = on_reload_.end();
+    return --end;
+}
+
+void Program::remove_callback(const Program::CallbackRef& cb_ref) {
+    on_reload_.erase(cb_ref);
+}
+
+void Program::on_reload() {
+    for(const auto& fn : on_reload_) {
+        fn();
+    }
+}
+
+void Program::reload_active_programs() {
+    for(auto [_, prog] : Program::active_programs_) {
+        prog->reload();
+    }
 }
 
 Program::~Program() {
+    Program::active_programs_.erase(program_id_);
     glDeleteProgram(program_id_);
     std::cout << "Deleted program " << program_id_ << std::endl;
 }

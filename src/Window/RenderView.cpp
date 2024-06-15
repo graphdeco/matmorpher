@@ -135,8 +135,3 @@ void RenderView::draw() {
     renderer.use();
     Plane::quad().draw();
 }
-
-void RenderView::reload_shaders() {
-    renderer.reload();
-    ssao.reload_shaders();
-}

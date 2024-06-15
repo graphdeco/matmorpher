@@ -20,7 +20,6 @@ public:
 
     EditorView(Window* window, float x, float y, float w, float h, SPtr<Morpher> morpher);
 
-    void reload_shaders();
     void draw() override;
 
 protected:

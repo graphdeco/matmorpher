@@ -70,8 +70,3 @@ void EditorView::draw() {
         pencil->update(mouse_relX_, mouse_relY_);
     }
 }
-
-void EditorView::reload_shaders() {
-    editor.reload();
-    pencil->reload_shaders();
-}

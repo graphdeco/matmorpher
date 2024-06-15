@@ -31,8 +31,6 @@ public:
     static const float min_increment;
     static const float max_increment;
 
-    void reload_shaders();
-
 private:
     Program pencil_program_;
     GLsizei width_, height_;

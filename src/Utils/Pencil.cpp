@@ -30,6 +30,13 @@ Pencil::Pencil(int width, int height)
     pencil_program_["increment"] = increment_;
     pencil_program_["radius"] = radius_;
     pencil_program_["material"] = material_index_;
+
+    pencil_program_.reload_callback([this](){
+        pencil_program_["globalVal"] = glm::vec4(-1.f);
+        pencil_program_["increment"] = increment_;
+        pencil_program_["radius"] = radius_;
+        pencil_program_["material"] = material_index_;
+    });
 }
 
 Texture& Pencil::texture() const {
@@ -89,12 +96,4 @@ void Pencil::set_increment(float increment){
 
 void Pencil::set_wrap(bool wrap){
     pencil_program_["wrap"] = wrap;
-}
-
-void Pencil::reload_shaders() {
-    pencil_program_.reload();
-    pencil_program_["globalVal"] = glm::vec4(-1.f);
-    pencil_program_["increment"] = increment_;
-    pencil_program_["radius"] = radius_;
-    pencil_program_["material"] = material_index_;
 }

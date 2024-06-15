@@ -112,9 +112,7 @@ void MainWindow::on_key(unsigned int codepoint) {
         render_view_->camera.reset_center();
         return;
     case 'r':
-        morpher_->reload_shaders();
-        editor_view_->reload_shaders();
-        render_view_->reload_shaders();
+        Program::reload_active_programs();
         return;
     case 's': {
         const fs::path path(next_screenshot_filename());

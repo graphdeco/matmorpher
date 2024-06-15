@@ -5,12 +5,11 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <vector>
 #include <string>
-#include <initializer_list>
 #include <map>
 #include <filesystem>
 #include <iostream>
 #include <utility>
-#include <list>
+#include <functional>
 
 #include "Texture.hpp"
 #include "FBO.hpp"
@@ -122,13 +121,13 @@ private:
 };
 
 
-class Mesh;
-class FBO;
-
 class Program
 {
 public:
-    Program(const std::initializer_list<SPtr<Shader>>& shaders);
+    using Callback = std::function<void(void)>;
+    using CallbackRef = std::vector<Callback>::iterator;
+
+    Program(const std::vector<SPtr<Shader>>& shaders);
     ~Program();
     GLuint id() const { return program_id_; }
 
@@ -138,13 +137,21 @@ public:
 
     std::string info_log() const;
     void reload();
+    CallbackRef reload_callback(const Callback& fn);
+    void remove_callback(const CallbackRef& cb_ref);
+    void on_reload();
     void use() const;
+
+    static void reload_active_programs();
 
 private:
     GLuint program_id_;
-    std::list<std::pair<fs::path, GLenum>> shaders_info_;
+    std::vector<std::pair<fs::path, GLenum>> shaders_info_;
     std::map<std::string, SPtr<Uniform>> uniforms_;
     std::map<std::string, SPtr<Attribute>> attribs_;
+    std::vector<Callback> on_reload_;
 
-    void link(const std::list<SPtr<Shader>>& shaders);
+    void link(const std::vector<SPtr<Shader>>& shaders);
+
+    static std::map<GLuint, Program*> active_programs_;
 };
