@@ -34,7 +34,7 @@ static void get_compute_capabilites() {
 
 static bool were_capabilities_displayed = false;
 
-ComputeShader::ComputeShader(const std::string path)
+ComputeShader::ComputeShader(const std::string& path)
 : Program({Shader::comp(path)}) {
     if(!were_capabilities_displayed) {
         get_compute_capabilites();

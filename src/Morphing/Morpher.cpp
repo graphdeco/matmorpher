@@ -52,7 +52,7 @@ MorphableMaterial::MorphableMaterial(const std::string& name)
 }
 
 
-WarpgridTexture::WarpgridTexture(const fs::path path)
+WarpgridTexture::WarpgridTexture(const fs::path& path)
 : Texture2D() {
     std::ifstream file(path);
     if(!file.is_open()) {

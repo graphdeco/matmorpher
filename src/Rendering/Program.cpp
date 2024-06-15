@@ -22,7 +22,7 @@ static std::string shader_type_name(GLenum type);
 static std::string glsl_type_name(GLenum type);
 
 
-Shader::Shader(const std::filesystem::path path, GLenum type)
+Shader::Shader(const std::filesystem::path& path, GLenum type)
 : type_(type), path_(path)
 {
     std::ifstream file(path);

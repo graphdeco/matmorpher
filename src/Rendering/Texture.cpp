@@ -64,7 +64,7 @@ static bool is_format_compatible(GLenum format_from, GLenum format_to) {
     return channels_from <= channels_to;
 }
 
-Texture8::Texture8(const fs::path path, GLenum format, bool flip)
+Texture8::Texture8(const fs::path& path, GLenum format, bool flip)
 : Texture2D() {
     if(!std::filesystem::exists(path)){
         ERROR("Couldn't find texture " + path.string());
@@ -103,7 +103,7 @@ Texture8::Texture8(const fs::path path, GLenum format, bool flip)
     stbi_set_flip_vertically_on_load(false);
 }
 
-Texture16::Texture16(const fs::path path, GLenum format, bool flip)
+Texture16::Texture16(const fs::path& path, GLenum format, bool flip)
 : Texture2D() {
     if(!std::filesystem::exists(path)){
         ERROR("Couldn't find texture " + path.string());

@@ -6,5 +6,5 @@
 
 class ComputeShader : public Program {
 public:
-    ComputeShader(const std::string path);
+    ComputeShader(const std::string& path);
 };

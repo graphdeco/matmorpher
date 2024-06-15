@@ -45,14 +45,14 @@ protected:
 
 class Texture8 : public Texture2D {
 public:
-    Texture8(const fs::path path, GLenum format, bool flip=false);
+    Texture8(const fs::path& path, GLenum format, bool flip=false);
 protected:
     int nr_channels_;
 };
 
 class Texture16 : public Texture2D {
 public:
-    Texture16(const fs::path path, GLenum format, bool flip=false);
+    Texture16(const fs::path& path, GLenum format, bool flip=false);
 protected:
     int nr_channels_;
 };
@@ -85,6 +85,4 @@ public:
 protected:
     GLsizei width_, height_, depth_;
     GLenum internal_format_;
-
-    Texture3D();
 };

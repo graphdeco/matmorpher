@@ -36,7 +36,7 @@ private:
 
 class WarpgridTexture : public Texture2D {
 public:
-    WarpgridTexture(const fs::path path);
+    WarpgridTexture(const fs::path& path);
 };
 
 

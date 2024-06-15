@@ -21,7 +21,7 @@ namespace fs = std::filesystem;
 class Shader
 {
 public:
-    Shader(const fs::path path, GLenum type);
+    Shader(const fs::path& path, GLenum type);
     ~Shader();
     GLenum type() const { return type_; }
     fs::path path() const { return path_; }

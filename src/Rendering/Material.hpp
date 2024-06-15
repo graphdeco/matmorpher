@@ -6,21 +6,22 @@
 #include "Texture.hpp"
 #include "Utils/Common.hpp"
 
+
 namespace fs = std::filesystem;
 
 class ColorMap : public Texture8 {
 public:
-    ColorMap(const fs::path path) : Texture8(path, GL_RGBA, true) {}
+    ColorMap(const fs::path& path) : Texture8(path, GL_RGBA, true) {}
 };
 
 class NormalMap : public Texture8 {
 public:
-    NormalMap(const fs::path path) : Texture8(path, GL_RGB, true) {}
+    NormalMap(const fs::path& path) : Texture8(path, GL_RGB, true) {}
 };
 
 class HMRMaps : public Texture16 {
 public:
-    HMRMaps(const fs::path path) : Texture16(path, GL_RGB, true) {}
+    HMRMaps(const fs::path& path) : Texture16(path, GL_RGB, true) {}
 };
 
 
