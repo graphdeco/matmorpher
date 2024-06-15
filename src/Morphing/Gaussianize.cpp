@@ -10,6 +10,7 @@
 #include "Gaussianize.hpp"
 #include "Maths/CDF.hpp"
 #include "ComputeShader.hpp"
+#include "Utils/Common.hpp"
 
 
 static const GLsizei hist_width = 256;
@@ -123,6 +124,8 @@ static void compute_inverse_CDF(std::vector<double>& cdf, std::vector<double>& i
 }
 
 std::pair<SPtr<Texture2D>, SPtr<Texture2D>> gaussianize(const Texture2D& image, bool ycbcr) {
+    ASSERT(image.is_size_pow2(), "Image to gaussianize must be a size of power of 2.");
+    
     static ComputeShader compute_shader("../src/Shaders/gaussianize.comp");
     
     Texture2D histogram(hist_width, hist_height, GL_R32I);

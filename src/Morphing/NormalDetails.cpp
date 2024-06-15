@@ -6,6 +6,9 @@
 
 
 SPtr<Texture2D> get_normal_details(const Texture2D& normal, const Texture2D& hmr, float height_factor) {
+    ASSERT(normal.is_size_pow2(), "Normal size must be power of 2.");
+    ASSERT(hmr.is_size_pow2(), "HMR size must be power of 2.");
+
     static ComputeShader compute_shader("../src/Shaders/normals.comp");
 
     if(hmr.width() != normal.width() || hmr.height() != normal.height()){
