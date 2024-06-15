@@ -22,7 +22,8 @@ TexPtr get_normal_details(const Texture2D& normal, const Texture2D& hmr, float h
 
     compute_shader["hf"] = height_factor;
     compute_shader["textureSize"] = glm::vec2((float)w, (float)h);
-    compute_shader.dispatch(w/32, h/32, 1);
+    compute_shader.use();
+    glDispatchCompute(w/32, h/32, 1);
 
     return details;
 }

@@ -32,17 +32,12 @@ static void get_compute_capabilites() {
     std::cout << "Max workgroup invocations: " << workgroup_invocations << std::endl;
 }
 
-static bool displayed_capabilities = false;
+static bool were_capabilities_displayed = false;
 
 ComputeShader::ComputeShader(const std::string path)
 : Program({Shader::comp(path)}) {
-    if(!displayed_capabilities) {
+    if(!were_capabilities_displayed) {
         get_compute_capabilites();
-        displayed_capabilities = true;
+        were_capabilities_displayed = true;
     }
-}
-
-void ComputeShader::dispatch(int workgroupX, int workgroupY, int workgroupZ) const {
-    use();
-    glDispatchCompute(workgroupX, workgroupY, workgroupZ);
 }

@@ -7,5 +7,4 @@
 class ComputeShader : public Program {
 public:
     ComputeShader(const std::string path);
-    void dispatch(int workgroupX, int workgroupY, int workgroupZ) const;
 };
