@@ -12,22 +12,32 @@
 
 class RenderView : public View {
 public:
+    /// The current mesh being displayed
     enum class Meshes {
         kPlane, kSphere
     } current_mesh;
-
+    
+    /// The current background rendered
     enum class Background {
         kSky, kTransparent
     } bg_selection;
 
+    // Whether or not to show the mesh in wireframe
     bool show_wireframe;
+    // Whether or not to show the SSAO texture on the mesh
     bool show_ssao;
+    // Height displacement scale
     float hf_scale;
+    // id to the texture being shown in the editor
     int texture_shown;
+    // Whether or not to use SSAO during rendering
     bool ssao_enabled;
 
+    // PBR renderer
     Program renderer;
+    // SSAO renderer
     SSAO ssao;
+    // Camera for view
     Camera camera;
 
     RenderView(

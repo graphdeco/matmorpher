@@ -12,15 +12,23 @@
 
 class MainWindow : public Window {
 public:
+    // Whether or not to use linear interpolation instead of matmorpher
     bool use_linear;
+    // Tesselation level used in the morpher's rendering.
     int tess_level;
+    // Whether or not to display the graphical interface.
     bool gui_on;
+    // Whether or not to show the currently selected texture on the
+    // editor side also on the render side.
     bool show_texture_on_render;
 
+    // Screenshot mode (fullscreen, render side or editor side).
     enum class ScreenshotMode { 
         kFull, kRender, kTexture
     } screenshot_mode;
 
+    // Global interpolation values for the interpolation map, applied
+    // only whe changed in the GUI.
     std::vector<float> interps;
     
     MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher);

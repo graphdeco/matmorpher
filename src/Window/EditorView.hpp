@@ -10,13 +10,21 @@
 
 class EditorView : public View {
 public:
+    // Renderer for the editor/pencil side
     Program editor;
+    // Pencil for editing the materials
     SPtr<Pencil> pencil;
 
+    // Current id of the texture being shown on the eitor view
     int current_shown;
+    // Whether or not to display the pencil circle
     bool pencil_shown;
+    // Current index of the material used to paint
     int pencil_mat;
+    // Current pencil strength/increment
     float pencil_incr;
+    // Whether or not to wrap (overflow) around the interpolation
+    // texture with the pencil.
     bool wrap_pencil;
 
     EditorView(

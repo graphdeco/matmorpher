@@ -216,16 +216,19 @@ void MainWindow::gui() {
 
     ImGui::Spacing();
 
-    ImGui::SliderFloat("Strength", &editor_view_->pencil_incr, Pencil::min_increment, Pencil::max_increment);
+    ImGui::SliderFloat("Strength",
+        &editor_view_->pencil_incr, Pencil::min_increment, Pencil::max_increment);
     ImGui::Checkbox("Wrap", &editor_view_->wrap_pencil);
 
     ImGui::Spacing();
 
     ImGui::SeparatorText("Rendering");
 
-    ImGui::RadioButton("Plane", (int*)&render_view_->current_mesh, (int)Meshes::kPlane);
+    ImGui::RadioButton("Plane",
+        (int*)&render_view_->current_mesh, (int)Meshes::kPlane);
     ImGui::SameLine();
-    ImGui::RadioButton("Sphere", (int*)&render_view_->current_mesh, (int)Meshes::kSphere);
+    ImGui::RadioButton("Sphere",
+        (int*)&render_view_->current_mesh, (int)Meshes::kSphere);
 
     ImGui::SliderInt("Tesselation", &tess_level, 2, 64);
     morpher["tessLevel"] = tess_level;
@@ -233,9 +236,11 @@ void MainWindow::gui() {
     ImGui::SliderFloat("Height scale", &render_view_->hf_scale, 0.f, 2.f);
 
     ImGui::Text("Background:");
-    ImGui::RadioButton("Sky", (int*)&render_view_->bg_selection, (int)Background::kSky);
+    ImGui::RadioButton("Sky",
+        (int*)&render_view_->bg_selection, (int)Background::kSky);
     ImGui::SameLine();
-    ImGui::RadioButton("Transparent", (int*)&render_view_->bg_selection, (int)Background::kTransparent);
+    ImGui::RadioButton("Transparent",
+        (int*)&render_view_->bg_selection, (int)Background::kTransparent);
 
     ImGui::Text("Display texture:");
 
@@ -275,9 +280,12 @@ void MainWindow::gui() {
 
 
     ImGui::SeparatorText("Screenshot options");
-    ImGui::RadioButton("Full window", (int*)&screenshot_mode, (int)ScreenshotMode::kFull);
-    ImGui::RadioButton("Render side", (int*)&screenshot_mode, (int)ScreenshotMode::kRender);
-    ImGui::RadioButton("Texture side", (int*)&screenshot_mode, (int)ScreenshotMode::kTexture);
+    ImGui::RadioButton("Full window",
+        (int*)&screenshot_mode, (int)ScreenshotMode::kFull);
+    ImGui::RadioButton("Render side",
+        (int*)&screenshot_mode, (int)ScreenshotMode::kRender);
+    ImGui::RadioButton("Texture side",
+        (int*)&screenshot_mode, (int)ScreenshotMode::kTexture);
 
 
     ImGui::End();
