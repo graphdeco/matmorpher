@@ -34,7 +34,7 @@ static float hf_from_table(
 }
 
 static void process_diff_table(
-    const std::vector<float>& diffTable,
+    const std::vector<float>& diff_table,
     std::vector<float>& res,
     unsigned int width,
     unsigned int height,
@@ -46,12 +46,12 @@ static void process_diff_table(
             for (unsigned int i = 0; i < width; i++) {
                 size_t index_vec = i + width * (j + height * d);
                 float val1 = 0;
-                if (std::isnan(diffTable[index_vec])) {
+                if (std::isnan(diff_table[index_vec])) {
                     sum = 0;
                     i = width;
                     j = height;
                 } else {
-                    val1 = diffTable[index_vec];
+                    val1 = diff_table[index_vec];
                 }
                 //float error = abs(val1);
                 sum += val1;

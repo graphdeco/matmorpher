@@ -12,6 +12,10 @@
 #include "ComputeShader.hpp"
 
 
+static const GLsizei hist_width = 256;
+static const GLsizei hist_height = 3;
+static const GLsizei cdf_width = 4096;
+
 //
 // https://bulldozer00.blog/2016/05/10/linear-interpolation-in-c/
 //
@@ -118,11 +122,7 @@ static void compute_inverse_CDF(std::vector<double>& cdf, std::vector<double>& i
     }
 }
 
-static const GLsizei hist_width = 256;
-static const GLsizei hist_height = 3;
-static const GLsizei cdf_width = 4096;
-
-std::pair<TexPtr, TexPtr> gaussianize(const Texture2D& image, bool ycbcr) {
+std::pair<SPtr<Texture2D>, SPtr<Texture2D>> gaussianize(const Texture2D& image, bool ycbcr) {
     static ComputeShader compute_shader("../src/Shaders/gaussianize.comp");
     
     Texture2D histogram(hist_width, hist_height, GL_R32I);

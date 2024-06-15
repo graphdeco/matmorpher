@@ -14,7 +14,7 @@
 #include "Rendering/Viewport.hpp"
 
 
-MorphableMaterial::MorphableMaterial(const std::string name)
+MorphableMaterial::MorphableMaterial(const std::string& name)
 : Material(name) {
     namespace chr = std::chrono;
     
@@ -95,7 +95,7 @@ static const GLsizei inverse_map_size = 256;
 const size_t Morpher::max_num_materials = 4;
 
 
-static Pair P(int i, int j) { return std::make_pair(i, j); };
+static std::pair<int, int> P(int i, int j) { return std::make_pair(i, j); };
 
 Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsizei height)
 : width_(width), height_(height),

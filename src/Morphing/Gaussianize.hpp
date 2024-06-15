@@ -2,7 +2,6 @@
 
 #include "Rendering/Program.hpp"
 #include "Rendering/Texture.hpp"
+#include "Utils/Common.hpp"
 
-using TexPtr = std::shared_ptr<Texture2D>;
-
-std::pair<TexPtr, TexPtr> gaussianize(const Texture2D& image, bool ycbcr=false);
+std::pair<SPtr<Texture2D>, SPtr<Texture2D>> gaussianize(const Texture2D& image, bool ycbcr=false);

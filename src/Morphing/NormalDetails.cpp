@@ -5,7 +5,7 @@
 #include "Utils/Common.hpp"
 
 
-TexPtr get_normal_details(const Texture2D& normal, const Texture2D& hmr, float height_factor) {
+SPtr<Texture2D> get_normal_details(const Texture2D& normal, const Texture2D& hmr, float height_factor) {
     static ComputeShader compute_shader("../src/Shaders/normals.comp");
 
     if(hmr.width() != normal.width() || hmr.height() != normal.height()){

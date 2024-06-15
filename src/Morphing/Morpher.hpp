@@ -17,12 +17,10 @@
 #include "Rendering/FBO.hpp"
 #include "Utils/Common.hpp"
 
-using Pair = std::pair<int, int>;
-
 
 class MorphableMaterial : public Material {
 public:
-    MorphableMaterial(const std::string name);
+    MorphableMaterial(const std::string& name);
     Texture2D& gauss_color() const { return *gauss_color_; }
     Texture2D& inverse_CDF() const { return *inverse_CDF_; }
     Texture2D& detail_normal() const { return *detail_normal_; }
@@ -70,9 +68,9 @@ private:
     Program renderer_gbuffer_;
     FBO gbuffer_fbo_;
 
-    std::map<Pair, WarpgridTexture> warpmaps_;
+    std::map<std::pair<int, int>, WarpgridTexture> warpmaps_;
     SPtr<ArrayTexture2D> warp_inverses_;
-    std::map<Pair, GLenum> inv_attachmts_;
+    std::map<std::pair<int, int>, GLenum> inv_attachmts_;
     
     Program warp_inverter_;
     FBO inverter_fbo_;
