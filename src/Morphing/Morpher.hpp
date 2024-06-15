@@ -78,6 +78,5 @@ private:
     FBO inverter_fbo_;
 
     void setup_gbuffer();
-    void init_shaders();
 };
 
