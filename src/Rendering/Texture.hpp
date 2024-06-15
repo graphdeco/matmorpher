@@ -10,80 +10,81 @@
 namespace fs = std::filesystem;
 
 class Texture {
+public:
+    virtual ~Texture();
+
+    GLuint id() const { return id_; }
+    GLenum target() const { return target_; }
+    virtual GLenum internal_format() const = 0;
+    virtual GLsizei width() const = 0;
+    virtual GLsizei height() const = 0;
+    virtual GLsizei depth() const = 0;
+
 protected:
     GLuint id_;
     GLenum target_;
 
     Texture(GLenum target);
-    virtual ~Texture();
-    virtual GLsizei width() const = 0;
-    virtual GLsizei height() const = 0;
-    virtual GLsizei depth() const = 0;
-
-public:
-    GLuint id() const { return id_; }
-    GLenum target() const { return target_; }
-    virtual GLenum internalformat() const = 0;
 };
 
 class Texture2D : public Texture {
-protected:
-    GLsizei width_, height_;
-    GLenum internalformat_;
-
-    Texture2D();
-
 public:
-    Texture2D(GLsizei width, GLsizei height, GLenum internalformat);
+    Texture2D(GLsizei width, GLsizei height, GLenum internal_format);
 
     GLsizei width() const override { return width_; }
     GLsizei height() const override { return height_; }
     GLsizei depth() const override { return 1; }
-    GLenum internalformat() const override { return internalformat_; }
+    GLenum internal_format() const override { return internal_format_; }
+
+protected:
+    GLsizei width_, height_;
+    GLenum internal_format_;
+
+    Texture2D();
 };
 
 class Texture8 : public Texture2D {
-protected:
-    int nr_channels_;
 public:
     Texture8(const fs::path path, GLenum format, bool flip=false);
+protected:
+    int nr_channels_;
 };
 
 class Texture16 : public Texture2D {
-protected:
-    int nr_channels_;
 public:
     Texture16(const fs::path path, GLenum format, bool flip=false);
+protected:
+    int nr_channels_;
 };
 
 class ArrayTexture2D : public Texture
 {
 public:
-    ArrayTexture2D(GLsizei width, GLsizei height, GLsizei layers, GLenum internalformat);
+    ArrayTexture2D(GLsizei width, GLsizei height, GLsizei layers, GLenum internal_format);
     GLsizei width() const override { return width_; }
     GLsizei height() const override { return height_; }
     GLsizei depth() const override { return layers_; }
     GLsizei layers() const { return layers_; }
-    GLenum internalformat() const override { return internalformat_; }
+    GLenum internal_format() const override { return internal_format_; }
     void copy(const Texture2D& src_tex, GLuint dest_layer);
 
 private:
     GLsizei width_, height_, layers_;
-    GLenum internalformat_;
+    GLenum internal_format_;
 };
 
 class Texture3D : public Texture {
-protected:
-    GLsizei width_, height_, depth_;
-    GLenum internalformat_;
-
-    Texture3D();
-
 public:
-    Texture3D(GLsizei width, GLsizei height, GLsizei depth, GLenum internalformat);
+    Texture3D(GLsizei width, GLsizei height, GLsizei depth, GLenum internal_format);
 
     GLsizei width() const override { return width_; }
     GLsizei height() const override { return height_; }
     GLsizei depth() const override { return depth_; }
-    GLenum internalformat() const override { return internalformat_; }
+    GLenum internal_format() const override { return internal_format_; }
+
+protected:
+    GLsizei width_, height_, depth_;
+    GLenum internal_format_;
+
+    Texture3D();
 };

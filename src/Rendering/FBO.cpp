@@ -41,7 +41,7 @@ void FBO::attach_color(GLuint index, const SPtr<ArrayTexture2D>& texture, GLint 
 }
 
 void FBO::attach_depth(const SPtr<Texture2D>& texture) {
-    switch(texture->internalformat()) {
+    switch(texture->internal_format()) {
     case GL_DEPTH_COMPONENT32F:
     case GL_DEPTH_COMPONENT32:
     case GL_DEPTH_COMPONENT24:

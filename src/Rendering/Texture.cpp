@@ -31,8 +31,8 @@ Texture2D::Texture2D() : Texture(GL_TEXTURE_2D) {
 }
 
 Texture2D::Texture2D(GLsizei width, GLsizei height, GLenum internalformat)
-: Texture(GL_TEXTURE_2D), width_(width), height_(height), internalformat_(internalformat) {
-    glTextureStorage2D(id_, 1, internalformat_, width_, height_);
+: Texture(GL_TEXTURE_2D), width_(width), height_(height), internal_format_(internalformat) {
+    glTextureStorage2D(id_, 1, internal_format_, width_, height_);
 }
 
 
@@ -79,7 +79,7 @@ Texture8::Texture8(const fs::path path, GLenum format, bool flip)
             ERROR("Image format of " + path.string() + " incompatible with expected format");
         }
 
-        internalformat_ = [&format](){
+        internal_format_ = [&format](){
             switch(format){
             case GL_RED: return GL_R8;
             case GL_RG: return GL_RG8;
@@ -91,7 +91,7 @@ Texture8::Texture8(const fs::path path, GLenum format, bool flip)
         }();
 
         glBindTexture(GL_TEXTURE_2D, id_);
-        glTexImage2D(GL_TEXTURE_2D, 0, internalformat_, width_, height_, 0, image_format, GL_UNSIGNED_BYTE, data);
+        glTexImage2D(GL_TEXTURE_2D, 0, internal_format_, width_, height_, 0, image_format, GL_UNSIGNED_BYTE, data);
         glGenerateMipmap(GL_TEXTURE_2D);
 
         std::cout << "Loaded 8 bit image " << path << std::endl;
@@ -118,7 +118,7 @@ Texture16::Texture16(const fs::path path, GLenum format, bool flip)
             ERROR("Image format of " + path.string() + " incompatible with expected format");
         }
 
-        internalformat_ = [&format](){
+        internal_format_ = [&format](){
             switch(format){
             case GL_RED: return GL_R16;
             case GL_RG: return GL_RG16;
@@ -130,7 +130,7 @@ Texture16::Texture16(const fs::path path, GLenum format, bool flip)
         }();
         
         glBindTexture(GL_TEXTURE_2D, id_);
-        glTexImage2D(GL_TEXTURE_2D, 0, internalformat_, width_, height_, 0, image_format, GL_UNSIGNED_SHORT, data);
+        glTexImage2D(GL_TEXTURE_2D, 0, internal_format_, width_, height_, 0, image_format, GL_UNSIGNED_SHORT, data);
         glGenerateMipmap(GL_TEXTURE_2D);
 
         std::cout << "Loaded 16 bit image " << path << std::endl;
@@ -148,16 +148,16 @@ ArrayTexture2D::ArrayTexture2D(GLsizei width, GLsizei height, GLsizei layers, GL
     width_(width),
     height_(height),
     layers_(layers),
-    internalformat_(internalformat)
+    internal_format_(internalformat)
 {
-    glTextureStorage3D(id_, 1, internalformat_, width_, height_, layers_);
+    glTextureStorage3D(id_, 1, internal_format_, width_, height_, layers_);
 }
 
 void ArrayTexture2D::copy(const Texture2D& src_tex, GLuint dest_layer) {
     if(dest_layer >= layers_) {
         ERROR("Destination layer out of range for texture copy.");
     }
-    if(src_tex.internalformat() != internalformat_) {
+    if(src_tex.internal_format() != internal_format_) {
         ERROR("Non matching internal format for texture copy.");
     }
     if(src_tex.width() != width_ || src_tex.height() != height_) {
@@ -188,7 +188,7 @@ Texture3D::Texture3D(GLsizei width, GLsizei height, GLsizei depth, GLenum intern
     width_(width),
     height_(height),
     depth_(depth),
-    internalformat_(internalformat)
+    internal_format_(internalformat)
 {
-    glTextureStorage3D(id_, 1, internalformat_, width_, height_, depth_);
+    glTextureStorage3D(id_, 1, internal_format_, width_, height_, depth_);
 }

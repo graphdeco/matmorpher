@@ -132,7 +132,7 @@ std::pair<TexPtr, TexPtr> gaussianize(const Texture2D& image, bool ycbcr) {
     compute_shader.use();
     compute_shader["YCbCr"] = ycbcr;
 
-    if(image.internalformat() != GL_RGBA8) {
+    if(image.internal_format() != GL_RGBA8) {
         ERROR("Invalid image format for gaussianizaition");
     }
     glBindImageTexture(0, image.id(),         0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA8);
