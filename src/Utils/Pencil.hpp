@@ -4,9 +4,9 @@
 #include "Rendering/Program.hpp"
 #include "Rendering/Mesh.hpp"
 #include "Rendering/FBO.hpp"
+#include "Utils/Common.hpp"
+
 #include <memory>
-#include <optional>
-#include <functional>
 
 
 class Pencil {
@@ -35,8 +35,8 @@ private:
     Program pencil_program_;
     GLsizei width_, height_;
 
-    std::unique_ptr<FBO> front_buffer_;
-    std::unique_ptr<FBO> back_buffer_;
+    UPtr<FBO> front_buffer_;
+    UPtr<FBO> back_buffer_;
 
     float radius_;
     float increment_;

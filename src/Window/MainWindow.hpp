@@ -17,8 +17,8 @@ public:
     bool gui_on;
     bool show_texture_on_render;
 
-    enum Screenshot { 
-        full, render, texture
+    enum class ScreenshotMode { 
+        kFull, kRender, kTexture
     } screenshot_mode;
 
     std::vector<float> interps;
@@ -32,11 +32,10 @@ public:
     void on_scroll(double xoffset, double yoffset);
     void on_window_resize(int width, int height);
 
-protected:
-    void gui();
 private:
     SPtr<Morpher> morpher_;
-
     SPtr<RenderView> render_view_;
     SPtr<EditorView> editor_view_;
+
+    void gui();
 };

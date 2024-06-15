@@ -25,11 +25,11 @@ RenderView::RenderView(
     mouse_pressed_(false),
     mouse_button_(-1),
     meshes_({
-        {plane, std::make_shared<PatchedPlane>(32)},
-        {sphere, std::make_shared<PatchedSphere>(64, 64, 1.f)}
+        {Meshes::kPlane, std::make_shared<PatchedPlane>(32)},
+        {Meshes::kSphere, std::make_shared<PatchedSphere>(64, 64, 1.f)}
     }),
-    current_mesh(plane),
-    bg_selection(sky),
+    current_mesh(Meshes::kPlane),
+    bg_selection(Background::kSky),
     show_wireframe(false),
     show_ssao(false),
     hf_scale(1.f),
@@ -60,10 +60,10 @@ void RenderView::on_mouse_position(double xpos, double ypos) {
 
     switch(mouse_button_){
     case GLFW_MOUSE_BUTTON_LEFT:
-        camera.update(x, y, Camera::Mode::rotate_around);
+        camera.update(x, y, Camera::Mode::kRotateAround);
         break;
     case GLFW_MOUSE_BUTTON_MIDDLE:
-        camera.update(x, y, Camera::Mode::drag_center);
+        camera.update(x, y, Camera::Mode::kDragCenter);
         break;
     }
 }
@@ -106,7 +106,7 @@ void RenderView::draw() {
     } else {
         renderer["colorOnly"] = false;
     }
-    if(bg_selection == sky) {
+    if(bg_selection == Background::kSky) {
         renderer["backgroundColor"] = sky_color;
     } else {
         renderer["backgroundColor"] = glm::vec4(0.f);

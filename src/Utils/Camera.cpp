@@ -46,7 +46,7 @@ void Camera::update(float mouseX, float mouseY, Mode mode) {
     glm::vec2 delta = mouse_pos - prev_mouse_pos_;
 
     switch(mode){
-    case rotate_around:
+    case Mode::kRotateAround:
     {
         angle_.y -= delta.x * sensitivity_;
         angle_.x += delta.y * sensitivity_;
@@ -54,7 +54,7 @@ void Camera::update(float mouseX, float mouseY, Mode mode) {
         angle_.x = clamp(angle_.x, -hpi*0.9999f, hpi*0.9999f);
         break;
     }
-    case drag_center:
+    case Mode::kDragCenter:
     {
         // Retrieve local-to-world transformation
         glm::mat3 orient = glm::mat3(glm::inverse(view_matrix()));
@@ -71,8 +71,8 @@ void Camera::update(float mouseX, float mouseY, Mode mode) {
     update_position();
 }
 
-void Camera::zoom(float scrollDelta) {
-    distance_ -= scrollDelta * zoom_speed_;
+void Camera::zoom(float scroll_delta) {
+    distance_ -= scroll_delta * zoom_speed_;
     if(distance_ < min_dist_) {
         distance_ = min_dist_;
     }

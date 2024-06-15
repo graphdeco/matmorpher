@@ -12,12 +12,12 @@
 
 class RenderView : public View {
 public:
-    enum Meshes {
-        plane, sphere
+    enum class Meshes {
+        kPlane, kSphere
     } current_mesh;
 
-    enum Background {
-        sky, transparent
+    enum class Background {
+        kSky, kTransparent
     } bg_selection;
 
     bool show_wireframe;

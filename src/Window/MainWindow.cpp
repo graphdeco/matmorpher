@@ -22,15 +22,12 @@
 #include "EditorView.hpp"
 
 
-using Meshes = RenderView::Meshes;
-using Background = RenderView::Background;
-
 
 MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher)
 : Window(handle),
     morpher_(morpher),
     interps(morpher->num_materials(), 0.f),
-    screenshot_mode(full),
+    screenshot_mode(ScreenshotMode::kFull),
     use_linear(false),
     gui_on(true),
     tess_level(16),
@@ -45,7 +42,8 @@ MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher)
     );
 
     render_view_ = std::make_shared<RenderView>(
-        this, 0.f, 0.f, 0.5f, 1.f, morpher_, editor_view_->pencil
+        this, 0.f, 0.f, 0.5f, 1.f, morpher_,
+        editor_view_->pencil
     );
 
     interps[0] = 1.f;
@@ -119,19 +117,19 @@ void MainWindow::on_key(unsigned int codepoint) {
         GLint x = 0, y = 0;
         GLsizei width = width_, height = height_;
         switch(screenshot_mode){
-        case render:
+        case ScreenshotMode::kRender:
             x = render_view_->x();
             y = render_view_->y();
             width = render_view_->width();
             height = render_view_->height();
             break;
-        case texture:
+        case ScreenshotMode::kTexture:
             x = editor_view_->x();
             y = editor_view_->y();
             width = editor_view_->width();
             height = editor_view_->height();
             break;
-        case full:
+        case ScreenshotMode::kFull:
         default:
             break;
         }
@@ -189,6 +187,9 @@ void MainWindow::on_window_resize(int width, int height) {
 
 
 void MainWindow::gui() {
+    using Meshes = RenderView::Meshes;
+    using Background = RenderView::Background;
+
     Morpher& morpher = *morpher_;
     Pencil& pencil = *editor_view_->pencil;
 
@@ -222,9 +223,9 @@ void MainWindow::gui() {
 
     ImGui::SeparatorText("Rendering");
 
-    ImGui::RadioButton("Plane", (int*)&render_view_->current_mesh, Meshes::plane);
+    ImGui::RadioButton("Plane", (int*)&render_view_->current_mesh, (int)Meshes::kPlane);
     ImGui::SameLine();
-    ImGui::RadioButton("Sphere", (int*)&render_view_->current_mesh, Meshes::sphere);
+    ImGui::RadioButton("Sphere", (int*)&render_view_->current_mesh, (int)Meshes::kSphere);
 
     ImGui::SliderInt("Tesselation", &tess_level, 2, 64);
     morpher["tessLevel"] = tess_level;
@@ -232,9 +233,9 @@ void MainWindow::gui() {
     ImGui::SliderFloat("Height scale", &render_view_->hf_scale, 0.f, 2.f);
 
     ImGui::Text("Background:");
-    ImGui::RadioButton("Sky", (int*)&render_view_->bg_selection, Background::sky);
+    ImGui::RadioButton("Sky", (int*)&render_view_->bg_selection, (int)Background::kSky);
     ImGui::SameLine();
-    ImGui::RadioButton("Transparent", (int*)&render_view_->bg_selection, Background::transparent);
+    ImGui::RadioButton("Transparent", (int*)&render_view_->bg_selection, (int)Background::kTransparent);
 
     ImGui::Text("Display texture:");
 
@@ -274,9 +275,9 @@ void MainWindow::gui() {
 
 
     ImGui::SeparatorText("Screenshot options");
-    ImGui::RadioButton("Full window", (int*)&screenshot_mode, full);
-    ImGui::RadioButton("Render side", (int*)&screenshot_mode, render);
-    ImGui::RadioButton("Texture side", (int*)&screenshot_mode, texture);
+    ImGui::RadioButton("Full window", (int*)&screenshot_mode, (int)ScreenshotMode::kFull);
+    ImGui::RadioButton("Render side", (int*)&screenshot_mode, (int)ScreenshotMode::kRender);
+    ImGui::RadioButton("Texture side", (int*)&screenshot_mode, (int)ScreenshotMode::kTexture);
 
 
     ImGui::End();

@@ -6,6 +6,7 @@
 #include "Morphing/Morpher.hpp"
 #include "Utils/Pencil.hpp"
 #include "Rendering/FBO.hpp"
+#include "Utils/Common.hpp"
 
 class EditorView : public View {
 public:
@@ -18,7 +19,13 @@ public:
     float pencil_incr;
     bool wrap_pencil;
 
-    EditorView(Window* window, float x, float y, float w, float h, SPtr<Morpher> morpher);
+    EditorView(
+        Window* window,
+        float x,
+        float y,
+        float w,
+        float h,
+        SPtr<Morpher> morpher);
 
     void draw() override;
 
