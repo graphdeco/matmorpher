@@ -67,9 +67,9 @@ public:
     /// @param mixmap The interpolation texture to use on the mesh.
     void draw(const PatchedMesh& mesh, const Texture& mixmap) const;
     /// Number of materials being interpolated.
-    size_t materials() const { return mat_names_.size(); }
+    size_t num_materials() const { return mat_names_.size(); }
     /// The name of the i-th material being interpolated.
-    const std::string& name(int i) const { return mat_names_.at(i); }
+    const std::string& material_name(int i) const { return mat_names_.at(i); }
     /// Returns the G-buffer framebuffer.
     const FBO& gbuffer() const { return gbuffer_fbo_; }
     /// Resizes the G-buffer used for rendering.

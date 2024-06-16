@@ -26,7 +26,7 @@
 MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher)
 : Window(handle),
     morpher_(morpher),
-    interps(morpher->materials(), 0.f),
+    interps(morpher->num_materials(), 0.f),
     screenshot_mode(ScreenshotMode::kFull),
     use_linear(false),
     gui_on(true),
@@ -200,8 +200,8 @@ void MainWindow::gui() {
     ImGui::Checkbox("Linear", &use_linear);
     morpher["useLinear"] = use_linear;
 
-    for(int i = 0; i < morpher.materials(); i++){
-        const std::string& id = morpher.name(i);
+    for(int i = 0; i < morpher.num_materials(); i++){
+        const std::string& id = morpher.material_name(i);
         if(ImGui::SliderFloat(id.c_str(), &interps[i], 0.0f, 1.0f, "%.3f")) {
             remap01(interps, i, 1e-3f, 10);
             pencil.set_global_value(interps);
@@ -209,8 +209,8 @@ void MainWindow::gui() {
     }
     
     ImGui::Text("Pencil:");
-    for(int i = 0; i < morpher.materials(); i++){
-        std::string id = "add " + morpher.name(i);
+    for(int i = 0; i < morpher.num_materials(); i++){
+        std::string id = "add " + morpher.material_name(i);
         ImGui::RadioButton(id.c_str(), &editor_view_->pencil_mat, i);
     }
 

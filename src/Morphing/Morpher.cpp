@@ -113,10 +113,10 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
     }),
     inverter_fbo_("inverter")
 {
-    if(materials() > max_num_materials) {
+    if(num_materials() > max_num_materials) {
         ERROR("Cannot handle more than " + std::to_string(max_num_materials) + " materials");
     }
-    if(materials() < 2) {
+    if(num_materials() < 2) {
         ERROR("Morphing requires at least two materials");
     }
 
@@ -128,7 +128,7 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
     auto array_tex_from = [&mats, this](const Texture2D& tex) {
         return std::make_shared<ArrayTexture2D>(
             tex.width(), tex.height(),
-            (GLsizei)materials(), tex.internal_format()
+            (GLsizei)num_materials(), tex.internal_format()
         );
     };
     const auto& ref_mat = mats.at(0);
@@ -138,9 +138,9 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
     detail_normals_ = array_tex_from(ref_mat.gauss_color());
     gauss_colors_   = array_tex_from(ref_mat.detail_normal());
     
-    height_factors_.reserve(materials());
+    height_factors_.reserve(num_materials());
 
-    for(int i = 0; i < materials(); i++) {
+    for(int i = 0; i < num_materials(); i++) {
         const auto& mat = mats.at(i);
         gauss_colors_->copy(  mat.gauss_color(),   i);
         inverse_CDFs_->copy(  mat.inverse_CDF(),   i);
@@ -150,8 +150,8 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
         height_factors_.push_back(mat.height_factor());
     }
 
-    for(int i = 0; i < materials()-1; i++){
-        for(int j = i+1; j < materials(); j++){
+    for(int i = 0; i < num_materials()-1; i++){
+        for(int j = i+1; j < num_materials(); j++){
             const auto& ni = mat_names[i];
             const auto& nj = mat_names[j];
             fs::path path = Material::materials_base_path / ("warp_" + ni + "_" + nj + ".txt");
@@ -159,14 +159,14 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
         }
     }
 
-    GLsizei num_inverses = (GLsizei)(materials() * materials());
+    GLsizei num_inverses = (GLsizei)(num_materials() * num_materials());
     warp_inverses_ = std::make_shared<ArrayTexture2D>(
         inverse_map_size, inverse_map_size, num_inverses, GL_RGBA32F
     );
 
     GLint layer = 0;
-    for(int i = 0; i < materials(); i++){
-        for(int j = 0; j < materials(); j++){
+    for(int i = 0; i < num_materials(); i++){
+        for(int j = 0; j < num_materials(); j++){
             if(i == j) continue;
 
             inverter_fbo_.attach_color(layer, warp_inverses_, layer);
@@ -179,7 +179,7 @@ Morpher::Morpher(const std::vector<std::string>& mat_names, GLsizei width, GLsiz
     
     auto& gbuf_init = *gbuffer_renderer_.reload_callback([this](){
         gbuffer_renderer_["hfs"] = height_factors_;
-        gbuffer_renderer_["numMaterials"] = (GLint)materials();
+        gbuffer_renderer_["numMaterials"] = (GLint)num_materials();
     });
     gbuf_init();
 
@@ -230,8 +230,8 @@ void Morpher::update(const Texture& mixmap) {
     glBindTextureUnit(0, mixmap.id());
     glBindFramebuffer(GL_FRAMEBUFFER, inverter_fbo_.id());
     warp_inverter_.use();
-    for(int i = 0; i < materials(); i++){
-        for(int j = 0; j < materials(); j++){
+    for(int i = 0; i < num_materials(); i++){
+        for(int j = 0; j < num_materials(); j++){
             if(i == j) continue;
             
             auto& warpmap = warpmaps_.at(i < j ? P(i, j) : P(j, i));
