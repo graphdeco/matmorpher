@@ -23,7 +23,7 @@ void Skybox::draw(const glm::mat4& projection, const glm::mat4& view) {
     renderer_.use();
     renderer_["projection"] = projection;
     renderer_["view"] = view;
-    glBindTextureUnit(9, cubemap_.id());
+    glBindTextureUnit(0, cubemap_.id());
     cube_.draw();
     glDepthMask(GL_TRUE);
 }

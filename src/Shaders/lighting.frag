@@ -15,6 +15,7 @@ layout (binding = 4) uniform sampler2D gMetallic;
 layout (binding = 5) uniform sampler2D gRoughness;
 layout (binding = 6) uniform sampler2D gNormal;
 layout (binding = 7) uniform sampler2D ssaoTexture;
+layout (binding = 8) uniform samplerCube irradianceMap;
 
 in vec2 texCoords;
 
@@ -143,11 +144,13 @@ void main() {
     worldPos = texture(gWorldPos, texCoords).xyz;
     worldTexCoords = texture(gTexCoords, texCoords).xy;
 
+    vec3 n = texture(gNormal, texCoords).xyz; // Get the normal at the point
+    vec3 v = normalize(camPos - worldPos); // View vector from point to camera
+    vec3 l = normalize(vec3(0., 1., 1.)); // Vector from surface point to light
+    vec3 h = normalize(l + v); // Half vector between l and v
+
     // PBR
     vec3 color = vec3(0.);
-
-    vec3 lightDir = normalize(vec3(0., 1., 1.));
-    vec3 lightCol = vec3(1.);
 
     // Get the properties of the material at the point
     vec3 baseColor = texture(gColor, texCoords).rgb;
@@ -155,7 +158,8 @@ void main() {
     float alphaRoughness = texture(gRoughness, texCoords).r;
 
     vec3 f0 = vec3(0.04);
-    vec3 diffuseColor = baseColor.rgb * (vec3(1.0) - f0);
+    vec3 irradiance = texture(irradianceMap, n).rgb;
+    vec3 diffuseColor = baseColor.rgb * (vec3(1.0) - f0) * irradiance;
     diffuseColor *= 1.0 - metallic;
     vec3 specularColor = mix(f0, baseColor.rgb, metallic);
 
@@ -171,17 +175,8 @@ void main() {
     vec3 specularEnvironmentR0 = specularColor.rgb;
     // Anything less than 2% is physically impossible and is instead considered to be shadowing. Compare to "Real-Time-Rendering" 4th editon on page 325.
     float specularEnvironmentR90 = reflectance90;
-
-    vec3 n = texture(gNormal, texCoords).xyz; // Get the normal at the point
-    vec3 v = normalize(camPos - worldPos); // View vector from point to camera
-    vec3 l = lightDir; // normalize(lightPos - worldPos); // Vector from surface point to light
-    vec3 h = normalize(l + v); // Half vector between l and v
     
-    // float dist = length(lightPos - worldPos);
-    // float attenuation = 1.0 / (dist * dist);
-    // vec3 radiance = lightCol * attenuation;
-    
-    vec3 radiance = lightCol;
+    vec3 radiance = vec3(1.);
 
     float NdotL = clamp(dot(n, l), 0.001, 1.0);
     float NdotV = clamp(abs(dot(n, v)), 0.001, 1.0);

@@ -11,8 +11,6 @@
 #include <utility>
 #include <functional>
 
-#include "Texture.hpp"
-#include "FBO.hpp"
 #include "Utils/Common.hpp"
 
 namespace fs = std::filesystem;
@@ -55,7 +53,6 @@ private:
 
 
 class Program;
-class Texture2D;
 
 /// Represents an active uniform from an active program.
 class Uniform

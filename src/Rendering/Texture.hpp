@@ -108,14 +108,30 @@ protected:
 };
 
 
-class HDRCubemap : public Texture
+class Program;
+
+class Cubemap : public Texture
+{
+public:
+    Cubemap(GLsizei resolution, GLenum internalformat);
+    GLenum internal_format() const override { return internal_format_; }
+    GLsizei width() const override { return resolution_; }
+    GLsizei height() const override { return resolution_; }
+    GLsizei depth() const override { return resolution_; }
+    bool is_size_pow2() const override { return true; }
+    void initialize_faces();
+    void update_faces(Program& face_renderer);
+    void finalize_faces();
+
+protected:
+    GLsizei resolution_;
+    GLenum internal_format_;
+    GLuint captureFBO_, captureRBO_;
+};
+
+class HDRCubemap : public Cubemap
 {
 public:
     HDRCubemap(const fs::path& path);
-    GLenum internal_format() const override { return GL_RGB16F; }
-    GLsizei width() const override { return 512; }
-    GLsizei height() const override { return 512; }
-    GLsizei depth() const override { return 512; }
-    bool is_size_pow2() const override { return true; }
 private:
 };

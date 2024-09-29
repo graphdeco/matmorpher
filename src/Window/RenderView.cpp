@@ -35,7 +35,7 @@ RenderView::RenderView(
     ssao_enabled(true),
     skybox_(skyHDRMap)
 {
-
+    ibl_ = std::make_unique<IBL>(skybox_);
 }
 
 void RenderView::on_mouse_button(int button, int action, int mods) {
@@ -107,6 +107,14 @@ void RenderView::draw() {
     }
     if(bg_selection == Background::kSky) {
         skybox_.draw(projection, view);
+        // static Cube cube;
+        // glDepthMask(GL_FALSE);
+        // skybox_.renderer().use();
+        // skybox_.renderer()["projection"] = projection;
+        // skybox_.renderer()["view"] = view;
+        // glBindTextureUnit(0, ibl_->irradiance()->id() /*skybox_.cubemap().id()*/);
+        // cube.draw();
+        // glDepthMask(GL_TRUE);
     }
     renderer["ssaoEnabled"] = ssao_enabled;
 
@@ -128,6 +136,7 @@ void RenderView::draw() {
     glBindTextureUnit(5, gbuf.color(4).id());
     glBindTextureUnit(6, gbuf.color(5).id());
     glBindTextureUnit(7, ssao.texture().id());
+    glBindTextureUnit(8, ibl_->irradiance()->id());
     
     renderer.use();
     Plane::quad().draw();

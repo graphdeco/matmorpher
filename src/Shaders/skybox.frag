@@ -4,7 +4,7 @@ out vec4 fragColor;
 
 in vec3 localPos;
   
-layout (binding = 9) uniform samplerCube environmentMap;
+layout (binding = 0) uniform samplerCube environmentMap;
 
 void main()
 {

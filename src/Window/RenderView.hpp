@@ -8,6 +8,7 @@
 #include "Utils/Pencil.hpp"
 #include "Rendering/SSAO.hpp"
 #include "Rendering/Skybox.hpp"
+#include "Rendering/IBL.hpp"
 
 #include <map>
 
@@ -66,6 +67,7 @@ private:
     SPtr<Pencil> pencil_;
 
     Skybox skybox_;
+    UPtr<IBL> ibl_;
 
     void on_mouse_button(int button, int action, int mods) override;
     void on_mouse_position(double xpos, double ypos) override;
