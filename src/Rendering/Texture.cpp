@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <initializer_list>
 #include <glm/glm.hpp>
+#include <string> 
 
 #include "Texture.hpp"
 #include "Utils/Common.hpp"
@@ -206,7 +207,6 @@ Cubemap::Cubemap(GLsizei resolution, GLenum internalformat)
 }
 
 void Cubemap::initialize_faces() {
-    GLuint captureFBO_, captureRBO_;
     glGenFramebuffers(1, &captureFBO_);
     glGenRenderbuffers(1, &captureRBO_);
 
@@ -215,17 +215,23 @@ void Cubemap::initialize_faces() {
     glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, resolution_, resolution_);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, captureRBO_);
 
-    glBindTexture(GL_TEXTURE_CUBE_MAP, id_);
-    for (unsigned int i = 0; i < 6; ++i)
-    {
-        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, internal_format_, 
-                    resolution_, resolution_, 0, GL_RGB, GL_FLOAT, nullptr);
+    glTextureStorage2D(id_, 1, internal_format_, resolution_, resolution_);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id_, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id_, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTextureParameteri(id_, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    // Check for OpenGL errors
+    GLenum error = glGetError();
+    if (error != GL_NO_ERROR) {
+        ERROR("OpenGL error in initialize_faces: " + std::to_string(error));
     }
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    // Check framebuffer completeness
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        ERROR("Framebuffer is not complete!");
+    }
 }
 
 void Cubemap::update_faces(Program& face_renderer) {
@@ -248,12 +254,25 @@ void Cubemap::update_faces(Program& face_renderer) {
     face_renderer["projection"] = capture_projection;
 
     glViewport(0, 0, resolution_, resolution_); // don't forget to configure the viewport to the capture dimensions.
+    glDisable(GL_SCISSOR_TEST);
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
     glBindFramebuffer(GL_FRAMEBUFFER, captureFBO_);
-    for (unsigned int i = 0; i < 6; ++i)
-    {
+
+    for (unsigned int i = 0; i < 6; ++i) {
         face_renderer["view"] = capture_views[i];
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, 
                             GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, id_, 0);
+        
+        // Check for OpenGL errors after each face render
+        GLenum error = glGetError();
+        if (error != GL_NO_ERROR) {
+            ERROR(
+                "OpenGL error in update_faces for face " + std::to_string(i)
+                + ": " + std::to_string(error)
+            );
+        }
+
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         unit_cube.draw();
@@ -300,8 +319,7 @@ HDRCubemap::HDRCubemap(const fs::path& path) : Cubemap(512, GL_RGB16F) {
     
     // convert HDR equirectangular environment map to cubemap equivalent
     initialize_faces();
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, hdrTexture);
+    glBindTextureUnit(0, hdrTexture);
     update_faces(cubemap_converter);
     finalize_faces();
 
