@@ -2,9 +2,6 @@
 #include "MainWindow.hpp"
 #include <iostream>
 
-
-static const glm::vec4 sky_color(0.55f, 0.62f, 0.72f, 1.f);
-
 RenderView::RenderView(
     Window* window,
     float x,
@@ -12,7 +9,8 @@ RenderView::RenderView(
     float w,
     float h,
     SPtr<Morpher> morpher,
-    SPtr<Pencil> pencil
+    SPtr<Pencil> pencil,
+    const fs::path& skyHDRMap
 ) : View(window, x, y, w, h),
     morpher_(morpher),
     pencil_(pencil),
@@ -34,7 +32,8 @@ RenderView::RenderView(
     show_ssao(false),
     hf_scale(1.f),
     texture_shown(-1),
-    ssao_enabled(true)
+    ssao_enabled(true),
+    skybox_(skyHDRMap)
 {
 
 }
@@ -107,9 +106,7 @@ void RenderView::draw() {
         renderer["colorOnly"] = false;
     }
     if(bg_selection == Background::kSky) {
-        renderer["backgroundColor"] = sky_color;
-    } else {
-        renderer["backgroundColor"] = glm::vec4(0.f);
+        skybox_.draw(projection, view);
     }
     renderer["ssaoEnabled"] = ssao_enabled;
 

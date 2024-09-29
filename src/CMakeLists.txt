@@ -44,6 +44,7 @@ set(SRCS
 	Rendering/Material.cpp
 	Rendering/FBO.cpp
 	Rendering/SSAO.cpp
+	Rendering/Skybox.cpp
 
 	Window/Window.cpp
 	Window/MainWindow.cpp

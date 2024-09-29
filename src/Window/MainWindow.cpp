@@ -23,7 +23,7 @@
 
 
 
-MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher)
+MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher, const fs::path& skyHDRMap)
 : Window(handle),
     morpher_(morpher),
     interps(morpher->num_materials(), 0.f),
@@ -34,6 +34,7 @@ MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher)
     show_texture_on_render(false)
 {
     glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LEQUAL);
     glEnable(GL_CULL_FACE);
     glEnable(GL_MULTISAMPLE);
     
@@ -43,7 +44,8 @@ MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher)
 
     render_view_ = std::make_shared<RenderView>(
         this, 0.f, 0.f, 0.5f, 1.f, morpher_,
-        editor_view_->pencil
+        editor_view_->pencil,
+        skyHDRMap
     );
 
     interps[0] = 1.f;

@@ -31,7 +31,7 @@ public:
     // only whe changed in the GUI.
     std::vector<float> interps;
     
-    MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher);
+    MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher, const std::filesystem::path& skyHDRMap);
 
     void update() override;
     void on_key(unsigned int codepoint) override;

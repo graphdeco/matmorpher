@@ -249,3 +249,87 @@ PatchedSphere::PatchedSphere(int sectors, int stacks, float radius) : PatchedMes
 
     setup();
 }
+
+
+Cube::Cube() : Mesh() {
+    // bottom face
+    vertices_.push_back({ // 0
+        glm::vec3(-1.f, -1.f, -1.f),
+        glm::vec2(0.f, 0.f),
+        glm::vec3(0.f, -1.f, 0.f),
+        glm::vec3(1.f, 0.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f)
+    });
+    vertices_.push_back({ // 1
+        glm::vec3(1.f, -1.f, -1.f),
+        glm::vec2(1.f, 0.f),
+        glm::vec3(0.f, -1.f, 0.f),
+        glm::vec3(1.f, 0.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f)
+    });
+    vertices_.push_back({ // 2
+        glm::vec3(1.f, -1.f, 1.f),
+        glm::vec2(1.f, 1.f),
+        glm::vec3(0.f, -1.f, 0.f),
+        glm::vec3(1.f, 0.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f)
+    });
+    vertices_.push_back({ // 3
+        glm::vec3(-1.f, -1.f, 1.f),
+        glm::vec2(0.f, 1.f),
+        glm::vec3(0.f, -1.f, 0.f),
+        glm::vec3(1.f, 0.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f)
+    });
+
+    // top face
+    vertices_.push_back({ // 4
+        glm::vec3(-1.f, 1.f, -1.f),
+        glm::vec2(0.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f),
+        glm::vec3(1.f, 0.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f)
+    });
+    vertices_.push_back({ // 5
+        glm::vec3(1.f, 1.f, -1.f),
+        glm::vec2(1.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f),
+        glm::vec3(1.f, 0.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f)
+    });
+    vertices_.push_back({ // 6
+        glm::vec3(1.f, 1.f, 1.f),
+        glm::vec2(1.f, 1.f),
+        glm::vec3(0.f, 1.f, 0.f),
+        glm::vec3(1.f, 0.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f)
+    });
+    vertices_.push_back({ // 7
+        glm::vec3(-1.f, 1.f, 1.f),
+        glm::vec2(0.f, 1.f),
+        glm::vec3(0.f, 1.f, 0.f),
+        glm::vec3(1.f, 0.f, 0.f),
+        glm::vec3(0.f, 1.f, 0.f)
+    });
+
+    auto tri = [this](int i, int j, int k) {
+        indices_.push_back(i);
+        indices_.push_back(j);
+        indices_.push_back(k);
+    };
+
+    tri(2, 1, 0);
+    tri(3, 2, 0);
+    tri(1, 2, 5);
+    tri(2, 6, 5);
+    tri(0, 1, 5);
+    tri(0, 5, 4);
+    tri(3, 0, 4);
+    tri(3, 4, 7);
+    tri(7, 6, 3);
+    tri(6, 2, 3);
+    tri(4, 5, 6);
+    tri(6, 7, 4);
+
+    setup();
+}

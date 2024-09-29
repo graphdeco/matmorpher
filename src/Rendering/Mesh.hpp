@@ -79,3 +79,11 @@ class PatchedSphere : public PatchedMesh {
 public:
     PatchedSphere(int sectors, int stacks, float radius);
 };
+
+
+/// Simple 1x1x1 cube
+class Cube : public Mesh
+{
+public:
+    Cube();
+};

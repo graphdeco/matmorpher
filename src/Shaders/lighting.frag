@@ -25,8 +25,6 @@ uniform bool colorIsGrayscale;
 
 uniform vec3 camPos;
 
-uniform vec4 backgroundColor;
-
 uniform bool ssaoEnabled;
 
 vec3 worldPos;
@@ -127,7 +125,7 @@ vec3 toneMapHejlRichard(vec3 color)
 
 void main() {
     if(texture(gDepth, texCoords).r == 1.0) {
-        fragColor = backgroundColor;
+        discard;
         return;
     }
 

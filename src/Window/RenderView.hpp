@@ -7,6 +7,7 @@
 #include "Morphing/Morpher.hpp"
 #include "Utils/Pencil.hpp"
 #include "Rendering/SSAO.hpp"
+#include "Rendering/Skybox.hpp"
 
 #include <map>
 
@@ -47,7 +48,8 @@ public:
         float w,
         float h,
         SPtr<Morpher> morpher,
-        SPtr<Pencil> pencil
+        SPtr<Pencil> pencil,
+        const fs::path& skyHDRMap
     );
 
     void draw() override;
@@ -62,6 +64,8 @@ private:
 
     SPtr<Morpher> morpher_;
     SPtr<Pencil> pencil_;
+
+    Skybox skybox_;
 
     void on_mouse_button(int button, int action, int mods) override;
     void on_mouse_position(double xpos, double ypos) override;

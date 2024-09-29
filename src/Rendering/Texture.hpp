@@ -106,3 +106,16 @@ protected:
     GLsizei width_, height_, depth_;
     GLenum internal_format_;
 };
+
+
+class HDRCubemap : public Texture
+{
+public:
+    HDRCubemap(const fs::path& path);
+    GLenum internal_format() const override { return GL_RGB16F; }
+    GLsizei width() const override { return 512; }
+    GLsizei height() const override { return 512; }
+    GLsizei depth() const override { return 512; }
+    bool is_size_pow2() const override { return true; }
+private:
+};

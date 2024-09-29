@@ -79,6 +79,10 @@ int main(int argc, char **argv)
 {
     CLI::App app{"MatMorpher 2"};
 
+    std::string skyHDRMapPath;
+    app.add_option("--sky", skyHDRMapPath, "Sky's HDR map")
+        ->required();
+
     std::vector<std::string> materials;
     app.add_option("materials", materials, "List of materials")
         ->required()
@@ -136,7 +140,7 @@ int main(int argc, char **argv)
 
     { // ensure we destroy all GL related object before its terminated
     auto morpher = std::make_shared<Morpher>(materials, height, height);
-    MainWindow main_window(handle, morpher);
+    MainWindow main_window(handle, morpher, skyHDRMapPath);
 
     glfwSetWindowUserPointer(handle, &main_window);
     glfwSetFramebufferSizeCallback(handle, framebuffer_size_callback);
