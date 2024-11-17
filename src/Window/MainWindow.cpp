@@ -10,7 +10,6 @@
 #include <filesystem>
 #include <glm/glm.hpp>
 #include <functional>
-
 #include <filesystem>
 
 #define STBI_MSC_SECURE_CRT
