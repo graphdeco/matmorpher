@@ -7,6 +7,7 @@ add_library(imgui
     imgui_impl_opengl3.cpp
     imgui_tables.cpp
     imgui_widgets.cpp
+    imgui_stdlib.cpp
     imgui.cpp
 )
 

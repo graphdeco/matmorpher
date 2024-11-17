@@ -61,6 +61,7 @@ set(SRCS
 
 	Utils/Pencil.cpp
 	Utils/Camera.cpp
+	Utils/Sequencing.cpp
 	
 	Maths/Utils.cpp
 	Maths/CDF.cpp

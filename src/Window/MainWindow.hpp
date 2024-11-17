@@ -5,6 +5,7 @@
 #include "RenderView.hpp"
 #include "EditorView.hpp"
 #include "Utils/Common.hpp"
+#include "Utils/Sequencing.hpp"
 
 #include <vector>
 #include <memory>
@@ -45,5 +46,10 @@ private:
     SPtr<RenderView> render_view_;
     SPtr<EditorView> editor_view_;
 
+    std::string sequence_file_;
+    std::vector<SequenceStep> sequence_;
+    int current_sequence_step_;
+
     void gui();
+    void save_screenshot(const std::filesystem::path& path, GLenum src_buf);
 };

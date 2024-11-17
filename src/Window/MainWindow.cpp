@@ -3,6 +3,7 @@
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
+#include "imgui_stdlib.h"
 #include <iostream>
 #include <sstream>
 #include <optional>
@@ -20,6 +21,7 @@
 #include "Maths/Remap.hpp"
 #include "RenderView.hpp"
 #include "EditorView.hpp"
+#include "Utils/Sequencing.hpp"
 
 
 
@@ -31,7 +33,8 @@ MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher, const fs::path
     use_linear(false),
     gui_on(true),
     tess_level(16),
-    show_texture_on_render(false)
+    show_texture_on_render(false),
+    current_sequence_step_(-1)
 {
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
@@ -53,14 +56,32 @@ MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher, const fs::path
 }
 
 void MainWindow::update() {
-    if(gui_on) {
+    if(gui_on && current_sequence_step_ < 0) {
         gui();
     }
+
+    if (current_sequence_step_ >= 0) {
+        const SequenceStep& step = sequence_[current_sequence_step_];
+        for (int i = 0; i < interps.size(); i++) {
+            interps[i] = step.interp_value(i);
+        }
+        editor_view_->pencil->set_global_value(interps);
+    }
+
     glViewport(0, 0, width_, height_);
     glClearColor(0.f, 0.f, 0.f, 0.f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    render_view_->draw();
     editor_view_->draw();
+    render_view_->draw();
+
+    if (current_sequence_step_ >= 0) {
+        const SequenceStep& step = sequence_[current_sequence_step_];
+        save_screenshot(step.screenshot_name(), GL_BACK);
+        current_sequence_step_++;
+        if (current_sequence_step_ == sequence_.size()) {
+            current_sequence_step_ = -1;
+        }
+    }
 }
 
 static std::string next_screenshot_filename(){
@@ -76,20 +97,34 @@ static std::string next_screenshot_filename(){
     return filename;
 }
 
-static void save_screenshot(
-    const std::filesystem::path& path,
-    GLint x,
-    GLint y,
-    GLsizei width,
-    GLsizei height
-) {
+void MainWindow::save_screenshot(const std::filesystem::path& path, GLenum src_buf) {
+    GLint x = 0, y = 0;
+    GLsizei width = width_, height = height_;
+    switch(screenshot_mode){
+    case ScreenshotMode::kRender:
+        x = render_view_->x();
+        y = render_view_->y();
+        width = render_view_->width();
+        height = render_view_->height();
+        break;
+    case ScreenshotMode::kTexture:
+        x = editor_view_->x();
+        y = editor_view_->y();
+        width = editor_view_->width();
+        height = editor_view_->height();
+        break;
+    case ScreenshotMode::kFull:
+    default:
+        break;
+    }
+
     GLsizei nr_channels = 4;
     GLsizei stride = nr_channels * width;
     stride += (stride % 4) ? (4 - stride % 4) : 0;
     GLsizei buffer_size = stride * height;
     std::vector<char> buffer(buffer_size);
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
-    glReadBuffer(GL_FRONT);
+    glReadBuffer(src_buf);
     glReadPixels(x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, buffer.data());
     stbi_flip_vertically_on_write(true);
     stbi_write_png(path.string().c_str(), width, height, nr_channels, buffer.data(), stride);
@@ -114,30 +149,9 @@ void MainWindow::on_key(unsigned int codepoint) {
     case 'r':
         Program::reload_active_programs();
         return;
-    case 's': {
-        const fs::path path(next_screenshot_filename());
-        GLint x = 0, y = 0;
-        GLsizei width = width_, height = height_;
-        switch(screenshot_mode){
-        case ScreenshotMode::kRender:
-            x = render_view_->x();
-            y = render_view_->y();
-            width = render_view_->width();
-            height = render_view_->height();
-            break;
-        case ScreenshotMode::kTexture:
-            x = editor_view_->x();
-            y = editor_view_->y();
-            width = editor_view_->width();
-            height = editor_view_->height();
-            break;
-        case ScreenshotMode::kFull:
-        default:
-            break;
-        }
-        save_screenshot(path, x, y, width, height);
+    case 's':
+        save_screenshot(next_screenshot_filename(), GL_FRONT);
         return;
-    }
     case 'w':
         render_view_->show_wireframe = !render_view_->show_wireframe;
         return;
@@ -289,6 +303,29 @@ void MainWindow::gui() {
     ImGui::RadioButton("Texture side",
         (int*)&screenshot_mode, (int)ScreenshotMode::kTexture);
 
+
+    ImGui::SeparatorText("Automated screenshots");
+
+    ImGui::InputText("Sequence file", &sequence_file_);
+    if (ImGui::Button("Run sequence")) {
+        if(parse_sequence(sequence_file_, sequence_)) {
+            std::cout << "Parsed sequence, " << sequence_.size() << " steps" << std::endl;;
+            bool valid_sequence = true;
+            for(int i = 0; i < sequence_.size(); i++) {
+                const SequenceStep& step = sequence_[i];
+                if (step.num_values() != morpher_->num_materials()) {
+                    std::cerr << "Invalid number of interpolation values at step "
+                        << std::to_string(i) << std::endl;
+                    valid_sequence = false;
+                    break;
+                }
+            }
+            if (sequence_.size() > 0 && valid_sequence) {
+                current_sequence_step_ = 0;
+                std::cout << "Starting screenshot sequence" << std::endl;
+            }
+        }
+    }
 
     ImGui::End();
 }
