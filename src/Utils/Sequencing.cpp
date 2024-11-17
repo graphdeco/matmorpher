@@ -40,7 +40,8 @@ bool parse_sequence(const fs::path& path, std::vector<SequenceStep>& steps) {
             }
 
             if (iss.fail() && !iss.eof()) {
-                throw std::runtime_error("Failed to parse floating point values");
+                std::cerr << "Failed to parse floating point values";
+                return false;
             }
         }
         catch (const std::exception& e) {
