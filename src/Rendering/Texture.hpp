@@ -6,6 +6,7 @@
 #include <string>
 #include <optional>
 #include <filesystem>
+#include <functional>
 
 #include "Maths/Utils.hpp"
 
@@ -119,14 +120,14 @@ public:
     GLsizei height() const override { return resolution_; }
     GLsizei depth() const override { return resolution_; }
     bool is_size_pow2() const override { return true; }
-    void initialize_faces();
-    void update_faces(Program& face_renderer);
-    void finalize_faces();
+    void foreach_face(const std::function<void(int, const glm::mat4&)>& fn);
+    // void initialize_faces();
+    // void update_faces(Program& face_renderer);
+    // void finalize_faces();
 
 protected:
     GLsizei resolution_;
     GLenum internal_format_;
-    GLuint captureFBO_, captureRBO_;
 };
 
 class HDRCubemap : public Cubemap

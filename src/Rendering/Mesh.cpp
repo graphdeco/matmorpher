@@ -333,3 +333,8 @@ Cube::Cube() : Mesh() {
 
     setup();
 }
+
+Cube& Cube::unit() {
+    static Cube cube;
+    return cube;
+}

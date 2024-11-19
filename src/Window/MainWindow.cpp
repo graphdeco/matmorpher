@@ -37,6 +37,7 @@ MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher, const fs::path
     glDepthFunc(GL_LEQUAL);
     glEnable(GL_CULL_FACE);
     glEnable(GL_MULTISAMPLE);
+    glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
     
     editor_view_ = std::make_shared<EditorView>(
         this, 0.5f, 0.f, 0.5f, 1.f, morpher_
