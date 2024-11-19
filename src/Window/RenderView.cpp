@@ -88,11 +88,19 @@ void RenderView::draw() {
     morpher["heightFactorScale"] = hf_scale;
     morpher["wireframe"] = show_wireframe;
 
+    if(current_mesh == Meshes::kSphere) {
+        morpher["renormalizationRadius"] = 1.f;
+    } else {
+        morpher["renormalizationRadius"] = -1.f;
+    }
+
     if(show_wireframe) {
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     }
     morpher.draw(*meshes_.at(current_mesh), pencil_->texture());
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+    morpher["renormalizationRadius"] = -1.f;
 
     const FBO& gbuf = morpher.gbuffer();
     if(ssao_enabled || show_ssao) {
