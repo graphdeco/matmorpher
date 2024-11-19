@@ -8,7 +8,7 @@
 
 
 IBL::IBL(const Skybox& skybox) {
-    static Program irradiancePrecompute({
+    static Program irradiance_precompute({
         Shader::vert("../src/Shaders/cubemap.vert"),
         Shader::frag("../src/Shaders/irradiance.frag")
     });
@@ -18,7 +18,7 @@ IBL::IBL(const Skybox& skybox) {
     irradiance_ = std::make_shared<Cubemap>(32, GL_RGB16);
     irradiance_->initialize_faces();
     glBindTextureUnit(0, skybox.cubemap().id());
-    irradiance_->update_faces(irradiancePrecompute);
+    irradiance_->update_faces(irradiance_precompute);
     irradiance_->finalize_faces();
 
     std::cout << "Done precomputing IBL irradiance." << std::endl;
