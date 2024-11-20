@@ -207,6 +207,10 @@ void Morpher::setup_gbuffer() {
         glTextureParameteri(tex, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTextureParameteri(tex, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); 
     }
+    glTextureParameteri(gbuffer_fbo_.depth().id(), GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTextureParameteri(gbuffer_fbo_.depth().id(), GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTextureParameteri(gbuffer_fbo_.depth().id(), GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(gbuffer_fbo_.depth().id(), GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); 
     
     static const GLenum bufs[] = {
         GL_COLOR_ATTACHMENT0,
