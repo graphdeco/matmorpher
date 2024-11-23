@@ -86,4 +86,6 @@ class Cube : public Mesh
 {
 public:
     Cube();
+
+    static Cube& unit();
 };

@@ -38,6 +38,8 @@ uniform int numMaterials;
 
 uniform float heightFactorScale;
 
+uniform float renormalizationRadius;
+
 vec2 UVs[MAX_MATERIALS];
 float weights[MAX_MATERIALS];
 
@@ -140,6 +142,9 @@ void main(){
     }
 
     float h = getHeight();
+    if(renormalizationRadius > 0.0) { // for sphere only
+        position.xyz = renormalizationRadius * normalize(position.xyz);
+    }
     position.xyz = position.xyz + normal * h * 2. * heightFactorScale;
     position.w = 1.;
 

@@ -88,11 +88,19 @@ void RenderView::draw() {
     morpher["heightFactorScale"] = hf_scale;
     morpher["wireframe"] = show_wireframe;
 
+    if(current_mesh == Meshes::kSphere) {
+        morpher["renormalizationRadius"] = 1.f;
+    } else {
+        morpher["renormalizationRadius"] = -1.f;
+    }
+
     if(show_wireframe) {
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     }
     morpher.draw(*meshes_.at(current_mesh), pencil_->texture());
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+    morpher["renormalizationRadius"] = -1.f;
 
     const FBO& gbuf = morpher.gbuffer();
     if(ssao_enabled || show_ssao) {
@@ -107,14 +115,6 @@ void RenderView::draw() {
     }
     if(bg_selection == Background::kSky) {
         skybox_.draw(projection, view);
-        // static Cube cube;
-        // glDepthMask(GL_FALSE);
-        // skybox_.renderer().use();
-        // skybox_.renderer()["projection"] = projection;
-        // skybox_.renderer()["view"] = view;
-        // glBindTextureUnit(0, ibl_->irradiance()->id() /*skybox_.cubemap().id()*/);
-        // cube.draw();
-        // glDepthMask(GL_TRUE);
     }
     renderer["ssaoEnabled"] = ssao_enabled;
 
@@ -136,7 +136,9 @@ void RenderView::draw() {
     glBindTextureUnit(5, gbuf.color(4).id());
     glBindTextureUnit(6, gbuf.color(5).id());
     glBindTextureUnit(7, ssao.texture().id());
-    glBindTextureUnit(8, ibl_->irradiance()->id());
+    glBindTextureUnit(8, ibl_->irradiance_map()->id());
+    glBindTextureUnit(9, ibl_->prefilter_map()->id());
+    glBindTextureUnit(10, ibl_->brdf_lut()->id());
     
     renderer.use();
     Plane::quad().draw();
