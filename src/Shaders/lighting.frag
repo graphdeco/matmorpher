@@ -2,9 +2,7 @@
 
 #extension GL_ARB_enhanced_layouts : enable
 
-#define M_PI 3.14159265
-
-#define MAX_MATERIALS 4
+#define PI 3.14159265
 
 
 layout (binding = 0) uniform sampler2D gDepth;
@@ -33,37 +31,39 @@ uniform bool ssaoEnabled;
 vec3 worldPos;
 vec2 worldTexCoords;
 
+// lighting from https://learnopengl.com/code_viewer_gh.php?code=src/6.pbr/2.2.2.ibl_specular_textured/2.2.2.pbr.fs
 
-vec3 F_Schlick(vec3 f0, float f90, float u) {
-    return f0 + (f90 - f0) * pow(1.f - u, 5.f);
-}
 
-float Fr_DisneyDiffuse(float NdotV, float NdotL, float LdotH, float linearRoughness) {
-    float energyBias = mix(0., 0.5, linearRoughness);
-    float energyFactor = mix(1.0, 1.0 / 1.51, linearRoughness);
-    float fd90 = energyBias + 2.0 * LdotH * LdotH * linearRoughness;
-    vec3 f0 = vec3(1.0f, 1.0f, 1.0f);
-    float lightScatter = F_Schlick(f0, fd90, NdotL).r;
-    float viewScatter = F_Schlick(f0, fd90, NdotV).r;
-    return lightScatter * viewScatter * energyFactor;
-}
+// vec3 F_Schlick(vec3 f0, float f90, float u) {
+//     return f0 + (f90 - f0) * pow(1.f - u, 5.f);
+// }
 
-float V_SmithGGXCorrelated(float NdotL, float NdotV, float alphaG) {
-    // Optimized version of G_SmithGGX Correlated
-    float alphaG2 = alphaG * alphaG;
-    // Caution : the " NdotL *" and " NdotV *" are explicitely inversed , this is not a mistake .
-    float Lambda_GGXV = NdotL * sqrt((-NdotV * alphaG2 + NdotV) * NdotV + alphaG2);
-    float Lambda_GGXL = NdotV * sqrt((-NdotL * alphaG2 + NdotL) * NdotL + alphaG2);
+// float Fr_DisneyDiffuse(float NdotV, float NdotL, float LdotH, float linearRoughness) {
+//     float energyBias = mix(0., 0.5, linearRoughness);
+//     float energyFactor = mix(1.0, 1.0 / 1.51, linearRoughness);
+//     float fd90 = energyBias + 2.0 * LdotH * LdotH * linearRoughness;
+//     vec3 f0 = vec3(1.0f, 1.0f, 1.0f);
+//     float lightScatter = F_Schlick(f0, fd90, NdotL).r;
+//     float viewScatter = F_Schlick(f0, fd90, NdotV).r;
+//     return lightScatter * viewScatter * energyFactor;
+// }
 
-    return 0.5f / (Lambda_GGXV + Lambda_GGXL);
-}
+// float V_SmithGGXCorrelated(float NdotL, float NdotV, float alphaG) {
+//     // Optimized version of G_SmithGGX Correlated
+//     float alphaG2 = alphaG * alphaG;
+//     // Caution : the " NdotL *" and " NdotV *" are explicitely inversed , this is not a mistake .
+//     float Lambda_GGXV = NdotL * sqrt((-NdotV * alphaG2 + NdotV) * NdotV + alphaG2);
+//     float Lambda_GGXL = NdotV * sqrt((-NdotL * alphaG2 + NdotL) * NdotL + alphaG2);
 
-float D_GGX(float NdotH, float m) {
-    // Divide by PI is applied later
-    float m2 = m * m;
-    float f = (NdotH * m2 - NdotH) * NdotH + 1;
-    return m2 / (f * f);
-}
+//     return 0.5f / (Lambda_GGXV + Lambda_GGXL);
+// }
+
+// float D_GGX(float NdotH, float m) {
+//     // Divide by PI is applied later
+//     float m2 = m * m;
+//     float f = (NdotH * m2 - NdotH) * NdotH + 1;
+//     return m2 / (f * f);
+// }
 
 
 // linear to sRGB approximation
@@ -125,6 +125,50 @@ vec3 toneMapHejlRichard(vec3 color)
 }
 
 
+vec3 fresnelSchlickRoughness(float cosTheta, vec3 F0, float roughness)
+{
+    return F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
+
+float DistributionGGX(vec3 N, vec3 H, float roughness)
+{
+    float a = roughness*roughness;
+    float a2 = a*a;
+    float NdotH = max(dot(N, H), 0.0);
+    float NdotH2 = NdotH*NdotH;
+
+    float nom   = a2;
+    float denom = (NdotH2 * (a2 - 1.0) + 1.0);
+    denom = PI * denom * denom;
+
+    return nom / denom;
+}
+
+float GeometrySchlickGGX(float NdotV, float roughness)
+{
+    float r = (roughness + 1.0);
+    float k = (r*r) / 8.0;
+
+    float nom   = NdotV;
+    float denom = NdotV * (1.0 - k) + k;
+
+    return nom / denom;
+}
+
+float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness)
+{
+    float NdotV = max(dot(N, V), 0.0);
+    float NdotL = max(dot(N, L), 0.0);
+    float ggx2 = GeometrySchlickGGX(NdotV, roughness);
+    float ggx1 = GeometrySchlickGGX(NdotL, roughness);
+
+    return ggx1 * ggx2;
+}
+
+vec3 fresnelSchlick(float cosTheta, vec3 F0)
+{
+    return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
 
 void main() {
     if(texture(gDepth, texCoords).r == 1.0) {
@@ -146,111 +190,84 @@ void main() {
     worldPos = texture(gWorldPos, texCoords).xyz;
     worldTexCoords = texture(gTexCoords, texCoords).xy;
 
-    vec3 n = texture(gNormal, texCoords).xyz; // Get the normal at the point
-    vec3 v = normalize(camPos - worldPos); // View vector from point to camera
-    vec3 l = normalize(vec3(0., 1., 1.)); // Vector from surface point to light
-    vec3 h = normalize(l + v); // Half vector between l and v
-    vec3 r = reflect(-v, n); // Reflected vector
+    vec3 N = texture(gNormal, texCoords).xyz; // Get the normal at the point
+    vec3 V = normalize(camPos - worldPos); // View vector from point to camera
+    vec3 R = reflect(-V, N); // Reflected vector
 
     // PBR
     vec3 color = vec3(0.);
 
     // Get the properties of the material at the point
-    vec3 baseColor = texture(gColor, texCoords).rgb;
+    vec3 albedo = texture(gColor, texCoords).rgb;
     float metallic = texture(gMetallic, texCoords).r;
     float alphaRoughness = texture(gRoughness, texCoords).r;
-    alphaRoughness = sqrt(alphaRoughness);
+    float roughness = sqrt(alphaRoughness);
 
-    float NdotL = clamp(dot(n, l), 0.001, 1.0);
-    float NdotV = clamp(abs(dot(n, v)), 0.001, 1.0);
-    float NdotH = clamp(dot(n, h), 0.0, 1.0);
-    float LdotH = clamp(dot(l, h), 0.0, 1.0);
-    float VdotH = clamp(dot(v, h), 0.0, 1.0);
+    float ao = 1.0;
+    if(ssaoEnabled) {
+        ao = texture(ssaoTexture, texCoords).r;
+    }
 
-    vec3 F0 = vec3(0.04);
-    vec3 diffuseColor = (baseColor.rgb * (vec3(1.0) - F0)) * (1.0 - metallic);
-    vec3 specularColor = mix(F0, baseColor.rgb, metallic);
+    vec3 F0 = vec3(0.04); 
+    F0 = mix(F0, albedo, metallic);
 
-    // Compute reflectance.
-    float reflectance = max(max(specularColor.r, specularColor.g), specularColor.b);
-    // For typical incident reflectance range (between 4% to 100%) set the grazing
-    // reflectance to 100% for typical fresnel effect.
-    // For very low reflectance range on highly diffuse objects (below 4%),
-    // incrementally reduce grazing reflecance to 0%.
-    float reflectance90 = clamp(reflectance * 25.0, 0.0, 1.0);
-    vec3 specularEnvironmentR0 = specularColor.rgb;
-    // Anything less than 2% is physically impossible and is instead considered to be shadowing. Compare to "Real-Time-Rendering" 4th editon on page 325.
-    float specularEnvironmentR90 = reflectance90;
-    vec3 F = F_Schlick(specularEnvironmentR0 , specularEnvironmentR90 , LdotH);
+
+    const vec3 lightDirections[2] = {normalize(vec3(0., 1., 1.)), normalize(vec3(1., 3., 1.))};
+    const vec3 lightColors[2] = {vec3(0.7, 0.5, 0.5), vec3(0.6, 0.5, 0.5)};
+    // reflectance for direct lights
+    vec3 Lo = vec3(0.0);
+    for(int i = 0; i < 2; ++i) 
+    {
+        // calculate per-light radiance
+        vec3 L = lightDirections[i];
+        vec3 H = normalize(V + L);
+        vec3 radiance = lightColors[i];
+
+        // Cook-Torrance BRDF
+        float NDF = DistributionGGX(N, H, roughness);   
+        float G   = GeometrySmith(N, V, L, roughness);    
+        vec3 F    = fresnelSchlick(max(dot(H, V), 0.0), F0);        
+        
+        vec3 numerator    = NDF * G * F;
+        float denominator = 4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0) + 0.0001; // + 0.0001 to prevent divide by zero
+        vec3 specular = numerator / denominator;
+        
+         // kS is equal to Fresnel
+        vec3 kS = F;
+        // for energy conservation, the diffuse and specular light can't
+        // be above 1.0 (unless the surface emits light); to preserve this
+        // relationship the diffuse component (kD) should equal 1.0 - kS.
+        vec3 kD = vec3(1.0) - kS;
+        // multiply kD by the inverse metalness such that only non-metals 
+        // have diffuse lighting, or a linear blend if partly metal (pure metals
+        // have no diffuse light).
+        kD *= 1.0 - metallic;	                
+            
+        // scale light by NdotL
+        float NdotL = max(dot(N, L), 0.0);        
+
+        // add to outgoing radiance Lo
+        Lo += (kD * albedo / PI + specular) * radiance * NdotL; // note that we already multiplied the BRDF by the Fresnel (kS) so we won't multiply by kS again
+    }
+
+    vec3 F = fresnelSchlickRoughness(max(dot(N, V), 0.0), F0, roughness);
 
     vec3 kS = F;
     vec3 kD = 1.0 - kS;
     kD *= 1.0 - metallic;	  
     
-    vec3 irradiance = texture(irradianceMap, n).rgb;
-    vec3 diffuse = irradiance * diffuseColor;
+    vec3 irradiance = texture(irradianceMap, N).rgb;
+    vec3 diffuse    = irradiance * albedo;
     
     const float MAX_REFLECTION_LOD = 4.0;
-    vec3 prefilteredColor = textureLod(prefilterMap, r, alphaRoughness * MAX_REFLECTION_LOD).rgb;   
-    vec2 envBRDF = texture(brdfLUT, vec2(NdotV, alphaRoughness)).rg;
+    vec3 prefilteredColor = textureLod(prefilterMap, R,  roughness * MAX_REFLECTION_LOD).rgb;   
+    vec2 envBRDF  = texture(brdfLUT, vec2(max(dot(N, V), 0.0), roughness)).rg;
     vec3 specular = prefilteredColor * (F * envBRDF.x + envBRDF.y);
-
-    float horizon = min(1.0 + dot(r, n), 1.0);
-    specular *= horizon * horizon;
     
-    vec3 ambient = (kD * diffuse + specular);
-    ambient = clamp(ambient, 0.0, 1.0);
+    vec3 ambient = (kD * diffuse + specular) * ao; 
 
-    if(ssaoEnabled) {
-        ambient *= texture(ssaoTexture, texCoords).r;
-    }
-
-    color = ambient;
-
-    // vec3 f0 = vec3(0.04);
-    // vec3 irradiance = texture(irradianceMap, n).rgb;
-    // vec3 diffuseColor = baseColor.rgb * (vec3(1.0) - f0) * irradiance;
-    // diffuseColor *= 1.0 - metallic;
-    // vec3 specularColor = mix(f0, baseColor.rgb, metallic);
-
-    // // Compute reflectance.
-    // float reflectance = max(max(specularColor.r, specularColor.g), specularColor.b);
-
-    // // For typical incident reflectance range (between 4% to 100%) set the grazing
-    // // reflectance to 100% for typical fresnel effect.
-    // // For very low reflectance range on highly diffuse objects (below 4%),
-    // // incrementally reduce grazing reflecance to 0%.
-    // float reflectance90 = clamp(reflectance * 25.0, 0.0, 1.0);
-
-    // vec3 specularEnvironmentR0 = specularColor.rgb;
-    // // Anything less than 2% is physically impossible and is instead considered to be shadowing. Compare to "Real-Time-Rendering" 4th editon on page 325.
-    // float specularEnvironmentR90 = reflectance90;
-    
-    // vec3 radiance = vec3(1.);
-
-    // float NdotL = clamp(dot(n, l), 0.001, 1.0);
-    // float NdotV = clamp(abs(dot(n, v)), 0.001, 1.0);
-    // float NdotH = clamp(dot(n, h), 0.0, 1.0);
-    // float LdotH = clamp(dot(l, h), 0.0, 1.0);
-    // float VdotH = clamp(dot(v, h), 0.0, 1.0);
-
-    // // Specular BRDF
-    // vec3 F = F_Schlick(specularEnvironmentR0 , specularEnvironmentR90 , LdotH);
-    // float Vis = V_SmithGGXCorrelated ( NdotV , NdotL , alphaRoughness );
-    // float D = D_GGX ( NdotH , alphaRoughness );
-    // vec3 Fr = D * F * Vis / M_PI ;
-
-    // // Diffuse BRDF
-    // if(ssaoEnabled) {
-    //     diffuseColor *= texture(ssaoTexture, texCoords).r;
-    // }
-    // vec3 Fd = diffuseColor * Fr_DisneyDiffuse ( NdotV , NdotL , LdotH , alphaRoughness ) / M_PI ;
-
-    // // Obtain final intensity as reflectance (BRDF) scaled by the energy of the light (cosine law)
-    // color = NdotL * radiance * (Fd + Fr);
-
-    // // ambiant
-    // color += vec3(0.15) * baseColor;
+    color = ambient + Lo;
+    color = color / (color + vec3(1.0));
 
     // tone mapping
     color = simpleReinhardToneMapping(color);
