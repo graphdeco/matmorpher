@@ -22,6 +22,9 @@ public:
     // Whether or not to show the currently selected texture on the
     // editor side also on the render side.
     bool show_texture_on_render;
+    // Scaling and offset for UV texture coordinates
+    float uv_scaling;
+    float uv_offset[2];
 
     // Screenshot mode (fullscreen, render side or editor side).
     enum class ScreenshotMode { 

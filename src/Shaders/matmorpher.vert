@@ -11,11 +11,14 @@ out vec3 normal;
 out vec3 tangent;
 out vec3 bitangent;
 
+uniform float uvScaling;
+uniform vec2 uvOffset;
+
 void main()
 {
     gl_Position = vec4(inPos, 1.);
     
-    texCoords = inTexCoords;
+    texCoords = (inTexCoords + uvOffset) * uvScaling;
     normal = inNormal;
     tangent = inTangent;
     bitangent = inBitangent;

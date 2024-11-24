@@ -33,6 +33,7 @@ MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher, const fs::path
     gui_on(true),
     tess_level(16),
     show_texture_on_render(false),
+    uv_scaling(1.f),
     current_sequence_step_(-1)
 {
     glEnable(GL_DEPTH_TEST);
@@ -40,6 +41,9 @@ MainWindow::MainWindow(GLFWwindow* handle, SPtr<Morpher> morpher, const fs::path
     glEnable(GL_CULL_FACE);
     glEnable(GL_MULTISAMPLE);
     glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
+
+    uv_offset[0] = 0.f;
+    uv_offset[1] = 0.f;
     
     editor_view_ = std::make_shared<EditorView>(
         this, 0.5f, 0.f, 0.5f, 1.f, morpher_
@@ -250,6 +254,11 @@ void MainWindow::gui() {
     morpher["tessLevel"] = tess_level;
 
     ImGui::SliderFloat("Height scale", &render_view_->hf_scale, 0.f, 2.f);
+
+    ImGui::SliderFloat("UV scale", &uv_scaling, 0.1f, 2.f);
+    morpher["uvScaling"] = uv_scaling;
+    ImGui::SliderFloat2("UV offset", uv_offset, -1.f, 1.f);
+    morpher["uvOffset"] = glm::vec2(uv_offset[0], uv_offset[1]);
 
     ImGui::Text("Background:");
     ImGui::RadioButton("Sky",
