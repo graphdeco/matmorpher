@@ -9,3 +9,5 @@ build/
 
 .vscode
 .venv
+
+__pycache__
