@@ -14,9 +14,18 @@ vcpkg.exe install glfw3 --triplet x64-windows
 
 Python is also required.
 
+## Clone
+
+Clone the entire project with:
+
+```bash
+git clone --recursive https://github.com/graphdeco/matmorpher.git
+```
+
 ## Compile and run
 
 ```bash
+cd matmorpher
 mkdir bin
 mkdir build
 cd build
