@@ -2,7 +2,8 @@
 
 This project is an extension of [MatMorpher](https://github.com/AlbanGauthier/Matmorpher)
 to support interpolation between more than two materials and provides an improved
-roughness interpolation.
+roughness interpolation. A technical report is available
+[here](https://nmisyats.github.io/files/matmorpher.pdf).
 
 ## Dependencies
 
